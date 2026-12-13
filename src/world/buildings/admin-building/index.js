@@ -2,8 +2,9 @@
  * 行政大樓。
  */
 import * as THREE from 'three';
+import { portico } from './portico.js';
 import { scene } from '../../../core/engine.js';
-import { BOX, GRAD, SPH, basic, block, canvasTex, flat, hText, mk, outline, plane, toon } from '../../../render/kit.js';
+import { BOX, GRAD, SPH, basic, block, canvasTex, flat, mk, outline, plane, toon } from '../../../render/kit.js';
 import { boxC, circC } from '../../../core/collision.js';
 import { swZ } from '../../layout.js';
 import { defineBuilding } from '../../registry.js';
@@ -30,7 +31,7 @@ function build() {
   scene.add(adG);
   // 花崗石底：淺灰加黑白小斑點
   function granite(g,w,h){
-    g.fillStyle='#a3a7ac'; g.fillRect(0,0,w,h);
+    g.fillStyle='#adaaa6'; g.fillRect(0,0,w,h);
     for(let i=0;i<260;i++){ g.fillStyle=i%3?'rgba(70,70,72,.22)':'rgba(255,255,255,.35)'; g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5); }
     g.strokeStyle='#8e9297'; g.lineWidth=1; for(let i=0;i<=w;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); } for(let i=0;i<=h;i+=42){ g.beginPath(); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); }
   }
@@ -48,7 +49,16 @@ function build() {
     granite(g,w,h);
     [[26,0],[80,0]].forEach(([x])=>{ g.fillStyle='#a3a29c'; g.fillRect(x-4,10,30,112); g.fillStyle='#3a4046'; g.fillRect(x,14,22,104); g.fillStyle='#262a2f'; g.fillRect(x,14,6,104); });
   },[rx,ry]); }
-  function adGlassTex(rx){ return canvasTex(128,64,(g,w,h)=>{ g.fillStyle='#5f7d82'; g.fillRect(0,0,w,h); g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(0,0,w,18); g.fillStyle='#c9c8c2'; for(let x=0;x<=w;x+=32) g.fillRect(x-2,0,4,h); g.fillRect(0,40,w,3); },[rx,1]); }
+  function adGranite(rx,ry){return canvasTex(128,128,granite,[rx,ry]);}
+  function adGlassTex(rx){return canvasTex(256,128,(g,w,h)=>{
+    for(let i=0;i<4;i++){
+      const x=i*64;
+      g.fillStyle=['#38474e','#485965','#364451','#58666a'][i];g.fillRect(x,0,64,h);
+      g.fillStyle='#6d7872';g.fillRect(x,25,64,26-3*i);
+      g.fillStyle='#2b353a';g.fillRect(x,92,64,36);
+      g.fillStyle='#abb1ac';g.fillRect(x,0,4,h);g.fillRect(x,26,64,3);g.fillRect(x,99,64,3);
+    }
+  },[rx,1]);}
   const tm=t=>new THREE.MeshToonMaterial({map:t,gradientMap:GRAD});
   const ADC='#a6aaaf', ADC2='#92969b', SIDE='#9da1a6';
   function adBox(x,y,z,sx,sy,sz,matF,matS,out){ const m=new THREE.Mesh(BOX,[matS,matS,toon(SIDE),toon(SIDE),matF,matS]); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow=m.receiveShadow=true; adG.add(m); if(out){ const o=outline(m,0); o.scale.set(1+2*out/sx,1+2*out/sy,1+2*out/sz); } return m; }
@@ -79,26 +89,21 @@ function build() {
       ['一路　往山上校區','　07:30 起','　每 15 分一班','　末班 22:00'].forEach((l,i)=>g.fillText(l,30,152+i*38)); });
     block(CORE_L-0.06,1.9,-5.5,0.1,1.7,1.4,'#2f6f4f',0.02,adG);
     const p=new THREE.Mesh(new THREE.PlaneGeometry(1.32,1.62),basic({map:t})); p.position.set(CORE_L-0.12,1.9,-5.5); p.rotation.y=-Math.PI/2; adG.add(p); }
-  /* 二至六樓：後段主體與兩側前凸量體，中間凹入成門廊 */
-  adBox(0,13.25,-2,32,17.5,22,tm(adWinTex(10,5)),tm(adWinTex(7,5)),0.07);
-  [-11.25,11.25].forEach(x=>adBox(x,13.25,11,9.5,17.5,4,tm(adWinTex(3,5)),tm(adWinTex(1,5)),0.06));
-  /* 門廊內：每層陽台、矮牆、兩根巨柱、校名 */
-  [8,11.5,15,18.5].forEach(y=>{ block(0,y,10.8,13,0.35,3.6,ADC2,0.02,adG); block(0,y+0.6,12.45,13,1.1,0.3,ADC,0.02,adG); });
-  [-3,3].forEach(x=>block(x,11,12.3,1.3,22,1.3,ADC,0.04,adG));
-  block(0,21.6,12,13,0.8,2.4,ADC2,0.03,adG);
-  const adName=hText('樓大政行','#2f2e2c','700 120px "Noto Serif TC","Songti TC",serif',760,160,110);
-  { const m=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.0),basic({map:adName,transparent:true})); m.position.set(0,12.15,12.62); adG.add(m); }
-  /* 一樓入口與門前平台（平台高度和坡道最高處一樣） */
-  { const d=new THREE.Mesh(new THREE.PlaneGeometry(8,3.4),tm(adGlassTex(4))); d.position.set(0,2.9,11.62); adG.add(d); }
-  block(0,0.6,12,14,1.2,6,'#b1b0aa',0.03,adG);
-  /* 腰線、七八樓直條窗、屋頂 */
-  block(0,22.4,0,33.6,0.8,27.6,ADC2,0.05,adG);
-  adBox(0,25.9,0,33,6.2,27,tm(adSlotTex(10,2)),tm(adSlotTex(8,2)),0.07);
-  block(0,29.3,0,33.6,0.6,27.6,ADC2,0.05,adG);
-  block(-5,30.9,-3,11,2.6,9,'#bebdb7',0.04,adG);
-  block(8,30.6,4,6,2,5,'#bebdb7',0.04,adG);
-  [-9,-6].forEach(x=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2.2,14),toon('#c9c5bc')); t.position.set(x,30.7,6); t.castShadow=true; adG.add(t); outline(t,0.04); });
-  { const a=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,5,5),toon('#9a9a9a')); a.position.set(10,32.5,-6); adG.add(a); }
+  /* 上層向兩邊退開，端部三格外廊與中間門廊都能看見後牆。 */
+  adBox(0,10.25,-2,32,11.5,22,tm(adWinTex(22,4)),tm(adWinTex(9,4)),.053);
+  for(const s of [-1,1]){
+    adBox(s*9.35,10.25,10.89,6.3,11.5,3.78,tm(adGranite(1.5,3)),tm(adWinTex(2,4)),.037);
+  }
+  block(0,.6,12,14,1.2,6,'#a7a39e',.03,adG);
+  block(0,16.05,0,33.2,.45,27.2,ADC2,.035,adG);
+  adBox(0,19.24,0,33,6,27,tm(adGranite(7,1.5)),tm(adSlotTex(8,2)),.045);
+  block(0,22.38,0,33.24,.34,27.22,'#b7b3ab',.036,adG);
+  portico(AD.x,AD.z);
+  // 保留屋面設備，隨新簷線下移。
+  block(-5,23.85,-3,11,2.6,9,'#bebdb7',0.04,adG);
+  block(8,23.55,4,6,2,5,'#bebdb7',0.04,adG);
+  [-9,-6].forEach(x=>{ const t=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2.2,14),toon('#c9c5bc')); t.position.set(x,23.65,6); t.castShadow=true; adG.add(t); outline(t,0.04); });
+  { const a=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,5,5),toon('#9a9a9a')); a.position.set(10,25.45,-6); adG.add(a); }
 
   /* ---------- 門前紅磚坡道：人字形紅磚夾灰色斜帶，外側是擋土牆和不鏽鋼扶手 ---------- */
   const brick=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#c4694f'; g.fillRect(0,0,w,h);
