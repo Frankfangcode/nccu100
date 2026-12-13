@@ -91,14 +91,18 @@ function build() {
     const p=new THREE.Mesh(new THREE.PlaneGeometry(1.32,1.62),basic({map:t})); p.position.set(CORE_L-0.12,1.9,-5.5); p.rotation.y=-Math.PI/2; adG.add(p); }
   /* 上層向兩邊退開，端部三格外廊與中間門廊都能看見後牆。 */
   adBox(0,10.25,-2,32,11.5,22,tm(adWinTex(22,4)),tm(adWinTex(9,4)),.053);
+  const graniteFaces=[];
   for(const s of [-1,1]){
-    adBox(s*9.35,10.25,10.89,6.3,11.5,3.78,tm(adGranite(1.5,3)),tm(adWinTex(2,4)),.037);
+    const wall=tm(adGranite(1.5,3));
+    graniteFaces.push(wall);
+    adBox(s*9.35,10.25,10.72,6.3,11.5,3.44,wall,tm(adWinTex(2,4)),.037);
   }
   block(0,.6,12,14,1.2,6,'#a7a39e',.03,adG);
   block(0,16.05,0,33.2,.45,27.2,ADC2,.035,adG);
-  adBox(0,19.24,0,33,6,27,tm(adGranite(7,1.5)),tm(adSlotTex(8,2)),.045);
+  graniteFaces.push(tm(adGranite(7,1.5)));
+  adBox(0,19.24,-.15,33,6,26.7,graniteFaces[2],tm(adSlotTex(8,2)),.045);
   block(0,22.38,0,33.24,.34,27.22,'#b7b3ab',.036,adG);
-  portico(AD.x,AD.z);
+  portico(AD.x,AD.z,graniteFaces);
   // 保留屋面設備，隨新簷線下移。
   block(-5,23.85,-3,11,2.6,9,'#bebdb7',0.04,adG);
   block(8,23.55,4,6,2,5,'#bebdb7',0.04,adG);

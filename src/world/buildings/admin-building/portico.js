@@ -3,7 +3,7 @@
  * 四列方窗、凹廊與兩端鏤空構架，保留原本的騎樓和通行淨高。
  */
 import * as THREE from 'three';
-import { basic, canvasTex, hText, plane } from '../../../render/kit.js';
+import { basic, canvasTex, hText, mk, plane } from '../../../render/kit.js';
 import { facadeTrim } from '../../exterior-materials.js';
 
 const stone='#aaa9a4',light='#bebcb4',shade='#858887',aluminum='#9b9f9e';
@@ -30,7 +30,25 @@ function doorBank(){
   return basic({map});
 }
 
-export function portico(X,Z){
+// 讓窗框埋入牆內。三片花崗石面各保留單一網格，洞口隨窗寬改變。
+function reveal(X,Z,panel){
+  const {center,bottom,w,h,mat,holes}=panel;
+  const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([u,v])=>new THREE.Vector2(u,v));
+  const face=new THREE.Shape(rect(-w/2,0,w,h));
+  for(const [x,y,width,height] of holes){
+    face.holes.push(new THREE.Path(rect(x-center-width/2,y-bottom-height/2,width,height).reverse()));
+  }
+  const shell=new THREE.ExtrudeGeometry(face,{depth:.36,bevelEnabled:false});
+  const {position,uv}=shell.attributes;
+  for(let i=0;i<position.count;i++){
+    uv.setXY(i,(position.getX(i)+w/2+position.getZ(i))/w,(position.getY(i)+position.getZ(i))/h);
+  }
+  mk(shell,mat,X+center,bottom,Z+panel.z);
+}
+
+export function portico(X,Z,granite){
+  const panels=[-1,1].map(s=>({center:9.35*s,w:6.30,h:11.50,bottom:4.5,z:12.45,mat:granite[s>0?1:0],holes:[]}));
+  panels.push({center:0,w:33,h:5.99,bottom:16.24,z:13.21,mat:granite[2],holes:[]});
   plane(4.92,3.23,doorBank(),X,2.83,Z+11.697);
   const name=hText('樓大政行','#242327','900 122px "Noto Serif TC","Noto Serif CJK TC",serif',1120,156,108);
   plane(7.91,1.10,basic({map:name,transparent:true}),X,13.61,Z+13.06);
@@ -72,18 +90,19 @@ export function portico(X,Z){
       bar(i*1.04,9.21,9.37,.22,2.1,.74,stone);
     }
     // 兩翼共三十二扇窗，窄壓框、上深下淺的窗洞和窗台。
-    function windowBay(x,y,z,w,h,i){
-      bar(x,y,z+.035,w+.25,h+.28,.187,shade);
-      bar(x,y,z+.155,w,h,.14,panes[i%panes.length]);
-      bar(x,y+h*.32,z+.22,w,.32*h,.129,i%5===2?'#a59c88':'#323c43');
-      bar(x,y,z+.25,.038,h,.164,aluminum);
-      bar(x,y-h/2-.028,z+.23,w+.19,.083,.51,light);
-      for(const s of [-1,1])bar(x+s*(w/2+.071),y,z+.205,.113,h+.21,.46,stone);
-      bar(x,y+h/2+.065,z+.205,w+.25,.132,.46,light);
+    function windowBay(x,y,w,h,i){
+      const panel=panels[y>16?2:x<0?0:1],z=panel.z;
+      panel.holes.push([x,y,w+.16,h+.14]);
+      bar(x,y,z+.058,w+.17,h+.16,.075,panes[i%panes.length]);
+      bar(x,y+h*.32,z+.115,w,.32*h,.062,i%5===2?'#968e7f':'#323c43');
+      bar(x,y,z+.154,.041,h+.14,.062,aluminum);
+      bar(x,y-h/2-.044,z+.23,w+.22,.092,.35,light);
+      for(const s of [-1,1])bar(x+s*(w/2+.035),y,z+.18,.067,h+.12,.24,shade);
+      bar(x,y+h/2+.02,z+.176,w+.18,.086,.25,shade);
     }
     for(const s of [-1,1]){
       for(let j=0;j<4;j++)for(let i=0;i<4;i++){
-        windowBay(s*(7.05+i*1.525),6.47+j*2.59,12.81,.91,1.35,6+s+i+j*2);
+        windowBay(s*(7.05+i*1.525),6.47+j*2.59,.91,1.35,6+s+i+j*2);
       }
       // 轉角外廊與兩個深色通透的側面開間。
       for(const y of [4.59,7.4,9.99,12.58,15.7]){
@@ -100,13 +119,14 @@ export function portico(X,Z){
     // 頂層：七對窗，中央六扇下方變成狹長窗，外側維持短方窗。
     for(let j=-3;j<=3;j++)for(const s of [-1,1]){
       const x=j*4.65+s*.91,center=Math.abs(j)<2;
-      windowBay(x,20.38,13.55,center?1.29:.93,1.44,8+2*j+s);
-      windowBay(x,17.91,13.55,center ? .52 : .93,1.41,5+j+s);
-      if(center)bar(x,19.11,13.69,.7,.77,.33,shade);
+      windowBay(x,20.38,center?1.29:.93,1.44,8+2*j+s);
+      windowBay(x,17.91,center ? .52 : .93,1.41,5+j+s);
+      if(center)bar(x,19.11,13.58,.7,.77,.06,shade);
     }
     // 校史照片的屋頂架空薄棚。採用原有照明。
     for(let i=-9;i<=9;i++)bar(1.68*i,22.93,12,.086,.84,.11,shade);
     bar(0,23.33,10.37,31.1,.122,3.91,'#64696a');
     bar(0,23.37,12.3,31.2,.1,.11,aluminum);
   });
+  for(const panel of panels)reveal(X,Z,panel);
 }
