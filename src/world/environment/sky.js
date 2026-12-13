@@ -10,7 +10,20 @@ const SUN=new THREE.Vector3(0.72,0.6,0.34).normalize();
 const sky=new THREE.Mesh(new THREE.SphereGeometry(450,32,16),new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sunDir:{value:SUN}},
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'varying vec3 vP;uniform vec3 sunDir;void main(){vec3 d=normalize(vP);float h=d.y;vec3 top=vec3(0.22,0.52,0.92);vec3 hor=vec3(0.81,0.91,0.97);vec3 warm=vec3(1.0,0.90,0.74);vec3 c=mix(hor,top,pow(clamp(h,0.0,1.0),0.5));float s=max(dot(d,sunDir),0.0);c=mix(c,warm,pow(s,6.0)*0.5);c+=vec3(1.0,0.96,0.86)*pow(s,260.0)*1.4;if(h<0.0)c=hor;gl_FragColor=vec4(c,1.0);}'
+  fragmentShader:`
+    varying vec3 vP;
+    uniform vec3 sunDir;
+    void main(){
+      vec3 d=normalize(vP);
+      float h=clamp(d.y,0.0,1.0);
+      // 山稜附近薄暖霧，抬頭後逐漸轉藍。保留天氣系統的混色位置。
+      vec3 horizon=mix(vec3(.90,.88,.80),vec3(.63,.81,.91),smoothstep(.01,.32,h));
+      vec3 c=mix(horizon,vec3(.16,.41,.75),smoothstep(.08,1.0,h));
+      float s=max(dot(d,sunDir),0.0);
+      c=mix(c,vec3(1.0,.89,.73),pow(s,6.0)*.44);
+      c+=vec3(1.0,.96,.86)*pow(s,260.0)*1.4;
+      gl_FragColor=vec4(c,1.0);
+    }`
 }));
 sky.frustumCulled=false;
 sky.renderOrder=-1;
@@ -31,18 +44,18 @@ sun.shadow.bias=-0.0006;
 sun.shadow.normalBias=0.04;
 scene.add(sun);
 scene.add(sun.target);
-const CLOUD_G=gradTex([205,232,255]);
-const cloudTop=new THREE.MeshToonMaterial({color:'#ffffff',gradientMap:CLOUD_G,emissive:'#eef4ff',emissiveIntensity:0.38,fog:false});
-const cloudBot=new THREE.MeshToonMaterial({color:'#dbe4f2',gradientMap:CLOUD_G,emissive:'#c9d7ec',emissiveIntensity:0.3,fog:false});
+const CLOUD_G=gradTex([170,217,247]);
+const cloudTop=new THREE.MeshToonMaterial({color:'#d1d3d2',gradientMap:CLOUD_G,emissive:'#eef4ff',emissiveIntensity:0.21,fog:false});
+const cloudBot=new THREE.MeshToonMaterial({color:'#9fbed7',gradientMap:CLOUD_G,emissive:'#c9d7ec',emissiveIntensity:0.18,fog:false});
 const CGEO=new THREE.IcosahedronGeometry(1,2);
 const clouds=[];
 for(let i=0;i<18;i++){
   const g=new THREE.Group(); const a=i/18*Math.PI*2+Math.random()*0.25, r=200+Math.random()*130;
-  g.position.set(Math.cos(a)*r,75+Math.random()*55,Math.sin(a)*r);
+  g.position.set(Math.cos(a)*r,81+Math.random()*63,Math.sin(a)*r);
   const W=18+Math.random()*16, n=7+Math.floor(Math.random()*6);
   for(let j=0;j<n;j++){ const u=(j/(n-1))*2-1, rr=(9+Math.random()*5)*(1-Math.abs(u)*0.45)*(W/26);
-    const m=new THREE.Mesh(CGEO,cloudTop); m.scale.set(rr*1.1,rr*0.9,rr); m.position.set(u*W+Math.random()*3,rr*0.45+Math.random()*3,(Math.random()-0.5)*8); g.add(m); }
-  for(let j=0;j<3;j++){ const m=new THREE.Mesh(CGEO,cloudBot); m.scale.set(W*0.55,3.2,9); m.position.set((j-1)*W*0.6,0,(Math.random()-0.5)*4); g.add(m); }
+    const m=new THREE.Mesh(CGEO,cloudTop); m.scale.set(rr*1.53,rr*(.42+.27*Math.sin(j*.62+i)),rr*.88); m.position.set(u*W*1.32+Math.random()*3,rr*.31+Math.random()*2,(Math.random()-0.5)*8); g.add(m); }
+  for(let j=0;j<3;j++){ const m=new THREE.Mesh(CGEO,cloudBot); m.scale.set(W*.72,2.7,9); m.position.set((j-1)*W*.77,-1,(Math.random()-0.5)*4); g.add(m); }
   g.lookAt(0,g.position.y,0); g.userData.noOcc=true; scene.add(g); clouds.push(g);
 }
 
