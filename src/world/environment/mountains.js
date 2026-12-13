@@ -28,7 +28,10 @@ function mountain(x,z,rx,h,rz,seed,cols,fogOn,trees){
     inst.count=k; inst.userData.noOcc=true; scene.add(inst); }
   return m;
 }
-const MT_NEAR=['#3f7d45','#5fa354','#93c96d','#356b3b'], MT_MID=['#4c8a62','#6ea97a','#a3cf98','#3f7a55'], MT_FAR=['#7aa3c0','#93b8d1','#c4dbea'];
+// 沿用同一組山形與距離，遠處的青藍逐層接近地平線。
+const MT_NEAR=['#345343','#496f56','#6b9072','#356b3b'];
+const MT_MID=['#4b6a64','#668b86','#88a3a0','#3f7a55'];
+const MT_FAR=['#7192aa','#8eacbd','#b8ced7'];
 /* 四維堂正後方的主山脈（近） */
 [[-230,-262,70,62,46,1],[-140,-275,85,88,52,2],[-40,-268,80,76,48,3],[55,-282,90,104,56,4],[150,-266,78,70,48,5],[240,-275,72,60,46,6]].forEach(m=>mountain(m[0],m[1],m[2],m[3],m[4],m[5],MT_NEAR,true,150));
 /* 第二層（中） */
