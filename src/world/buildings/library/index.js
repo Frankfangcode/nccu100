@@ -3,6 +3,7 @@
  */
 import * as THREE from 'three';
 import { libraryFront } from './front.js';
+import { libraryCourt } from './court.js';
 import { scene } from '../../../core/engine.js';
 import { GRAD, SPH, basic, block, canvasTex, flat, mk, plane, toon } from '../../../render/kit.js';
 import { boxC, circC, colliders, obbC } from '../../../core/collision.js';
@@ -91,26 +92,11 @@ function build() {
   boxC(LBX-13,LBX+13,-114,-104);
   [-1,1].forEach(s=>boxC(LBX+s*21.5-4.6,LBX+s*21.5+4.6,-123.2,-109.8));
   boxC(LBX-17,LBX+17,-123.2,-119);
-  /* 基座平台（高 3.6） */
-  block(LBX,1.8,-99,40,3.6,10,'#d6d0c4',0.05);
-  { const st=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#cfcac0'; g.fillRect(0,0,w,h); g.strokeStyle='#bdb7ab'; g.lineWidth=2; for(let i=0;i<=w;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); g.beginPath(); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); } },[8,2]);
-    plane(40,10,new THREE.MeshToonMaterial({map:st,gradientMap:GRAD}),LBX,3.605,-99,-Math.PI/2);
-    const ct=canvasTex(256,256,(g)=>{ g.strokeStyle='#a39c8e'; g.lineWidth=7; [110,80,50,20].forEach(r=>{ g.beginPath(); g.arc(128,128,r,0,7); g.stroke(); }); });
-    plane(6,6,basic({map:ct,transparent:true}),LBX,3.615,-98,-Math.PI/2); }
-  [-1,1].forEach(s=>{ block(LBX+s*14,4.1,-94.3,12,1,0.5,'#f2efe8',0.02); block(LBX+s*19.75,4.1,-99,0.5,1,10,'#f2efe8',0.02);
-    boxT(LBX+s*20-0.5,LBX+s*20+0.5,-104,-94,3.4); });
-  /* 前方：兩段灰石階梯、中間平台與石獅、兩側草坪與紅磚邊帶 */
-  const STEPC='#9d9fa3', STEPE='#dcdcd6';
-  for(let i=1;i<=7;i++){ const h=0.2*i; block(LBX,h/2,-78-0.57*(i-0.5),22,h,0.57,i%2?STEPC:'#a6a8ac',0.01); }
-  flat(22.4,0.35,STEPE,LBX,0.025,-77.8);
-  block(LBX,0.7,-84,22,1.4,4,'#a7a8aa',0.02);
-  flat(22,0.3,STEPE,LBX,1.41,-82.2);
-  flat(22,0.3,STEPE,LBX,1.41,-85.85);
-  for(let i=1;i<=11;i++){ const h=1.4+0.2*i; block(LBX,h/2,-86-0.727*(i-0.5),18,h,0.727,i%2?STEPC:'#a6a8ac',0.01); }
+  libraryCourt(LBX);
+  [-1,1].forEach(s=>boxT(LBX+s*20-0.5,LBX+s*20+0.5,-104,-94,3.4));
   [-1,1].forEach(s=>{
-    block(LBX+s*9.4,1.8,-90,0.8,3.6,8,'#b5b6b8',0.02); boxC(s>0?LBX+9:LBX-9.8,s>0?LBX+9.8:LBX-9,-94,-86);
+    boxC(s>0?LBX+9:LBX-9.8,s>0?LBX+9.8:LBX-9,-94,-86);
     boxT(s>0?LBX+9:LBX-20,s>0?LBX+20:LBX-9,-104,-93.8,3.4);
-    block(LBX+s*8.6,3.2,-90,0.06,0.06,8.5,'#c9ccd0'); [-86.5,-88.5,-90.5,-92.5].forEach(z=>block(LBX+s*8.6,2.7-(z+86.5)*-0.27,z,0.06,1,0.06,'#c9ccd0'));
     /* 石獅：在第一段階梯上方的平台兩側 */
     const x=LBX+s*10.2, z=-83.6, y0=1.4;
     block(x,y0+0.55,z,1,1.1,1,'#efece6',0.02);

@@ -106,12 +106,12 @@ function build() {
   { const a=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,5,5),toon('#9a9a9a')); a.position.set(10,25.45,-6); adG.add(a); }
 
   /* ---------- 門前紅磚坡道：人字形紅磚夾灰色斜帶，外側是擋土牆和不鏽鋼扶手 ---------- */
-  const brick=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#c4694f'; g.fillRect(0,0,w,h);
-    g.strokeStyle='#a5533d'; g.lineWidth=1.5;
+  const brick=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#b3765d'; g.fillRect(0,0,w,h);
+    g.strokeStyle='#8a5848'; g.lineWidth=1.5;
     // 人字形鋪法：45 度交錯的短磚
     for(let y=-w;y<h+w;y+=16) for(let x=-w;x<w*2;x+=32){ g.beginPath(); g.moveTo(x,y); g.lineTo(x+16,y+16); g.lineTo(x+32,y); g.stroke(); g.beginPath(); g.moveTo(x+16,y+16); g.lineTo(x+16,y+32); g.stroke(); }
     for(let i=0;i<400;i++){ g.fillStyle='rgba(120,50,30,.15)'; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
-    g.strokeStyle='#64666a'; g.lineWidth=22; g.beginPath(); g.moveTo(-20,h*0.75); g.lineTo(w*0.6,-20); g.stroke(); g.beginPath(); g.moveTo(w*0.4,h+20); g.lineTo(w+20,h*0.25); g.stroke(); },[1/5,1/5]);
+    g.strokeStyle='#737572'; g.lineWidth=19; g.beginPath(); g.moveTo(-20,h*0.75); g.lineTo(w*0.6,-20); g.stroke(); g.beginPath(); g.moveTo(w*0.4,h+20); g.lineTo(w+20,h*0.25); g.stroke(); },[1/5,1/5]);
   const brickM=tm(brick), wallM=toon('#a9a8a2');
   { const s=new THREE.Shape(); s.moveTo(WALK.x0,-0.1); s.lineTo(WALK.x0,0.02); s.lineTo(WALK.xr,WALK.top); s.lineTo(WALK.x1,WALK.top); s.lineTo(WALK.x1,-0.1); s.lineTo(WALK.x0,-0.1);
     const g=new THREE.ExtrudeGeometry(s,{depth:WALK.zOut-WALK.zIn,bevelEnabled:false});
@@ -122,7 +122,27 @@ function build() {
   flat(WALK.x1-WALK.xr,0.25,'#7c7e82',(WALK.xr+WALK.x1)/2,WALK.top+0.01,WALK.zIn+0.2);
   /* 門前大階梯：從廣場上到平台，兩側擋牆 */
   const ST={x0:39,x1:51,z0:WALK.zOut,d:0.8};
-  [[0.9,0],[0.6,1],[0.3,2]].forEach(([h,i])=>block((ST.x0+ST.x1)/2,h/2,ST.z0+ST.d*(i+0.5),ST.x1-ST.x0,h,ST.d,'#c4c3bd',0.02));
+  // 依工程前照片做可替換的踏面和前庭收邊，坡道及階梯尺寸沿用 WALK 和 ST。
+  const slab=tm(canvasTex(512,64,g=>{
+    g.fillStyle='#696a69';g.fillRect(0,0,512,64);
+    for(let i=0;i<12;i++){
+      const x=i*512/12;
+      g.fillStyle=['#a4a3a1','#a8a7a4','#b0afac'][i%3];g.fillRect(x+1,0,42,64);
+      g.fillStyle='#7b7774';g.fillRect(x+1,1,42,4);g.fillRect(x+1,53,42,3);
+      g.fillStyle='#d2cbc0';g.fillRect(x+1,58,42,6);
+    }
+  }));
+  [[.9,0],[.6,1],[.3,2]].forEach(([h,i])=>{
+    const z=ST.z0+ST.d*(i+.5);
+    block(45,h/2,z,12,h,ST.d,'#918f88',.012);
+    flat(12,ST.d,slab,45,h+.009,z);
+    block(45,h-.039,z+.38,12,.075,.124,'#bbb7ac');
+  });
+  const plaza=brick.clone();plaza.repeat.set(4.5,1.5);plaza.needsUpdate=true;
+  flat(21.6,6.65,tm(plaza),45,.031,-60.275);
+  flat(12,.22,'#9f9687',45,.042,-63.35);
+  flat(12,.065,'#565c5e',45,.044,-63.19);
+  for(const x of [34.12,55.88])block(x,.015,-60.3,.16,.077,6.6,'#98836c');
   [ST.x0-0.2,ST.x1+0.2].forEach(x=>{
     const s=new THREE.Shape(); s.moveTo(0,0); s.lineTo(0,WALK.top+0.5); s.lineTo(ST.d*3,0.5); s.lineTo(ST.d*3,0); s.lineTo(0,0);
     const g=new THREE.ExtrudeGeometry(s,{depth:0.4,bevelEnabled:false}); g.rotateY(-Math.PI/2);
