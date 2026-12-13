@@ -7,13 +7,14 @@ import { scene } from '../../../core/engine.js';
 import { BOX, GRAD, SPH, basic, block, canvasTex, flat, hText, mk, outline, plane, toon, vText } from '../../../render/kit.js';
 import { boxC, circC } from '../../../core/collision.js';
 import { tree } from '../../vegetation.js';
-import { winMat } from '../../building-kit.js';
+import { stone, sequence, facadePanes } from '../../exterior-materials.js';
 import { defineBuilding } from '../../registry.js';
 
 function build() {
+  const { pane, finish } = facadePanes();
   /* ---------- 正門：校名碑 ---------- */
-  const graniteTex=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#8c3b3e'; g.fillRect(0,0,w,h);
-    for(let i=0;i<1600;i++){ g.fillStyle=['#9d4a4b','#73302f','#a85a58','#682a2c'][i%4]; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
+  const graniteTex=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#663940'; g.fillRect(0,0,w,h);
+    for(let i=0;i<1600;i++){ g.fillStyle=['#743e46','#73302f','#79454c','#682a2c'][i%4]; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
     g.strokeStyle='#5f2628'; g.lineWidth=3; for(let y=0;y<=h;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); } g.beginPath(); g.moveTo(w/2,0); g.lineTo(w/2,h); g.stroke(); },[1,4]);
   const GRANITE=new THREE.MeshToonMaterial({map:graniteTex,gradientMap:GRAD});
   const graniteTex2=graniteTex.clone();
@@ -34,7 +35,7 @@ function build() {
     g.fillStyle='#f4f2ec'; g.beginPath(); g.arc(128,128,28,0,7); g.fill(); g.fillStyle='#2457a4'; g.font='900 34px "Noto Serif TC",serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('政',128,130); });
   const towerFaceZ=h=>OBZ+(1.25-(h-2.9)/15*0.4)+0.03, tilt=-Math.atan(0.4/15);
   const badge=plane(1.35,1.35,basic({map:badgeTex,transparent:true}),OBX+0.4,15.4,towerFaceZ(15.4),tilt);
-  const nameTex=vText('國立政治大學','#e8c57c','900 100px "Noto Serif TC","Songti TC",serif',128,118);
+  const nameTex=vText('國立政治大學','#ffd779','900 100px "Noto Serif TC","Songti TC",serif',128,118);
   plane(0.95,5.9,basic({map:nameTex,transparent:true}),OBX+0.4,11,towerFaceZ(11),tilt);
   { const obNew=scene.children.slice(_obStart), obG=new THREE.Group(); obG.position.set(OBX,0,OBZ); obG.rotation.y=Math.PI/4;
     obNew.forEach(c=>{ c.position.x-=OBX; c.position.z-=OBZ; obG.add(c); }); scene.add(obG); }
@@ -42,16 +43,16 @@ function build() {
   circC(OBX-1.5,OBZ+1.5,1.4);
   /* 英文校名矮牆 */
   block(-13.4,0.55,15.2,9.6,1.1,0.6,GRANITE2,0.04);
-  const enTex=hText('NATIONAL CHENGCHI UNIVERSITY','#e8c57c','700 54px "Noto Serif TC",Georgia,serif',1400,90,30);
+  const enTex=hText('NATIONAL CHENGCHI UNIVERSITY','#ffd779','700 54px "Noto Serif TC",Georgia,serif',1400,90,30);
   plane(8.8,0.56,basic({map:enTex,transparent:true}),-13.4,0.62,15.51);
   boxC(-18.3,-8.6,14.8,15.6);
   /* 花台、灌木 */
   block(-15,0.15,16.3,15,0.3,1.2,'#b9ad9a',0.02);
   boxC(-22.6,-7.4,15.6,16.95);
   [[-22,16.3],[-20.6,16.3]].forEach(p=>{ const c=mk(new THREE.ConeGeometry(0.7,2.6,9),toon('#3f8a43'),p[0],1.6,p[1],{out:0.05}); });
-  [-17.5,-14.2,-11,-8.3].forEach(x=>{ const b=mk(SPH,toon('#4f9e46'),x,0.72,16.3,{out:0.08}); b.scale.set(0.75,0.55,0.55); });
-  { const fl=new THREE.InstancedMesh(SPH,toon('#d9363c'),140), d=new THREE.Object3D(), col=new THREE.Color();
-    for(let i=0;i<140;i++){ d.position.set(-21+Math.random()*13.5,0.36+Math.random()*0.08,15.8+Math.random()*1); d.scale.setScalar(0.09+Math.random()*0.05); d.updateMatrix(); fl.setMatrixAt(i,d.matrix); fl.setColorAt(i,col.set(i%5?'#d9363c':'#f08a3c')); }
+  [-17.5,-14.2,-11,-8.3].forEach(x=>{ const b=mk(SPH,toon('#507239'),x,0.72,16.3,{out:0.08}); b.scale.set(0.75,0.55,0.55); });
+  { const fl=new THREE.InstancedMesh(SPH,toon('#ad3645'),140), d=new THREE.Object3D(), col=new THREE.Color();
+    for(let i=0;i<140;i++){ d.position.set(-21+Math.random()*13.5,0.36+Math.random()*0.08,15.8+Math.random()*1); d.scale.setScalar(0.09+Math.random()*0.05); d.updateMatrix(); fl.setMatrixAt(i,d.matrix); fl.setColorAt(i,col.set(i%5?'#ad3645':'#ec8c59')); }
     scene.add(fl); }
   /* 紅綠燈 */
   mk(new THREE.CylinderGeometry(0.1,0.12,5.2,8),toon('#8e9499'),-24.5,2.6,17.5,{out:0.02});
@@ -60,37 +61,125 @@ function build() {
   mk(SPH,basic({color:'#52e08a'}),-21.55,4.55,17.7,{cast:false}).scale.setScalar(0.11);
   circC(-24.5,17.5,0.2);
   /* ---------- 正門：紅磚門房與混凝土大屋簷 ---------- */
-  const tileTex=canvasTex(128,128,(g,w,h)=>{ g.fillStyle='#c9695a'; g.fillRect(0,0,w,h); g.strokeStyle='#b0574a'; g.lineWidth=3; for(let i=0;i<=w;i+=16){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.stroke(); g.beginPath(); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); } },[4,3]);
+  const tileTex=canvasTex(256,256,(g,w,h)=>{
+    const rand=sequence(64);
+    g.fillStyle='#a88073'; g.fillRect(0,0,w,h);
+    for(let x=0;x<w;x+=16) for(let y=0;y<h;y+=16){
+      g.fillStyle=['#a05c4e','#aa655a','#a46258','#a76352'][Math.floor(rand()*4)];
+      g.fillRect(x+1,y+1,15,15); g.fillStyle='#ffd9be4d'; g.fillRect(x+1,y+1,15,1);
+    }
+  },[3,1]);
   const TILE=new THREE.MeshToonMaterial({map:tileTex,gradientMap:GRAD});
-  const CONC='#a29e95', CONC2='#8c8981';
-  function gatehouse(cx,dir){ // dir=-1 左側，+1 右側；靠大道一側一樓是穿堂
+  const CONC='#686664', metal='#333c40', seam='#6e3733';
+  // 連續斜簷由四圈矩形連成；不用懸空的平板代替門房的外翻屋緣。
+  function eave(){
+    const points=[];
+    let lower;
+    for(const [y,w,d] of [[5.06,3.5,2.5],[5.2,4.15,3.1],[5.66,4.85,3.8],[6.31,5.12,4.08]]){
+      const upper=[[-w,y,d],[w,y,d],[w,y,-d],[-w,y,-d]];
+      if(lower) for(let i=0;i<4;i++) {
+        const j=(i+1)%4;
+        points.push(...lower[i],...lower[j],...upper[j],...lower[i],...upper[j],...upper[i]);
+      }
+      lower=upper;
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const bevel=eave();
+  const concrete=stone('#736f6b',[4,1]);
+  function gatehouse(cx,dir){ // 靠大道一側一樓是穿堂
     const xo=cx+3.5*dir, xi=cx-3.5*dir;
     const sx0=Math.min(xo,cx-1.1*dir), sx1=Math.max(xo,cx-1.1*dir);
-    block((sx0+sx1)/2,1.3,12,sx1-sx0,2.6,5,TILE,0.04);
-    const px=xi+0.3*dir; block(px,1.3,12,0.6,2.6,5,TILE,0.04);
-    block(cx,4.05,12,7,2.9,5,TILE,0.05);
-    block(cx,0.25,12,7.05,0.5,5.05,'#7b3a36');
-    block(cx,2.6,14.53,7.04,0.12,0.06,'#b0574a');
-    [-2.2,-0.75,0.75,2.2].forEach(dx=>{ plane(1.0,0.75,winMat,cx+dx,4.5,14.52); plane(1.0,0.75,winMat,cx+dx,4.5,9.48,0,Math.PI); });
-    [2.5,1.6].forEach(d=>plane(0.8,1.1,winMat,cx+d*dir,1.6,14.52));
-    block(cx,6.05,12,10.4,0.8,8.4,CONC,0.07);
-    block(cx,5.55,12,9.2,0.35,7.2,CONC2,0.04);
+    const px=xi+.3*dir, center=(sx0+sx1)/2;
+    block(center,1.3,12,sx1-sx0,2.6,5,TILE,.025);
+    block(px,1.3,12,.6,2.6,5,TILE,.025);
+    block(cx,3.84,12,7,2.54,5,TILE,.03);
+    for(const y of [.15,.71,1.25,1.79,2.34]){
+      block(center,y,12,sx1-sx0+.047,.081,5.07,seam);
+      block(px,y,12,.646,.081,5.07,seam);
+    }
+    // 高窗成對，下格是同色凹板，側壁與背面也有分格。
+    for(const dx of [-2.53,-1.54,1.54,2.53]){
+      const x=cx+dx;
+      for(const sign of [-1,1]){
+        const z=12+sign*2.56;
+        block(x,4.64,z,.86,.81,.13,metal);
+        pane(.74,.67,x,4.64,z+.096*sign,sign>0?0:Math.PI);
+        block(x,4.2,z,.91,.055,.21,CONC);
+        block(x,3.76,z,.84,.68,.07,seam);
+        block(x,3.73,z+sign*.058,.74,.58,.06,'#a96757');
+      }
+    }
+    for(const d of [-1,1]) for(const z of [10.27,11.18,12.82,13.73]){
+      const x=cx+3.55*d;
+      block(x,4.64,z,.12,.84,.79,metal);
+      pane(.7,.68,x+.09*d,4.64,z,d*Math.PI/2);
+      block(x,3.74,z,.09,.69,.79,seam);
+    }
+    // 窗洞兩側向前伸出，門房轉角保留磁磚收邊。
+    for(const side of [-1,1]){
+      block(center+side*1.71,1.28,14.64,1.12,2.56,.32,TILE,.02);
+      block(center+side*1.13,1.29,14.73,.072,2.47,.2,seam);
+    }
+    block(center,.42,14.77,2.26,.84,.31,TILE);
+    block(center,.89,14.78,2.34,.11,.46,CONC);
+    block(center,1.31,14.54,2.28,2.28,.12,'#67453b');
+    pane(2.1,1.32,center,1.72,14.64);
+    for(const dx of [-.68,0,.68]) block(center+dx,1.32,14.68,.075,2.13,.07,metal);
+    block(center,1.02,14.68,2.16,.09,.13,metal);
+    block(center,2.51,14.75,2.46,.17,.6,seam);
+    block(center,2.41,14.86,2.26,.037,.32,metal);
+    for(const x of [cx-3.18,cx+3.18]) block(x,4.89,14.79,.11,.21,.57,CONC);
+    block(cx,2.85,14.56,.29,.17,.15,metal);
+    block(cx,2.85,14.65,.21,.086,.05,basic({color:'#ffebba'}));
+    mk(bevel,toon('#777572'),cx,0,12);
+    block(cx,5.13,12,7.81,.11,5.69,metal);
+    for(const sign of [-1,1]) for(const dx of [-3.77,-1.88,0,1.88,3.77]){
+      block(cx+dx,5.92,12+sign*3.94,.034,.72,.035,metal).rotation.x=sign*.41;
+    }
+    block(cx,6.49,12,10.38,.43,8.31,concrete,.042);
+    block(cx,6.72,12,10.42,.077,8.37,metal);
+    block(cx,6.24,12,10.32,.074,8.25,metal);
+    for(let j=-5;j<=5;j++) block(cx+j*.92,6.49,16.167,.022,.41,.023,metal);
+    for(const dx of [-3.04,3.04]){
+      block(cx+dx,6.91,15.62,.053,.49,.057,metal);
+      block(cx+dx,7.16,15.62,.59,.053,.38,'#455762').rotation.z=-.38;
+    }
     const numTex=canvasTex(128,64,(g,w,h)=>{ g.fillStyle='#2f5f9e'; g.fillRect(0,0,w,h); g.fillStyle='#fff'; g.font='700 44px "Noto Sans TC",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('64',w/2,h/2+2); });
     plane(0.45,0.22,basic({map:numTex}),px,1.9,14.53);
     boxC(sx0,sx1,9.5,14.5); boxC(Math.min(px-0.3,px+0.3),Math.max(px-0.3,px+0.3),9.5,14.5);
   }
   gatehouse(-10,-1);
   gatehouse(10,1);
-  [9.2,10.8,12.4].forEach(x=>{ const b=mk(SPH,toon('#4f9e46'),x,0.6,15.3,{out:0.08}); b.scale.set(0.7,0.5,0.5); circC(x,15.3,0.5); });
+  [9.2,10.8,12.4].forEach(x=>{ const b=mk(SPH,toon('#507239'),x,0.6,15.3,{out:0.08}); b.scale.set(0.7,0.5,0.5); circC(x,15.3,0.5); });
   /* 中央警衛亭 */
   block(2.6,0.15,10.5,2.6,0.3,2.4,'#bdb3a3');
-  block(2.6,1.35,10.5,2.1,2.1,1.9,new THREE.MeshToonMaterial({color:'#a9d1e3',gradientMap:GRAD,emissive:'#5f8ea6',emissiveIntensity:0.25}),0.03);
-  block(2.6,2.6,10.5,3.4,0.35,3.1,CONC,0.04);
+  block(2.6,1.37,10.5,2.1,2.13,1.9,'#aea99a',.031);
+  for(const d of [-1,1]){
+    pane(1.95,1.37,2.6,1.65,10.5+d,d<0?Math.PI:0);
+    pane(1.77,1.37,2.6+1.1*d,1.65,10.5,d*Math.PI/2);
+    for(const u of [-1,0,1]){
+      block(2.6+u,1.65,10.5+d*1.03,.065,1.51,.08,metal);
+      block(2.6+d*1.13,1.65,10.5+u*.92,.08,1.51,.065,metal);
+    }
+  }
+  block(2.6,.93,10.5,2.33,.11,2.19,metal);
+  block(2.6,2.64,10.5,3.09,.48,2.88,concrete,.036);
+  for(const y of [2.39,2.51,2.63,2.75,2.88]) block(2.6,y,10.5,3.12,.036,2.92,metal);
+  block(2.6,2.98,10.5,3.26,.122,3.07,metal);
+  for(let j=0;j<4;j++){
+    const x=1.73+j*.58;
+    mk(new THREE.CylinderGeometry(.22,.16,.33,9),toon('#66544a'),x,.36,11.53);
+    mk(SPH,toon(j%2?'#56783f':'#365c43'),x,.63,11.53).scale.set(.26,.22,.25);
+  }
   boxC(1.3,3.9,9.3,11.7);
   [[4.6,13.4],[5.4,13.2],[6.2,13.4],[-4.8,13.4]].forEach(p=>{ mk(new THREE.ConeGeometry(0.2,0.65,10),toon('#f0702e'),p[0],0.33,p[1],{out:0.02}); });
   /* 圍籬綠籬 */
-  for(let x=-46;x<-24.5;x+=2.2) block(x+1.1,0.55,12,2.1,1.1,1.1,'#4f9a48',0.04);
-  for(let x=13.6;x<48;x+=2.1) block(x+1.0,0.55,12,2.0,1.1,1.1,'#4f9a48',0.04);
+  for(let x=-46;x<-24.5;x+=2.2) block(x+1.1,0.55,12,2.1,1.1,1.1,'#415f3d',0.04);
+  for(let x=13.6;x<48;x+=2.1) block(x+1.0,0.55,12,2.0,1.1,1.1,'#415f3d',0.04);
   boxC(-47,-24.4,11.3,12.7);
   boxC(13.4,49,11.3,12.7);
   /* ---------- 校門內側（從四維堂往校門看） ---------- */
@@ -156,6 +245,7 @@ function build() {
   tree(-7.4,-1.6,1.0);
   tree(12.6,1.5,1.05);
   tree(15.5,-1.2,0.95);
+  finish();
 }
 
 export default defineBuilding({

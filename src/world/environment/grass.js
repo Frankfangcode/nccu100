@@ -10,9 +10,15 @@ import { world } from '../registry.js';
 
 /* ---------- grass ---------- */
 const grassU={value:0};
-const bladeGeo=new THREE.PlaneGeometry(0.1,0.5,1,3);
-bladeGeo.translate(0,0.25,0);
-{ const n=bladeGeo.attributes.normal; for(let i=0;i<n.count;i++) n.setXYZ(i,0,1,0); }
+// 同一片葉保留根部、彎折點和尖端，尖端兩個相鄰頂點合成一個。
+const bladeGeo=new THREE.BufferGeometry();
+bladeGeo.setAttribute('position',new THREE.Float32BufferAttribute([
+  -.05,0,0, .05,0,0, -.025,.25,0, .025,.25,0, 0,.5,0
+],3));
+bladeGeo.setAttribute('normal',new THREE.Float32BufferAttribute([
+  0,1,0, 0,1,0, 0,1,0, 0,1,0, 0,1,0
+],3));
+bladeGeo.setIndex([0,1,2, 2,1,3, 2,3,4]);
 const grassMat=new THREE.MeshToonMaterial({color:'#ffffff',gradientMap:GRAD,side:THREE.DoubleSide});
 grassMat.onBeforeCompile=sh=>{
   sh.uniforms.uTime=grassU;
@@ -23,7 +29,7 @@ grassMat.onBeforeCompile=sh=>{
 };
 const GN=7000, grass=new THREE.InstancedMesh(bladeGeo,grassMat,GN);
 grass.receiveShadow=true;
-const dm=new THREE.Object3D(), gc=new THREE.Color(), gTones=['#6fb84f','#82c95a','#94d462','#5fa847'];
+const dm=new THREE.Object3D(), gc=new THREE.Color(), gTones=['#648043','#879445','#98a945','#43704a'];
 // 建築可自行登記除草範圍；未登記的建築與地形維持原有取樣規則。
 const grassExclusions=world.buildings.filter(b=>typeof b.excludeGrassAt==='function');
 let gi=0;
@@ -40,7 +46,7 @@ while(gi<GN){
   if(Math.hypot(x,z-FZ)<9.8||(Math.abs(z-FZ)<2.4&&Math.abs(x)<24)) continue;
   { const ax=Math.abs(x); if((ax>24.8&&ax<31.2&&z>-50.2&&z<-13.8)||(ax>11.8&&ax<31.2&&((z>-19.2&&z<-13.8)||(z>-50.2&&z<-44.8)))) continue; }
   dm.position.set(x,0,z); dm.rotation.set(0,Math.random()*Math.PI,0);
-  dm.scale.set(1,0.7+Math.random()*0.8,1); dm.updateMatrix();
+  dm.scale.set(.7,0.36+Math.random()*.55,1); dm.updateMatrix();
   grass.setMatrixAt(gi,dm.matrix); grass.setColorAt(gi,gc.set(gTones[gi%4])); gi++;
 }
 scene.add(grass);
