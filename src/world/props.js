@@ -15,10 +15,10 @@ function bannerTex(bg,fg,t1,t2){ return canvasTex(128,256,(g,w,h)=>{ g.fillStyle
   g.fillStyle=fg; g.textAlign='center'; g.font='700 30px "Noto Serif TC",serif'; g.fillText(t1,w/2,h*0.22); g.font='700 22px "Noto Sans TC",sans-serif'; g.fillText(t2,w/2,h*0.78); }); }
 // 校旗燈桿、短柱是工具箱的預製物件（world/prefabs）：形狀和材質共用，同款一次畫完
 let _banR=null,_banY=null;
-const BAN_POLE=new THREE.CylinderGeometry(0.08,0.1,5,8), BAN_FLAG=new THREE.PlaneGeometry(0.9,1.8);
+const BAN_POLE=new THREE.CylinderGeometry(0.08,0.1,5,8), BAN_FLAG=new THREE.PlaneGeometry(0.77,1.67);
 const BOL_BODY=new THREE.CylinderGeometry(0.13,0.14,0.85,10), BOL_CAP=new THREE.CylinderGeometry(0.15,0.15,0.05,10);
 function bannerPole(x,z,ry){
-  if(!_banR){ _banR=basic({map:bannerTex('#d8433f','#fff3c4','政治大學','NCCU')}); _banY=basic({map:bannerTex('#efd54a','#7a4a9a','NCCU','國立政治大學')}); }
+  if(!_banR){ _banR=basic({map:bannerTex('#b5443d','#fff3c4','政治大學','NCCU')}); _banY=basic({map:bannerTex('#eec571','#783f46','NCCU','國立政治大學')}); }
   asPrefab(()=>{
     mk(BAN_POLE,toon('#8f949a'),x,2.5,z,{out:0.02});
     mk(SPH,toon('#fff6dc',{emissive:'#ffe6a8',emissiveIntensity:0.6}),x,5.15,z,{}).scale.setScalar(0.3);
