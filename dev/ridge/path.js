@@ -33,6 +33,12 @@ export function court(x,z){
   const {u,v}=local(arts,x,z);
   return Math.abs(v)<=15.5 && u>=2 && u<=10.65 ? u : 0;
 }
+// 與藝文中心對望，國際大樓前廣場由外側收窄成入口踏階。
+export function plaza(x,z){
+  const {u,v}=local(arts,x,z),d=-u;
+  if(d<2||d>14.4)return 0;
+  return Math.abs(v)<=(d<5.4?12.2:2.98)?d:0;
+}
 export function ground(x,z){
   if(z>-169)return null;
   // 原橋面兩側加短斜面，覆面高過原護岸，保留原橋欄。
@@ -40,6 +46,8 @@ export function ground(x,z){
     const {u,v}=local(line[0],x,z),l=Math.abs(v+7);
     if(Math.abs(u)<2.9 && l<7)return .033+.517*Math.min(1,(7-l)/2.25);
   }
+  const d=plaza(x,z);
+  if(d)return arts.y+.02+.62*Math.max(0,Math.min(1,(d-5.47)/1.93));
   const u=court(x,z);
   if(u)return arts.y+.13*Math.min(1,Math.max(0,(u-2.1)/1.2));
   const r=nearest(x,z);
@@ -48,7 +56,7 @@ export function ground(x,z){
 // 舊地圖邊界只有路面範圍開口。前庭另有牆、柱及側梯的碰撞。
 export function boundary(p,zMax){
   if(p.z< -230){
-    if(court(p.x,p.z))return;
+    if(court(p.x,p.z)||plaza(p.x,p.z))return;
     const r=nearest(p.x,p.z);
     if(r&&r.dist<2.72){
       if(r.dist>width-.62){
@@ -62,6 +70,7 @@ export function boundary(p,zMax){
 }
 export function zone({x,z}){
   if(z>-185)return null;
+  if(plaza(x,z))return '國際大樓前庭';
   if(court(x,z))return '藝文中心前庭';
   const r=nearest(x,z);
   if(!r||r.dist>3)return null;

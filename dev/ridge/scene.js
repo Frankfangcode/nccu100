@@ -1,11 +1,14 @@
+import {landscape} from './grove.js';
+import {arch} from './arch.js';
 import * as T from 'three';
 import {scene} from '../../src/core/engine.js';
 import {obbC,circC} from '../../src/core/collision.js';
-import {toon,basic,block,canvasTex,GRAD} from '../../src/render/kit.js';
+import {toon,basic,block,canvasTex} from '../../src/render/kit.js';
 import {world,registerZone,registerMapShape} from '../../src/world/registry.js';
 import {tree} from '../../src/world/vegetation.js';
 import {asPrefab} from '../../src/world/prefabs/index.js';
 import {sequence} from '../../src/world/exterior-materials.js';
+import {academic,glass} from './facades.js';
 import {artsFront} from './arts.js';
 import {line,station,offset,arts,end,local,nearest,ground,width,zone} from './path.js';
 import land from './terrain.json';
@@ -44,12 +47,12 @@ for(const sign of [-1,1]){
 }
 // 地面縱向分割，使急彎雙黃線貼在同一三角面上。
 for(const [l,r] of [[-width,-2.17],[-2.17,-.18],[-.18,.18],[.18,2.17],[2.17,width]])
-  band(l,r,0,'#5b6270',line,'環山路面');
+  band(l,r,0,'#474d55',line,'環山路面');
 for(const side of [-1,1]){
   band(side*.08,side*.18,.009,'#f9cf67');
   band(side*2.17,side*2.26,.012,'#f4f4ee');
   const u=side*(width-.1);
-  const parts=side===1?[line.filter(p=>p.s<=627),line.filter(p=>p.s>=689)]:[line];
+  const parts=side===1?[line.filter(p=>p.s<=627),line.filter(p=>p.s>=689)]:[line.filter(p=>p.s<=630),line.filter(p=>p.s>=684)];
   for(const part of parts){
     const strip=(a,h,b,k,c)=>ribbon(part.map(p=>[edge(p,a,h),edge(p,b,k)]),c);
     strip(u,.15,u,-3.8,'#89877d');strip(u-.115,.15,u+.115,.15,'#dad3bb');
@@ -87,7 +90,26 @@ for(const s of [-1,1]){
 }
 block(0,-.88,3.67,31,2.02,7.36,'#ceb998',0,A);
 ribbon([2.1,3.3].map(u=>[-15.5,15.5].map(v=>({...offset(arts,u,v),y:arts.y+(u>3?.13:.002)}))),'#d7c9b0','前庭緩坡');
-artsFront(A,toon('#43728a'));
+A.name='藝文中心';
+artsFront(A,glass);
+academic(group);
+landscape(group,panel);
+const courtGroup=group(arts);
+function curb(u,v,w,h){
+  const c=offset(arts,u,v);obbC(c.x,c.z,w/2,h/2,courtGroup.rotation.y);
+}
+block(-4.8,-.69,0,5.4,1.42,25,'#c5b29b',0,courtGroup);
+for(const side of [-1,1]){
+  const t=offset(arts,-5.1,side*11.3);circC(t.x,t.z,.34);
+  curb(-3.93,side*12.43,3.2,.35);
+  curb(-5.72,side*7.75,.55,9.37);
+  curb(-9.82,side*3.36,8.94,.76);
+  block(-4,.34,side*12.43,3.18,.68,.35,'#948575',0,courtGroup);
+  block(-5.81,.32,side*7.75,.57,.64,9.41,'#b7a590',0,courtGroup);
+}
+curb(-14.36,0,.53,6.35);
+for(let i=-11;i<=11;i++)block(-3.86,.024,i,3.14,.008,.019,'#948c80',0,courtGroup);
+for(let i=0;i<4;i++)block(-2.63-i*.79,.024,0,.017,.008,24,'#9b8a75',0,courtGroup);
 function panel(text,w,h,bg,fg='#fff8db'){
   const tex=canvasTex(512,128,(g,W,H)=>{
     g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(7,7,W-14,H-14);
@@ -109,41 +131,24 @@ sign({x:5.1,z:-63.7,y:.02,nx:1,nz:0},'渡賢橋 →','← 渡賢橋',0);
 sign({x:27.1,z:-60,y:.02,nx:0,nz:1},'← 藝文中心','藝文中心 →',0);
 sign({x:27.7,z:-69,y:.02,nx:1,nz:0},'↑ 藝文中心','正門 ↓',0);
 sign({x:24.9,z:-170,y:.03,nx:1,nz:0},'↖ 渡賢橋','↑ 行政大樓',0);
-for(const [s,label,back] of [[272,'↑ 百年樓'],[435,'↑ 環山一道'],[536,'百年樓路段'],[604,'藝文中心 ↗'],[712,'↑ 自強十舍','↖ 藝文中心'],[947,'↑ 自強宿舍','↑ 藝文中心'],[1125,'髮夾彎','↑ 藝文中心'],[1340,'↑ 自強十舍','↑ 藝文中心'],[1578,'↑ 自強十舍','↑ 藝文中心']])sign(station(s),label,back);
+for(const [s,label,back] of [[272,'↑ 百年樓'],[435,'↑ 環山一道'],[552,'← 季陶樓'],[604,'藝文中心 ↗'],[712,'↑ 自強十舍','↖ 藝文中心'],[947,'↑ 自強宿舍','↑ 藝文中心'],[1125,'髮夾彎','↑ 藝文中心'],[1340,'↑ 自強十舍','↑ 藝文中心'],[1578,'↑ 自強十舍','↑ 藝文中心']])sign(station(s),label,back);
+block(0,13.42,2.24,6.2,1.27,.12,panel('藝 文 中 心',6.2,1.27,'#a3642c'),0,A);
 block(0,4.47,1.18,5.1,1.09,.14,panel('藝文中心',5.1,1.09,'#754428'),.015,A);
-const E=group(end);
-block(0,.5,0,5.4,1,.16,'#ede6cf',.02,E);
-for(let i=-2;i<=2;i++)block(i,.54,.093,.55,.6,.04,'#e38f33',0,E).rotation.z=-.33;
-obbC(end.x,end.z,width,.14,E.rotation.y);
-block(0,2.72,0,3.86,1,.17,panel('自強十舍路口',4,1,'#27594b'),.02,E);
-for(const x of [-1.7,1.7])block(x,1.55,0,.11,3.1,.11,'#504539',.01,E);
-block(0,1.89,.02,3,.58,.14,panel('試走終點・請折返',3,.58,'#783c32'),.01,E);
-// 只做道路視角的簡化宿舍外牆，原公車地圖的十舍及室內保持原狀。
-const wall=canvasTex(192,192,(g,w,h)=>{
-  g.fillStyle='#c6c6be';g.fillRect(0,0,w,h);g.fillStyle='#9ba1a8';g.fillRect(8,6,176,178);
-  g.fillStyle='#f1eedc';g.fillRect(29,28,134,101);g.fillStyle='#6890a5';g.fillRect(35,35,57,87);g.fillRect(99,35,58,87);
-  g.fillStyle='#995936';for(let y=134;y<168;y+=7)g.fillRect(32,y,128,4);
-},[9,7]);
-for(const x of [-12,12]){
-  block(x,8,-10,24,22,10,new T.MeshToonMaterial({map:wall,gradientMap:GRAD}),.05,E);
-  block(x,19,-10,24.2,.48,10.2,'#e47a3b',.04,E);
-}
-block(0,2,-4.1,14,6,3,'#ba7849',.04,E);
-block(0,2.04,-2.54,11,3.4,.2,'#426275',.015,E);
-block(0,4.6,-2.39,14,.33,1.7,'#f6cd92',.025,E);
-block(0,5.75,-2.45,5,1.23,.15,panel('自強十舍',5,1.23,'#85492c'),.02,E);
+arch(group(end),null,true);
+sign(station(1657),'↑ 直走進上校區','↑ 藝文中心');
 // 路基、草坡及植栽
 const geo=new T.PlaneGeometry((land[0].length-1)*2,(land.length-1)*2,land[0].length-1,land.length-1).rotateX(-Math.PI/2);
 const v=geo.attributes.position,rnd=sequence(109);
 for(let i=0;i<v.count;i++){
   const j=i%land[0].length,k=Math.floor(i/land[0].length),x=j*2-50,z=k*2-582,y=land[k][j];
   v.setXYZ(i,x,y,z);
-  if(z>-218||rnd()>.018||Math.hypot(x-end.x,z-end.z)<25)continue;
+  if(z>-218||rnd()>.014||Math.hypot(x-end.x,z-end.z)<25)continue;
   const a=local(arts,x,z);
+  if(a.v>-86&&a.v<19&&a.u<0&&a.u>-42)continue;
   if(Math.abs(a.v)<23&&a.u>0&&a.u<35)continue;
   const road=nearest(x,z);
-  if(road&&road.dist<6.5)continue;
+  if(road&&road.dist<9)continue;
   tree(x,z,.86+rnd()*1.15,y-.14);
 }
 geo.computeVertexNormals();
-const terrain=new T.Mesh(geo,toon('#86b863'));terrain.receiveShadow=true;terrain.name='環山草坡';scene.add(terrain);
+const terrain=new T.Mesh(geo,toon('#658354'));terrain.receiveShadow=true;terrain.name='環山草坡';scene.add(terrain);

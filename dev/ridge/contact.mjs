@@ -40,7 +40,7 @@ export async function contact(page){
       for(const f of [.13,.38,.63,.88])probe(a.x+f*(b.x-a.x),a.z+f*(b.z-a.z),f===.13&&i%3===0);
     }
     if(i>2&&i<line.length-3)for(const side of [-1,1]){
-      for(const speed of [.35,.41])tests.push({p,side,speed,open:side===1&&Math.abs(p.s-658)<36});
+      for(const speed of [.35,.41])tests.push({p,side,speed,open:Math.abs(p.s-658)<36});
     }
   }
   for(let v=-13.95;v<-.01;v+=.1)for(const side of [-1.8,0,1.8]){

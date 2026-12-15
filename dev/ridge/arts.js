@@ -2,12 +2,20 @@ import * as T from 'three';
 import {mergeBufferGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {GRAD} from '../../src/render/kit.js';
 
-function batch(root){
+export function batch(root){
   const layers=new Map();
   function add(geo,color){
     const material=typeof color==='string'?null:color;
     if(!layers.has(material))layers.set(material,[]);
     if(geo.index)geo=geo.toNonIndexed();
+    if(material?.userData.tileSize){
+      const {position:p,uv,normal:n}=geo.attributes;
+      const scale=material.userData.tileSize;
+      for(let i=0;i<p.count;i++){
+        const u=Math.abs(n.getX(i))>.7?p.getZ(i):p.getX(i);
+        uv.setXY(i,u/scale,(Math.abs(n.getY(i))>.7?p.getZ(i):p.getY(i))*2/scale);
+      }
+    }
     if(!material){
       const data=new Float32Array(geo.attributes.position.count*3),c=new T.Color(color);
       for(let k=0;k<data.length;k+=3)c.toArray(data,k);
@@ -29,6 +37,7 @@ function batch(root){
     for(const [material,all] of layers){
       const m=new T.Mesh(mergeBufferGeometries(all),material||new T.MeshToonMaterial({vertexColors:true,gradientMap:GRAD}));
       m.castShadow=m.receiveShadow=true;
+      if(root.name)m.userData.cameraOccluder=true;
       root.add(m);
     }
   }
@@ -115,7 +124,7 @@ function portico(set,glazing){
 // 門廊、柱列和窗帶用同一座標系生成，前庭不需要額外下載模型或圖片。
 export function artsFront(group,glazing){
   const set=batch(group),{box,bar}=set;
-  const ochre='#d99860',sand='#e5af75',pier='#9a9992',beam='#786958';
+  const ochre='#f69a40',sand='#f6bf6e',pier='#9a9992',beam='#786958';
   box(0,7.4,-4.2,29,14.8,8.4,ochre);
   box(0,2.9,.12,24.8,5.6,.39,'#37495a');
   for(const x of [-10,-3.4,3.8,10]){
