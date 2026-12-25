@@ -172,7 +172,8 @@ function build() {
     [0.21,-0.21].forEach((dz,i)=>plane(0.86,2.3,basic({map:t}),x,1.2,z+dz,0,i?0:Math.PI)); boxC(x-0.5,x+0.5,z-0.25,z+0.25); }
   /* 四維道上的樹陣與白色小路燈（商學院與圖書館之間） */
   [-72,-66,-60,-40,-34].forEach(x=>[-3.2,3.2].forEach(dz=>{ const z=swZ(x)+dz; flat(1.6,1.6,'#4c4d50',x,0.03,z); tree(x,z,0.75); }));
-  [-57,-43].forEach(x=>{ const z=swZ(x)+3.6; mk(new THREE.CylinderGeometry(0.06,0.07,3.4,6),toon('#c9ccd0'),x,1.7,z,{out:0.015}); block(x,3.5,z,0.4,0.18,0.4,'#e6e7e8',0.02); circC(x,z,0.12); });
+  [-57,-43].forEach(x=>{ const z=swZ(x)+3.6; mk(new THREE.CylinderGeometry(0.06,0.07,3.4,6),toon('#c9ccd0'),x,1.7,z,{out:0.015}); block(x,3.5,z,0.4,0.18,0.4,'#e6e7e8',0.02);
+    mk(SPH,toon('#fff6dc',{emissive:'#ffe6a8',emissiveIntensity:0.6}),x,3.36,z,{}).scale.setScalar(0.24); circC(x,z,0.12); });   // 燈泡：晚上會照亮四周（render/scene-fx.js 依會發光的燈泡找路燈）
   [[LBX-26,-68],[LBX-24,-72.5],[LBX+6,-73]].forEach(p=>tree(p[0],p[1],0.65));
 }
 
