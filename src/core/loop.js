@@ -11,7 +11,7 @@ import { createFrameTiming } from './frame-timing.js';
 import { performanceMonitor } from '../ui/performance.js';
 import { updateInteraction } from '../ui/interaction.js';
 import { resolve } from './collision.js';
-import { SUN, clouds, sky, sun } from '../world/environment/sky.js';
+import { SUN, aimSun, clouds, sky, sun } from '../world/environment/sky.js';
 import { waterU } from '../render/water.js';
 import { palms } from '../world/vegetation.js';
 import { updatePrefabs } from '../world/prefabs/index.js';
@@ -159,7 +159,7 @@ function update(dt){
   if(state.viewCam){ const v=state.viewCam; camera.position.set(v[0],v[1],v[2]); camera.lookAt(v[3],v[4],v[5]); }
   updateFoliage(dt,camera,camT);   // 擋住視線的樹冠變透明
   sky.position.copy(camera.position);
-  sun.position.set(pos.x+SUN.x*70,SUN.y*70,pos.z+SUN.z*70); sun.target.position.set(pos.x,0,pos.z);
+  aimSun(pos.x,pos.z);
   placePrompt();
   cullOffscreenActors();   // 鏡頭位置決定之後：畫面外的角色整個跳過（render/actor-shadows.js）
 }
@@ -177,8 +177,11 @@ function loop(){
   const s=ROOMS.activeScene();
   performanceMonitor.beginRender(renderer);
   late.actorPartsRefresh?.(); // 動作完成後同步已裝配原生部件，沒有設定時是空集合
+  // LOOK_RO 戶外的鏡頭離主角至少八公尺：畫這一幀時把近平面拉遠，深度精度提高約三倍，疊在一起的地面不會閃爍；畫完還原，室內鏡頭不受影響
+  const near0=camera.near, farView=LOOK_RO&&s===scene&&!state.driving&&state.camD>4;
+  if(farView){ camera.near=0.8; camera.updateProjectionMatrix(); }
   try { if(POST) POST.render(s,camera,state.time,indoor()); else renderer.render(s,camera); late.roAfterRender?.(); }
-  finally { performanceMonitor.endFrame(); }
+  finally { if(farView){ camera.near=near0; camera.updateProjectionMatrix(); } performanceMonitor.endFrame(); }
   requestAnimationFrame(loop);
 }
 // 背景停頓不當成掉幀；不重設 Clock，維持原有遊戲步進與恢復時的 50 ms 上限。

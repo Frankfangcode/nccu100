@@ -19,6 +19,7 @@ import { OUT, basic, canvasTex } from '../render/kit.js';
 import { resolve } from '../core/collision.js';
 import { SUN, cloudBot, cloudTop, hemi, skyU, sun } from '../world/environment/sky.js';
 import { waterU } from '../render/water.js';
+import { MAX_LAMPS, sceneFx } from '../render/scene-fx.js';
 import { FZ } from '../world/terrain/fountain.js';
 import { BR, RIV, riverDist } from '../world/terrain/river.js';
 import { FOLIAGE, SAKURA_TREES } from '../world/vegetation.js';
@@ -143,6 +144,30 @@ if (LOOK_RO) {
     });
   }
   styleSceneMeshes();
+
+  /* 夜晚路燈照明（render/scene-fx.js）：從場景裡找出會發光的燈泡位置，每 0.3 秒挑最近的十幾盞 */
+  const LAMPS = [];
+  {
+    const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+    const add = () => { if (v.y > 2.2 && v.y < 9 && !LAMPS.some(l => Math.hypot(l.x - v.x, l.z - v.z) < 1.2)) LAMPS.push({ x: v.x, y: v.y, z: v.z, w: 0 }); };
+    scene.traverse(o => {
+      const m = o.material;
+      if (!o.isMesh || !m || Array.isArray(m) || !m.isMeshToonMaterial || !(m.emissiveIntensity > 0) || !m.emissive || m.emissive.getHex() === 0 || m.emissiveMap || m === cloudTop || m === cloudBot) return;
+      if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); add(); } }
+      else { v.setFromMatrixPosition(o.matrixWorld); add(); }
+    });
+  }
+  let lampTimer = 0;
+  function updateLamps(dt) {
+    lampTimer -= dt;
+    if (lampTimer > 0) return;
+    lampTimer = 0.3;
+    // 離主角 26 到 38 公尺之間慢慢變暗，換一盞燈時不會突然亮起或熄滅
+    const near = [];
+    for (const l of LAMPS) { const d = Math.hypot(l.x - pos.x, l.z - pos.z); if (d < 38) near.push({ l, d }); }
+    near.sort((a, b) => a.d - b.d);
+    sceneFx.lamps.forEach((q, i) => { const n = i < MAX_LAMPS && near[i]; if (n) q.set(n.l.x, n.l.y, n.l.z, Math.min(1, (38 - n.d) / 12)); else q.w = 0; });
+  }
 
   /* ---------- 2. 櫻花樹飄落花瓣粒子 ---------- */
   const PETAL_N = SAKURA_TREES.length ? 84 : 0;
@@ -419,15 +444,15 @@ if (LOOK_RO) {
   })();
 
   const KEYFRAMES = [
-    { h: 0.0, sun: [-0.48, 0.68, 0.55], sCol: '#6c9eff', sInt: 0.50, hSky: '#2a4a82', hGnd: '#141c34', hInt: 0.28, top: '#081129', hor: '#182d57', warm: '#6d9ae6', fog: '#122042', cT: '#4a5f8a', cB: '#2b3a5c', stars: 1.0, dusk: 0.0, night: 1.0, lamp: 3.4, win: 0.88 },
-    { h: 5.0, sun: [-0.62, 0.42, 0.48], sCol: '#7ca6ff', sInt: 0.55, hSky: '#35548c', hGnd: '#1c243c', hInt: 0.30, top: '#0d1938', hor: '#273f6e', warm: '#8aa8e6', fog: '#1b2d52', cT: '#5b6f99', cB: '#364669', stars: 0.82, dusk: 0.15, night: 0.85, lamp: 2.8, win: 0.78 },
-    { h: 6.2, sun: [-0.76, 0.38, 0.42], sCol: '#ffb87a', sInt: 1.08, hSky: '#eba88c', hGnd: '#6b5c6e', hInt: 0.40, top: '#2c4c8c', hor: '#ffb38a', warm: '#ffd89c', fog: '#e6b89c', cT: '#ffe0c8', cB: '#b896ad', stars: 0.05, dusk: 0.75, night: 0.10, lamp: 1.25, win: 0.22 },
+    { h: 0.0, sun: [-0.48, 0.68, 0.55], sCol: '#6c9eff', sInt: 0.50, hSky: '#3a5fa6', hGnd: '#26304f', hInt: 0.50, top: '#081129', hor: '#182d57', warm: '#6d9ae6', fog: '#122042', cT: '#4a5f8a', cB: '#2b3a5c', stars: 1.0, dusk: 0.0, night: 1.0, lamp: 3.4, win: 0.88 },
+    { h: 5.0, sun: [-0.62, 0.42, 0.48], sCol: '#7ca6ff', sInt: 0.55, hSky: '#4268ac', hGnd: '#2b3554', hInt: 0.48, top: '#0d1938', hor: '#273f6e', warm: '#8aa8e6', fog: '#1b2d52', cT: '#5b6f99', cB: '#364669', stars: 0.82, dusk: 0.15, night: 0.85, lamp: 2.8, win: 0.78 },
+    { h: 6.2, sun: [-0.76, 0.38, 0.42], sCol: '#ffcb9c', sInt: 1.12, hSky: '#d3b4cc', hGnd: '#74657e', hInt: 0.46, top: '#2c4c8c', hor: '#ffb38a', warm: '#ffd89c', fog: '#e6b89c', cT: '#ffe0c8', cB: '#b896ad', stars: 0.05, dusk: 0.75, night: 0.10, lamp: 1.25, win: 0.22 },
     { h: 8.5, sun: [-0.52, 0.66, 0.42], sCol: '#fff3db', sInt: 1.26, hSky: '#9ac8ff', hGnd: '#9aa884', hInt: 0.44, top: '#266ee6', hor: '#bfe4ff', warm: '#ffe8bd', fog: '#c8e4fa', cT: '#ffffff', cB: '#dbe4f2', stars: 0.0, dusk: 0.0, night: 0.0, lamp: 0.60, win: 0.0 },
     { h: 13.5, sun: [0.68, 0.64, 0.36], sCol: '#fff2d6', sInt: 1.28, hSky: '#9ac8ff', hGnd: '#9aa884', hInt: 0.44, top: '#266ee6', hor: '#bfe4ff', warm: '#ffe8bd', fog: '#c8e4fa', cT: '#ffffff', cB: '#dbe4f2', stars: 0.0, dusk: 0.0, night: 0.0, lamp: 0.60, win: 0.0 },
     { h: 16.6, sun: [0.74, 0.50, 0.42], sCol: '#ffe2b8', sInt: 1.22, hSky: '#b5ccf5', hGnd: '#8c8c78', hInt: 0.43, top: '#2b63cf', hor: '#d8e3f8', warm: '#ffd89e', fog: '#d4dfef', cT: '#fff6eb', cB: '#cfd6e6', stars: 0.0, dusk: 0.22, night: 0.0, lamp: 0.85, win: 0.12 },
-    { h: 17.8, sun: [0.80, 0.34, 0.48], sCol: '#ff9452', sInt: 1.16, hSky: '#f09d7c', hGnd: '#584468', hInt: 0.41, top: '#34326e', hor: '#ff9866', warm: '#ffc980', fog: '#e8a382', cT: '#ffd0b2', cB: '#b486a2', stars: 0.25, dusk: 1.0, night: 0.08, lamp: 2.2, win: 0.72 },
-    { h: 19.0, sun: [-0.46, 0.66, 0.54], sCol: '#6c9eff', sInt: 0.52, hSky: '#2d4d85', hGnd: '#141c34', hInt: 0.28, top: '#09122b', hor: '#192e59', warm: '#6d9ae6', fog: '#122042', cT: '#4a5f8a', cB: '#2b3a5c', stars: 1.0, dusk: 0.0, night: 1.0, lamp: 3.4, win: 0.88 },
-    { h: 24.0, sun: [-0.48, 0.68, 0.55], sCol: '#6c9eff', sInt: 0.50, hSky: '#2a4a82', hGnd: '#141c34', hInt: 0.28, top: '#081129', hor: '#182d57', warm: '#6d9ae6', fog: '#122042', cT: '#4a5f8a', cB: '#2b3a5c', stars: 1.0, dusk: 0.0, night: 1.0, lamp: 3.4, win: 0.88 },
+    { h: 17.8, sun: [0.80, 0.34, 0.48], sCol: '#ffbd8a', sInt: 1.20, hSky: '#c4a4d6', hGnd: '#6a5480', hInt: 0.50, top: '#34326e', hor: '#ff9866', warm: '#ffc980', fog: '#e8a382', cT: '#ffd0b2', cB: '#b486a2', stars: 0.25, dusk: 1.0, night: 0.08, lamp: 2.2, win: 0.72 },
+    { h: 19.0, sun: [-0.46, 0.66, 0.54], sCol: '#6c9eff', sInt: 0.52, hSky: '#3a5fa6', hGnd: '#26304f', hInt: 0.50, top: '#09122b', hor: '#192e59', warm: '#6d9ae6', fog: '#122042', cT: '#4a5f8a', cB: '#2b3a5c', stars: 1.0, dusk: 0.0, night: 1.0, lamp: 3.4, win: 0.88 },
+    { h: 24.0, sun: [-0.48, 0.68, 0.55], sCol: '#6c9eff', sInt: 0.50, hSky: '#3a5fa6', hGnd: '#26304f', hInt: 0.50, top: '#081129', hor: '#182d57', warm: '#6d9ae6', fog: '#122042', cT: '#4a5f8a', cB: '#2b3a5c', stars: 1.0, dusk: 0.0, night: 1.0, lamp: 3.4, win: 0.88 },
   ].map(k => ({
     ...k,
     sunV: new THREE.Vector3(...k.sun).normalize(),
@@ -916,6 +941,11 @@ if (LOOK_RO) {
     cur.winGlow += (targetTimeState.winGlow - cur.winGlow) * lk;
 
     SUN.copy(cur.sunDir);
+    // 場景質感（render/scene-fx.js）：雲影只在白天晴天，路燈照明只在傍晚之後
+    sceneFx.sun.copy(cur.sunDir);
+    sceneFx.cloud = Math.max(0, 1 - cur.night * 1.6) * (1 - gl) * 0.85;
+    sceneFx.night = Math.min(1, cur.night + cur.dusk * 0.28);
+    if (sceneFx.night > 0.01 && !indoor()) updateLamps(dt);
     if (!indoor()) {
       sun.color.copy(cur.sunCol);
       sun.intensity = cur.sunInt * (1 - 0.7 * gl);

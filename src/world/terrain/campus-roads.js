@@ -36,7 +36,7 @@ if(LOOK_RO) diaTex.anisotropy=12;
 function alongSw(x0,x1,w,mat,y,edge){
   const xc=(x0+x1)/2, len=(x1-x0)*Math.hypot(1,0.18), g=new THREE.Group(); g.position.set(xc,0,swZ(xc)); g.rotation.y=-Math.atan(0.18); scene.add(g);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(len,w),mat); m.rotation.x=-Math.PI/2; m.position.y=y; m.receiveShadow=true; g.add(m);
-  if(edge) [-w/2-0.1,w/2+0.1].forEach(dz=>{ const e=new THREE.Mesh(new THREE.PlaneGeometry(len,0.35),toon(edge)); e.rotation.x=-Math.PI/2; e.position.set(0,y+0.002,dz); g.add(e); });
+  if(edge) [-w/2-0.1,w/2+0.1].forEach(dz=>{ const e=new THREE.Mesh(new THREE.PlaneGeometry(len,0.35),toon(edge)); e.rotation.x=-Math.PI/2; e.position.set(0,y+0.0012,dz); g.add(e); });   // 四維堂前廣場是 0.018，邊帶要低一點點，同高會閃爍
 }
 // 紅磚段：行政大樓西側到環山一道（照片上實際的四維道範圍）
 { const t=diaTex.clone(); if(LOOK_RO) t.anisotropy=12; t.repeat.set((SIWEI.x1-SIWEI.x0)/9,1.1); t.needsUpdate=true;

@@ -24,11 +24,33 @@ export function mbox(x, y, z, sx, sy, sz, front, right, left, out) {
   return m;
 }
 
+const _roofMat = {};
+/** LOOK_RO 的屋瓦材質：一排排下緣有暗線、上緣有亮邊的瓦片（淡色塊，明暗仍交給光照）。同色共用。 */
+export function tiledRoof(color) {
+  if (_roofMat[color]) return _roofMat[color];
+  const t = canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#e9e9e4'; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 4; r++) for (let c = -1; c < 4; c++) {
+      const x = c * 32 + (r % 2 ? 16 : 0), y = r * 32, k = (r * 5 + c * 3 + 8) % 4;
+      g.fillStyle = ['#f4f4ef', '#e6e7e1', '#eeeee9', '#dcdfd7'][k]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 32, y); g.lineTo(x + 32, y + 22); g.quadraticCurveTo(x + 16, y + 36, x, y + 22); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(70,84,80,.50)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y + 21); g.quadraticCurveTo(x + 16, y + 35, x + 32, y + 21); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 3, y + 17); g.quadraticCurveTo(x + 16, y + 28, x + 29, y + 17); g.stroke();
+    }
+  }, [1 / 2.6, 1 / 2.6]);
+  t.anisotropy = 8;
+  return (_roofMat[color] = new THREE.MeshToonMaterial({ color, map: t, gradientMap: GRAD, side: THREE.DoubleSide }));
+}
+
 /** 四坡屋頂幾何（長 L、寬 W、高 H，ridge 為屋脊半長） */
 export function hipRoof(L, W, H, ridge) {
   const r = ridge !== undefined ? ridge : Math.max(0.01, (L - W) / 2), a = [-L / 2, 0, -W / 2], b = [L / 2, 0, -W / 2], c = [L / 2, 0, W / 2], d = [-L / 2, 0, W / 2], e = [-r, H, 0], f = [r, H, 0];
   const v = [].concat(d, c, f, d, f, e, b, a, e, b, e, f, c, b, f, a, d, e);
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
+  // 貼圖座標用公尺：u 沿著屋簷、v 沿著斜面往上，屋瓦才會每一面都朝下排列、大小一致
+  const uv = [], n = g.attributes.normal;
+  for (let i = 0; i < v.length; i += 3) { const nx = n.getX(i / 3), nz = n.getZ(i / 3), k = Math.hypot(nx, nz) || 1, x = v[i], z = v[i + 2];
+    uv.push((x * nz - z * nx) / k, -(x * nx + z * nz) / k * Math.hypot(1, k / Math.max(0.01, n.getY(i / 3)))); }
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g;
 }
 
 /**
@@ -43,7 +65,7 @@ export const toW = (T, lx, lz) => [T.x + lx * Math.cos(T.th) + lz * Math.sin(T.t
  */
 export function greenRoofUHall(side) {
   const s = side;
-  const ROOF=new THREE.MeshToonMaterial({color:LOOK_RO?'#4e7a52':'#5e8058',gradientMap:GRAD,side:THREE.DoubleSide});
+  const ROOF=LOOK_RO?tiledRoof('#57905c'):new THREE.MeshToonMaterial({color:'#5e8058',gradientMap:GRAD,side:THREE.DoubleSide});
   const wallTex=canvasTex(128,128,(g,w,h)=>{ g.fillStyle='#e5e1d6'; g.fillRect(0,0,w,h); g.fillStyle='#5f7584'; g.fillRect(18,34,92,50); g.fillStyle='#d2cdc0'; g.fillRect(14,84,100,8); g.fillStyle='#cfcabd'; g.fillRect(0,0,w,5); });
   const wallEm=LOOK_RO?canvasTex(128,128,(g,w,h)=>{ g.fillStyle='#000000'; g.fillRect(0,0,w,h); g.fillStyle='#ffcf78'; g.fillRect(20,36,88,46); },[1,1]):null;
   function wing(cx,cz,L,W,alongZ){

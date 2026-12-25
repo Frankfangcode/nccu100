@@ -50,6 +50,16 @@ function tree(x,z,s){
 const FROND=new THREE.ConeGeometry(0.34,3.6,4);
 FROND.rotateX(Math.PI/2);
 FROND.translate(0,0,1.8);
+/** LOOK_RO 的椰子葉：中脈微微隆起、往外彎垂、邊緣有鋸齒小葉的長葉片（取代原本的直錐）。y 會被葉片縮放壓扁，所以這裡先放大。 */
+function frondLeaf(){
+  const N=12, top=[], v=[];
+  for(let i=0;i<=N;i++){ const t=i/N, z=3.8*t, y=(0.50*t-1.15*t*t)/0.21, w=0.36*Math.pow(Math.sin(Math.PI*Math.min(1,0.12+t*0.88)),0.6)*(i%2?0.70:1.10)*(i===N?0:1);
+    top.push([[-w,y-w*1.1,z+(i%2?0:0.24)],[0,y,z],[w,y-w*1.1,z+(i%2?0:0.24)]]); }
+  for(let i=0;i<N;i++) for(const k of [0,1]){ const a=top[i][k], b=top[i][k+1], c=top[i+1][k+1], d=top[i+1][k];
+    v.push(...a,...d,...c,...a,...c,...b, ...a,...c,...d,...a,...b,...c); }   // 正反兩面都有，從下往上看也不會破
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(v.length/3*2),2)); g.computeVertexNormals(); return g;
+}
+const LEAF=LOOK_RO?frondLeaf():FROND;
 const palms=[];
 const PALM_NECK=new THREE.CylinderGeometry(0.27,0.25,1.5,9);
 const trunkCache=new Map();
@@ -65,9 +75,9 @@ function palm(x,z,h,fan){
     mk(palmTrunk(fan,hh),toon(fan?'#8f7c66':'#cfc7b8'),0,hh/2,0,{parent:g,out:0.04});
     if(!fan) mk(PALM_NECK,toon('#7ea84c'),0,h+0.7,0,{parent:g,out:0.03});
     crown=new THREE.Group(); crown.position.y=fan?h:h+1.4; g.add(crown);
-    const n=fan?13:9, off=Math.random()*6;
-    for(let i=0;i<n;i++){ const p=new THREE.Group(); p.rotation.order='YXZ'; p.rotation.y=off+i/n*Math.PI*2; p.rotation.x=fan?(-0.5+Math.random()*0.9):(-0.15+Math.random()*0.8); crown.add(p);
-      const f=mk(FROND,toon(i%2?'#4f9a3e':'#5fae46'),0,0,0,{parent:p});
+    const n=fan?13:(LOOK_RO?11:9), off=Math.random()*6;
+    for(let i=0;i<n;i++){ const p=new THREE.Group(); p.rotation.order='YXZ'; p.rotation.y=off+i/n*Math.PI*2; p.rotation.x=fan?(-0.5+Math.random()*0.9):(LOOK_RO?((i%2?-0.42:0.02)+Math.random()*0.34):(-0.15+Math.random()*0.8)); crown.add(p);
+      const f=mk(LEAF,toon(i%2?'#4f9a3e':'#5fae46'),0,0,0,{parent:p});
       if(fan) f.scale.set(2.6,0.2,0.5+Math.random()*0.15); else f.scale.set(1.7,0.22,1+Math.random()*0.25); }
   },{fade:()=>crown.children.map(p=>p.children[0]),sway:()=>crown});
   const top=crown.position.y;

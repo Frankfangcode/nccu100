@@ -108,6 +108,7 @@ function build() {
     for(let i=0;i<400;i++){ g.fillStyle='rgba(120,50,30,.15)'; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
     g.strokeStyle='#64666a'; g.lineWidth=22; g.beginPath(); g.moveTo(-20,h*0.75); g.lineTo(w*0.6,-20); g.stroke(); g.beginPath(); g.moveTo(w*0.4,h+20); g.lineTo(w+20,h*0.25); g.stroke(); },[1/5,1/5]);
   const brickM=tm(brick), wallM=toon('#a9a8a2');
+  brickM.polygonOffset=true; brickM.polygonOffsetFactor=-1; brickM.polygonOffsetUnits=-4;   // 坡道頂面和樓體底座同高，讓紅磚固定蓋在上面，不會破圖
   { const s=new THREE.Shape(); s.moveTo(WALK.x0,-0.1); s.lineTo(WALK.x0,0.02); s.lineTo(WALK.xr,WALK.top); s.lineTo(WALK.x1,WALK.top); s.lineTo(WALK.x1,-0.1); s.lineTo(WALK.x0,-0.1);
     const g=new THREE.ExtrudeGeometry(s,{depth:WALK.zOut-WALK.zIn,bevelEnabled:false});
     const m=new THREE.Mesh(g,[wallM,brickM]); m.position.z=WALK.zIn; m.castShadow=m.receiveShadow=true; scene.add(m); outline(m,0.03); }

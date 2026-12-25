@@ -108,7 +108,8 @@ const canvasTexStats=()=>({ count:CT.count, freed:CT.freed, liveMB:+(CT.live/1e6
 CT.live=0;
 function canvasTex(w,h,draw,rep){
   CT.count++;
-  const lazy=typeof document!=='undefined';
+  // 只有真的瀏覽器才延後畫；單元測試的簡化 document 維持建立時就畫，測試才能直接檢查畫了什麼
+  const dom=typeof document!=='undefined', lazy=dom&&typeof document.getElementById==='function';
   const c=document.createElement('canvas');
   const g=c.getContext('2d');
   if(lazy){ c.width=1; c.height=1; } else { c.width=w; c.height=h; draw(g,w,h); CT.live+=w*h*4; }
@@ -120,7 +121,7 @@ function canvasTex(w,h,draw,rep){
   const restore=()=>{ if(!freed) return; freed=false; fresh=false; CT.freed--; CT.live+=w*h*4; c.width=w; c.height=h; draw(g,w,h); };
   const free=()=>{ if(freed) return; freed=true; CT.freed++; CT.live-=w*h*4; c.width=1; c.height=1; };
   const src=t.source;
-  if(src&&lazy){
+  if(src&&dom){
     // 共用同一張畫布的複本貼圖（clone）也讀這裡，所以放在 source 上
     Object.defineProperty(src,'data',{configurable:true,get(){ if(freed){ restore(); clearTimeout(timer); timer=setTimeout(free,1500); } return c; },set(){}});
     t.onUpdate=free;

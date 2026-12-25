@@ -5,12 +5,12 @@ import vm from 'node:vm';
 import * as THREE from 'three';
 
 // 直接執行生產函式，僅替換 DOM 與 timer；不複製 canvasTex 實作。
-function harness() {
+function harness({ browser = false } = {}) {
   const source = fs.readFileSync(new URL('../src/render/kit.js', import.meta.url), 'utf8');
   const pending = new Map(); let id = 0;
   const context = vm.createContext({
     THREE,
-    document: { createElement() { return { width: 0, height: 0, getContext() { return { clearRect() {} }; } }; } },
+    document: { ...(browser ? { getElementById() { return null; } } : {}), createElement() { return { width: 0, height: 0, getContext() { return { clearRect() {} }; } }; } },
     setTimeout(fn) { pending.set(++id, fn); return id; },
     clearTimeout(key) { pending.delete(key); },
   });
@@ -51,7 +51,7 @@ test('redraw after release reconstructs full canvas and requests a new texture u
 });
 
 test('建立時不畫也不佔原尺寸畫布，第一次讀圖才畫；上傳後釋放', () => {
-  const h = harness(); let draws = 0;
+  const h = harness({ browser: true }); let draws = 0;
   const t = h.make(256, 128, () => draws++);
   assert.equal(draws, 0);
   const canvas = t.image;
@@ -63,7 +63,7 @@ test('建立時不畫也不佔原尺寸畫布，第一次讀圖才畫；上傳�
 });
 
 test('還沒畫過的貼圖 redraw 只標記要上傳，不提前畫；讀了卻一直沒上傳的畫布會自己釋放', () => {
-  const h = harness(); let draws = 0;
+  const h = harness({ browser: true }); let draws = 0;
   const t = h.make(64, 64, () => draws++);
   const version = t.version;
   t.redraw();

@@ -71,4 +71,16 @@ for(let i=0;i<18;i++){
   g.lookAt(0,g.position.y,0); g.userData.noOcc=true; scene.add(g); clouds.push(g);
 }
 
-export { SUN, cloudBot, cloudTop, clouds, hemi, sky, skyU, sun };
+const _sx=new THREE.Vector3(), _sy=new THREE.Vector3(), _up=new THREE.Vector3(0,1,0), _sp=new THREE.Vector3();
+/**
+ * 把太陽陰影對準 (x, z)，並貼齊陰影貼圖的格點：主角移動時陰影範圍一格一格移，影子邊緣不會爬動閃爍。
+ */
+function aimSun(x,z){
+  _sp.set(x,0,z);
+  _sx.crossVectors(_up,SUN).normalize(); _sy.crossVectors(SUN,_sx);
+  const px=2*sr/sun.shadow.mapSize.x, u=_sp.dot(_sx), v=_sp.dot(_sy);
+  _sp.addScaledVector(_sx,Math.round(u/px)*px-u).addScaledVector(_sy,Math.round(v/px)*px-v);
+  sun.target.position.copy(_sp); sun.position.copy(_sp).addScaledVector(SUN,70);
+}
+
+export { SUN, aimSun, cloudBot, cloudTop, clouds, hemi, sky, skyU, sun };
