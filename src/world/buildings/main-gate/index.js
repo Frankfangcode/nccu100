@@ -9,6 +9,7 @@ import { boxC, circC } from '../../../core/collision.js';
 import { tree } from '../../vegetation.js';
 import { winMat } from '../../building-kit.js';
 import { defineBuilding } from '../../registry.js';
+import { FK, acUnit, detail, downpipe, roof, wall } from '../../facade-kit.js';
 
 function build() {
   /* ---------- 正門：校名碑 ---------- */
@@ -81,6 +82,16 @@ function build() {
   }
   gatehouse(-10,-1);
   gatehouse(10,1);
+  // 門房細節：大屋簷上的防水漆與設備、二樓窗框窗台、落水管、背面冷氣
+  [-10,10].forEach(cx=>{
+    roof({x0:cx-5.2,x1:cx+5.2,z0:7.8,z1:16.2,y:6.45,parapet:0.22,t:0.2,color:'#a29e95',cap:'#c9c5ba',coat:FK.coatGray,items:['acs','pipes','vent','vent']});
+    [[14.5,'+z',1],[9.5,'-z',-1]].forEach(([z,f,m])=>{ const W=wall(cx,z,7,2.6,5.5,f);
+      detail(()=>[-2.2,-0.75,0.75,2.2].forEach(dx=>{ const u=dx*m;
+        W.box(u,4.08,0.09,1.18,0.09,0.18,FK.sill); W.box(u,4.94,0.07,1.14,0.08,0.14,FK.frame); W.box(u,4.5,0.05,0.06,0.75,0.05,FK.frame);
+        [-0.53,0.53].forEach(d=>W.box(u+d,4.5,0.05,0.07,0.8,0.08,FK.frame)); }));
+      downpipe(W,3.3,0.2,5.4); });
+    acUnit(wall(cx,9.5,7,2.6,5.5,'-z'),0,3.3);
+  });
   [9.2,10.8,12.4].forEach(x=>{ const b=mk(SPH,toon('#4f9e46'),x,0.6,15.3,{out:0.08}); b.scale.set(0.7,0.5,0.5); circC(x,15.3,0.5); });
   /* 中央警衛亭 */
   block(2.6,0.15,10.5,2.6,0.3,2.4,'#bdb3a3');

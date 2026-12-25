@@ -15,6 +15,7 @@ import { scene } from '../../../core/engine.js';
 import { basic, block, canvasTex, plane, toon } from '../../../render/kit.js';
 import { colliders } from '../../../core/collision.js';
 import { defineBuilding } from '../../registry.js';
+import { FK, bands, detail, downpipe, pilasters, roof, wall, windows } from '../../facade-kit.js';
 
 const ST = { x: 57.23, z: -118.43, th: -1.25 };
 const DECK = 3.2;                // 看台平台高度
@@ -113,6 +114,15 @@ function build() {
   /* 前緣欄杆 */
   [0.55, 1.05].forEach(y => block(0, DECK + y, 0.08, 24, 0.07, 0.07, STEEL, 0.01, G));
   for (let x = -12; x <= 12.01; x += 1.2) block(x, DECK + 0.55, 0.08, 0.05, 1.1, 0.05, STEEL, 0, G);
+
+  /* 細節：屋頂防水漆與壓頂（前緣已有藍色屋簷）、後牆壁柱、腰線與落水管 */
+  roof({ x0: -12, x1: 12, z0: -3.8, z1: 9, y: ROOF.y + 0.6, T: ST, parapet: 0.25, color: '#e8e4da', coat: FK.coatGray });
+  const back = wall(0, 8.4, 20, 0, ROOF.y - 0.4, '+z', ST);
+  pilasters(back, [-9.8, -5, 0, 5, 9.8], { w: 0.5, d: 0.16, color: '#e6e2d6' });
+  bands(back, [DECK, DECK + TIER.n * TIER.rise], { color: '#d9d6cc' });
+  [-9.2, 9.2].forEach(u => downpipe(back, u, 0.2, ROOF.y - 0.4));
+  { const W = wall(0, 8.4, 20, 0.4, DECK - 0.2, '+z', ST); detail(() => [-7.5, -2.5, 2.5, 7.5].forEach(u => W.box(u, 1.73, 0.03, 1.7, 0.88, 0.04, '#5c7686'))); }
+  windows(wall(0, 8.4, 20, 0.4, DECK - 0.2, '+z', ST), { cols: 4, rows: 1, win: [0.33, 0.3, 0.34, 0.34], shade: 0.2, sill: 0.14, jamb: 0, mull: 0 });
 
   /* 碰撞 */
   obb(-STAIR.x0, STAIR.x0, 0, 8, DECK);          // 一樓器材室（站上看台後不會被擋）

@@ -7,6 +7,7 @@ import { BOX, GRAD, SPH, basic, block, canvasTex, flat, hText, mk, outline, plan
 import { boxC, circC } from '../../../core/collision.js';
 import { swZ } from '../../layout.js';
 import { defineBuilding } from '../../registry.js';
+import { FK, bands, detail, downpipe, pilasters, roof, wall, windows } from '../../facade-kit.js';
 
 /* ---------- 門前坡道（依實景照片）：從左邊車道那一側往右上升到入口平台的高度 ---------- */
 const WALK = { x0: 28.5, xr: 38, x1: 61.2, zIn: -70, zOut: -66, top: 1.2 };
@@ -22,7 +23,61 @@ function walkH(x, z) {
   return null;
 }
 
+/** 行政大樓的立體細節（只加外觀）：石材窗框、樓層線、頂樓分割、屋頂設備、柱頭柱腳、玻璃門框。座標相對 (45, -83)。 */
+function facade() {
+  const T = { x: 45, z: -83, th: 0 };
+  const STONE = '#b8bcc0', TRIM = '#92969b';
+  const opt = { rows: 5, win: [30 / 128, 22 / 128, 68 / 128, 74 / 128], shade: 0.24, sill: 0.2, jamb: 0.1, mull: 0, frame: STONE, shadeColor: STONE, sillColor: STONE };
+  const lines = [8, 11.5, 15, 18.5];
+  /* 前凸量體正面與外側、主體兩側與背面 */
+  [-1, 1].forEach(s => {
+    const front = wall(s * 11.25, 13, 9.5, 4.5, 22, '+z', T), side = wall(s * 16, 11, 4, 4.5, 22, s > 0 ? '+x' : '-x', T), main = wall(s * 16, -2, 22, 4.5, 22, s > 0 ? '+x' : '-x', T);
+    windows(front, { ...opt, cols: 3 }); windows(side, { ...opt, cols: 1 }); windows(main, { ...opt, cols: 7 });
+    [front, side, main].forEach(W => bands(W, lines, { h: 0.12, d: 0.08, color: TRIM }));
+    pilasters(front, [-4.55, 4.55], { w: 0.4, d: 0.14, color: STONE });
+    downpipe(main, -10.7, 0.3, 22, TRIM);
+  });
+  const back = wall(0, -13, 32, 4.5, 22, '-z', T);
+  windows(back, { ...opt, cols: 7 }); bands(back, lines, { h: 0.12, d: 0.08, color: TRIM });
+  /* 七八樓：直條窗之間的壁柱與中間一道腰線 */
+  [[0, 13.5, 33, '+z', 10], [0, -13.5, 33, '-z', 8], [16.5, 0, 27, '+x', 8], [-16.5, 0, 27, '-x', 8]].forEach(([x, z, w, f, n]) => {
+    const W = wall(x, z, w, 22.8, 29, f, T);
+    pilasters(W, Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * (w - 0.3)), { w: 0.3, d: 0.22, color: STONE });
+    bands(W, [25.9], { h: 0.2, d: 0.14, color: STONE });
+  });
+  /* 屋頂：女兒牆、防水漆、水塔、冷氣主機、管線；原本的兩座機房、水塔、天線避開 */
+  roof({ x0: -16.8, x1: 16.8, z0: -13.8, z1: 13.8, y: 29.6, T, parapet: 0.8, t: 0.3, color: TRIM, cap: STONE, coat: FK.coat,
+    items: ['solar', 'solar', 'acs', 'acs', 'acs', 'tank', 'pipes', 'pipes', 'vent', 'vent', 'vent', 'skylight'],
+    avoid: [[-10.8, 0.8, -7.8, 1.8], [4.7, 11.3, 1.2, 6.8], [-10.2, -4.8, 4.8, 7.2], [9.4, 10.6, -6.6, -5.4]] });
+  /* 原有機房的門、百葉、頂蓋；水塔加箍 */
+  [[-5, -3, 11, 9, 32.2], [8, 4, 6, 5, 31.6]].forEach(([x, z, w, d, top]) => {
+    const W = wall(x, z + d / 2, w, 29.6, top, '+z', T);
+    detail(() => {
+      W.box(-w * 0.22, 30.55, 0.04, 1, 1.9, 0.06, FK.door);
+      [0, 1, 2].forEach(i => W.box(w * 0.22, top - 0.6 - i * 0.22, 0.04, 1.4, 0.1, 0.06, FK.dark));
+      W.box(0, top + 0.08, -d / 2, w + 0.4, 0.16, d + 0.4, STONE, true, 0.02);
+    }, { on: 29.6 });
+  });
+  [-9, -6].forEach(x => { const W = wall(x, 6, 2, 29.6, 31.8, '+z', T), ring = new THREE.CylinderGeometry(1, 1, 1, 14);
+    detail(() => { [30.1, 31.0].forEach(y => W.put(ring, 0, y, 0, 1.04, 0.1, 1.04, FK.metal)); W.put(ring, 0, 31.9, 0, 0.35, 0.16, 0.35, FK.metal); }, { on: 29.6 }); });
+  /* 一樓：柱頭柱腳、玻璃門框與門把、柱廊上緣的飾帶 */
+  const cols = [];
+  [-15, -11.25, -7.5, 7.5, 11.25, 15].forEach(x => cols.push([x, 12.4]));
+  [-15.4, 15.4].forEach(x => { for (let z = -11.5; z <= 11.6; z += 4.6) cols.push([x, z]); });
+  detail(() => cols.forEach(([x, z]) => {
+    const W = wall(x, z, 1, 0, 4.5, '+z', T);
+    W.box(0, 0.22, 0, 1.12, 0.44, 1.12, TRIM, true); W.box(0, 4.25, 0, 1.14, 0.22, 1.14, STONE, true);
+  }));
+  const D = wall(0, 11.62, 8, 1.2, 4.6, '+z', T);
+  detail(() => {
+    [-4, -2, 0, 2, 4].forEach(u => D.box(u, 2.55, 0.06, 0.12, 2.7, 0.1, FK.frame));
+    [2.6, 3.9].forEach(y => D.box(0, y, 0.06, 8.1, 0.1, 0.12, FK.frame));
+    [-2.3, -1.7, 1.7, 2.3].forEach(u => D.box(u, 2.15, 0.14, 0.06, 0.6, 0.06, FK.dark));
+  });
+}
+
 function build() {
+  facade();
   /* ---------- 行政大樓（四維堂右側）：灰色花崗石、深窗、中央凹入門廊、頂部直條窗、一樓柱廊 ---------- */
   const AD={x:45,z:-83};
   const adG=new THREE.Group();
