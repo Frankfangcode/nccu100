@@ -312,7 +312,7 @@ try {
   mobile.on('pageerror', e => errors.push(String(e)));
   // 電腦版頁面還開著，沒有顯示卡的機器同時跑兩個 3D 場景很慢，給手機頁 2 分鐘載入
   await mobile.goto(`http://localhost:${port}/?debug`,{waitUntil:'domcontentloaded',timeout:120000});
-  await mobile.waitForFunction(()=>window.__game);
+  await mobile.waitForFunction(()=>window.__game,null,{timeout:120000});   // 跟上面一樣給 2 分鐘；沒寫的話預設只等 30 秒
   await mobile.tap('#go');
   await mobile.waitForTimeout(1000);
   if (!await mobile.locator('#stick').isVisible()) errors.push('手機搖桿未顯示');
