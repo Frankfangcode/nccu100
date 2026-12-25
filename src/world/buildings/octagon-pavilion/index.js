@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { basic, block, canvasTex, mk, plane, toon } from '../../../render/kit.js';
 import { boxC, circC } from '../../../core/collision.js';
 import { defineBuilding } from '../../registry.js';
+import { detail } from '../../facade-kit.js';
 
 const X = 41.5, Z = -149.5;
 const P = 3.0;                    // 地坪半寬（6 × 6）
@@ -44,6 +45,15 @@ function build() {
   const top = FLOOR + COL_H;
   const s = mk(SOFFIT, toon(C.soffit), X, top + 0.275, Z, { out: 0.03 }); s.rotation.y = Math.PI / 4;
   block(X, top + 0.62, Z, ROOF * 2, 0.14, ROOF * 2, C.white, 0.04);
+  /* 細節：柱腳、屋頂中央微凸的防水層、矮牆上的坐板 */
+  detail(() => [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => block(X + sx * COL, FLOOR + 0.07, Z + sz * COL, 0.56, 0.14, 0.56, C.base, 0.01)));
+  detail(() => {
+    block(X, top + 0.73, Z, ROOF * 2 - 0.6, 0.08, ROOF * 2 - 0.6, C.soffit, 0.02);
+    block(X, top + 0.8, Z, 1.3, 0.08, 1.3, C.white, 0.02);
+  }, { on: top });
+  detail(() => [-1, 1].forEach(s => block(X + s * (P - 0.15), FLOOR + 0.54, Z, 0.4, 0.06, 1.3, '#8a6a42', 0.01)));
+  detail(() => [-0.7, 0.7].forEach(dx => block(X + dx, FLOOR + 0.54, Z - P + 0.15, 1.2, 0.06, 0.4, '#8a6a42', 0.01)));
+
   /* 四周矮樹籬（入口那側中間留開口） */
   const H = 0.8, G = P + 1.0;
   [[X, Z - G, G * 2 + 0.9, 0.9], [X - G, Z, 0.9, G * 2 + 0.9], [X + G, Z, 0.9, G * 2 + 0.9],

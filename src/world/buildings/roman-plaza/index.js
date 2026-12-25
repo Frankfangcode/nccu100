@@ -11,6 +11,7 @@ import { circC, obbC } from '../../../core/collision.js';
 import { tree } from '../../vegetation.js';
 import { swZ } from '../../layout.js';
 import { defineBuilding } from '../../registry.js';
+import { detail, wall } from '../../facade-kit.js';
 
 // 扇形圓心（開口邊的中點）、迴廊內外半徑、地台高度
 const C = { x: 90, z: -63 };
@@ -105,6 +106,13 @@ function build() {
     const a = (i + 0.5) / 26 * Math.PI, r = RI + 0.8 + (i * 7 % 5) / 5 * (RO - RI - 1.2), [x, z] = P(a, r);
     const b = mk(SPH, toon(i % 2 ? VINE : VINE2), x - C.x, FLOOR + PH + 0.55, z - C.z, { parent: g }); b.scale.set(1.5, 0.45 + (i % 3) * 0.12, 1.1); b.rotation.y = tangentYaw(a); outline(b, 0.05);
   }
+
+  /* ---------- 細節：外牆柱腳、柱頭，環梁壓頂 ---------- */
+  detail(() => {
+    const at = (a, r) => { const [x, z] = P(a, r); return wall(0, 0, 1, 0, 1, '+z', { x, z, th: tangentYaw(a) }); };
+    for (let i = 1; i < N; i++) { const W = at(seg * i, RO); W.box(0, FLOOR + 0.16, 0, 0.88, 0.32, 1.18, CONCRETE_D, true); W.box(0, FLOOR + PH - 0.08, 0, 0.86, 0.16, 1.16, CONCRETE_D, true); }
+    for (let i = 0; i < N; i++) at(seg * (i + 0.5), RO).box(0, FLOOR + PH + 0.75, 0, chordO + 0.1, 0.1, 0.92, '#b9bbb5', true);
+  });
 
   /* ---------- 迴廊裡的木條長椅（靠外牆內側） ---------- */
   for (let i = 0; i < N; i++) {
