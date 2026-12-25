@@ -19,6 +19,7 @@ import { boxC, obbC } from '../../../core/collision.js';
 import { tree } from '../../vegetation.js';
 import { defineBuilding } from '../../registry.js';
 import { BD_TH, alongBd, bdLocal } from '../../layout.js';
+import { FK, acUnit, awning, detail, downpipe, roof, wall, windows } from '../../facade-kit.js';
 
 // 三個部位的中心（世界座標）與尺寸
 // 八德道依模型拉直後（原本往指南路斜），後棟跟著往北，塔樓、連接翼、資訊大樓一起往北收，正面廣場位置不變
@@ -297,8 +298,84 @@ function buildNorth() {
   seg(dA, dB, NDOOR.landV, NDOOR.doorV, 0, 0.8, toon('#c9c7c0'), false);
 }
 
+/** 外觀細節：立體窗、走廊樓板與欄杆、入口門框、屋頂設備。窗的比例照各貼圖的像素 ÷ 128。 */
+function buildDetails() {
+  const P = v => v / 128, TR = '#e9eae7';
+  const O = { win: [P(14), P(40), P(100), P(56)], shade: 0.32, sill: 0.18, jamb: 0.08, mull: 1, frame: FK.frame, shadeColor: TR, sillColor: C.trim };
+  /* 塔樓：二樓帶狀窗、頂部退縮兩層、西側量體 */
+  const { x: tx, z: tz, w: TW, d: TD } = TOWER, F = tz - TD / 2;
+  [[tx, F, TW, '-z'], [tx, tz + TD / 2, TW, '+z'], [tx - TW / 2, tz, TD, '-x'], [tx + TW / 2, tz, TD, '+x']].forEach(([x, z, w, face]) =>
+    windows(wall(x, z, w, 4.2, 7.6, face), { ...O, cols: 6, rows: 1 }));
+  [-1, 1].forEach(s => windows(wall(tx + s * TW / 2, tz + 1.2, TD - 2.4, 19.1, 25.5, s > 0 ? '+x' : '-x'), { ...O, cols: 6, rows: 2 }));
+  windows(wall(tx, tz + TD / 2, TW, 19.1, 25.5, '+z'), { ...O, cols: 6, rows: 2 });
+  { const W = wall(84, -28.8, 10, 0, 17, '+x'); windows(W, { ...O, cols: 4, rows: 5, shade: 0.28, skip: (c, r) => r < 3 });
+    windows(wall(81.5, -33.8, 5, 0, 17, '-z'), { ...O, cols: 4, rows: 5, mull: 0 }); }
+  { const N = wall(tx, tz + TD / 2, TW, 7.9, 18.8, '+z'); [-7.5, 7.5].forEach(u => downpipe(N, u, 0, 18.8)); }
+  /* 一樓入口：門框、門把、雨遮、台階扶手 */
+  detail(() => {
+    const G = wall(tx, F + 1.51, 8, 0.3, 3.3, '-z');
+    for (let u = -4; u <= 4.01; u += 1.6) G.box(u, 1.8, 0.06, 0.1, 3, 0.1, FK.frame);
+    [2.7, 3.3].forEach(y => G.box(0, y, 0.06, 8, 0.1, 0.1, FK.frame));
+    [-0.55, 0.55, 1].forEach(u => G.box(u, 1.5, 0.14, 0.06, 0.55, 0.06, FK.metal));
+    const R = wall(tx, F, 12, 0, 1.6, '-z');
+    [-5.85, 5.85].forEach(u => { [[0.4, 0.2], [1.6, 0.4], [2.8, 0.6]].forEach(([d, h]) => R.box(u, h + 0.45, 3.4 - d, 0.07, 0.9, 0.07, FK.metal)); R.box(u, 1.5, 1.8, 0.09, 0.09, 3.4, FK.steel); });
+  });
+  awning(wall(tx, F + 1.5, 8, 0, 4.2, '-z'), 0, 3.6, 8.6, 1.5, C.trim);
+  /* 連接翼：每層樓板邊、藍色欄杆、柱子 */
+  { const W = wall(WING.x, WING.z - WING.d / 2, WING.w, 0, WING.h, '-z');
+    detail(() => {
+      for (let k = 0; k < 4; k++) { const y = k * 3.2;
+        W.box(0, y + 1.0, 0.16, 14, 0.24, 0.32, TR, true);
+        W.box(0, y + 2.05, 0.34, 14, 0.07, 0.07, '#5c86b8');
+        for (let u = -6.75; u <= 6.8; u += 0.75) W.box(u, y + 1.6, 0.34, 0.05, 0.9, 0.05, '#5c86b8');
+      }
+      [-6.8, -3.4, 0, 3.4, 6.8].forEach(u => W.box(u, 6.5, 0.22, 0.34, 13, 0.44, TR, true));
+    });
+    windows(wall(WING.x, WING.z + WING.d / 2, WING.w, 0, 12.8, '+z'), { ...O, cols: 3, rows: 4 }); }
+  /* 資訊大樓：貼圖橫向不是整數格，只對齊整格的部分 */
+  { const { x, z, w, d } = INFO, y1 = 12;
+    const I = wall(x + 1, z - d / 2, 12, 0, y1, '-z');
+    windows(I, { ...O, cols: 4, rows: 4, ac: 0.14, skip: (c, r) => r === 0 && (c === 2 || c === 3) });
+    windows(wall(x - w / 2, z, d, 0, y1, '-x'), { ...O, cols: 4, rows: 4, ac: 0.15 });
+    detail(() => {
+      [-2, 0, 2].forEach(u => I.box(u + 3, 1.5, 0.11, 0.1, 3, 0.08, FK.frame));
+      I.box(3, 3.04, 0.12, 4.2, 0.12, 0.1, FK.frame);
+      [-0.2, 0.2].forEach(u => I.box(u + 3, 1.4, 0.16, 0.06, 0.55, 0.06, FK.metal));
+    });
+    awning(I, 3, 3.45, 4.6, 1.2, C.trim); downpipe(I, -5.6, 0, 11.5); }
+  /* 沿路兩排後棟：方柱後面的窗 */
+  const S = { ...O, shade: 0.24, sill: 0.14, jamb: 0, mull: 1 };
+  [[BACK.z0, DOOR.z0], [DOOR.z1, BACK.z1]].forEach(([za, zb]) => {
+    const len = zb - za, cols = Math.floor(len / 3), w = cols * 3;
+    windows(wall(BACK.x1, zb - w / 2, w, 0, 7.6, '+x'), { ...S, cols, rows: 2 });
+  });
+  { const len = BACK.z1 - BACK.z0, W = wall(BACK.x1, BACK.z1 - Math.floor(len / 3) * 1.5, Math.floor(len / 3) * 3, 7.6, BACK.h, '+x');
+    windows(W, { ...S, cols: Math.floor(len / 3), rows: 2 }); }
+  const COS = Math.cos(BD_TH), cw = 3 / COS;
+  const north = (xa, xb, y0, y1, rows) => {   // 沿八德道那一面：貼圖從西端（局部 -x）開始排
+    const cols = Math.floor((xb - xa) / 3), [wx, wz] = alongBd(xa + cols * 1.5, NORTH.wallV);
+    windows(wall(0, 0, cols * cw, y0, y1, '+z', { x: wx, z: wz, th: -BD_TH }), { ...S, cols, rows });
+  };
+  north(NORTH.x0, nPillarX(NDOOR.bay) + 0.45, 0, 7.6, 2);
+  north(nPillarX(NDOOR.bay + 1) - 0.45, NORTH.x1, 0, 7.6, 2);
+  north(NORTH.x0, NORTH.x1, 7.6, 11.4, 1);
+  /* 屋頂 */
+  const RF = { color: TR, cap: C.trim, parapet: 0.55 };
+  roof({ ...RF, x0: tx - TW / 2, x1: tx + TW / 2, z0: F, z1: tz + TD / 2, y: 26, coat: FK.coatGray, items: ['tank', 'acs', 'vent', 'vent', 'pipes', 'vent'],
+    avoid: [[tx - 4.6, tx + 4.6, F, tz + 6.5]] });
+  roof({ x0: tx - 4.5, x1: tx + 4.5, z0: tz - 5.6, z1: tz + 6.4, y: 29.45, parapet: 0.25, color: TR, coat: FK.coatGray, items: ['antenna', 'vent', 'vent', 'acs'] });
+  roof({ ...RF, x0: WING.x - 7.2, x1: WING.x + 7.2, z0: WING.z - 4.7, z1: WING.z + 4.7, y: 13.6, coat: FK.coat, items: ['solar', 'solar', 'acs', 'vent', 'pipes'] });
+  roof({ ...RF, x0: INFO.x - 7.2, x1: INFO.x + 7.2, z0: INFO.z - 6.2, z1: INFO.z + 6.2, y: 15.8, coat: FK.coat, items: ['hut', 'acs', 'acs', 'vent', 'vent', 'pipes'],
+    avoid: [[INFO.x + 1.4, INFO.x + 6.6, INFO.z - 3.6, INFO.z + 1.6]] });
+  roof({ ...RF, x0: BACK.x0, x1: BACK.x1 + 0.2, z0: BACK.z0 - 0.2, z1: BACK.z1 + 0.2, y: 11.8, coat: FK.coatGray, items: ['tank', 'acs', 'acs', 'pipes', 'vent', 'vent'],
+    avoid: [[79, 84.2, -34, -23.6]] });
+  { const [wx, wz] = alongBd((NORTH.x0 + NORTH.x1) / 2, (NORTH.wallV + NORTH.backV) / 2), hl = (NORTH.x1 - NORTH.x0 + 0.4) / COS / 2;
+    roof({ ...RF, x0: -hl, x1: hl, z0: -2.2, z1: 2.2, y: 11.8, T: { x: wx, z: wz, th: -BD_TH }, coat: FK.coat,
+      items: ['tank', 'tank', 'acs', 'acs', 'acs', 'pipes', 'pipes', 'vent', 'vent', 'vent', 'garden'] }); }
+}
+
 function build() {
-  buildTower(); buildWing(); buildInfo(); buildBack(); buildNorth();
+  buildTower(); buildWing(); buildInfo(); buildBack(); buildNorth(); buildDetails();
   /* 前面廣場：樹和矮花台 */
   const fz = TOWER.z - TOWER.d / 2;
   [[WING.x - 4, WING.z - WING.d / 2 - 4], [WING.x + 2, WING.z - WING.d / 2 - 5.5], [INFO.x - 3, INFO.z - INFO.d / 2 - 4]].forEach(([x, z]) => tree(x, z, 0.85));

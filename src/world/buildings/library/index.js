@@ -11,6 +11,7 @@ import { tree } from '../../vegetation.js';
 import { mbox } from '../../building-kit.js';
 import { defineBuilding } from '../../registry.js';
 import { asPrefab } from '../../prefabs/index.js';
+import { FK, bands, detail, downpipe, roof, wall, windows } from '../../facade-kit.js';
 import { registerNativeCharacter } from '../../../actors/character-part-sources.js';
 
 // 這棟建築的位置與尺寸（地圖、碰撞、高度判斷都會用到）
@@ -175,6 +176,57 @@ function build() {
   [-57,-43].forEach(x=>{ const z=swZ(x)+3.6; mk(new THREE.CylinderGeometry(0.06,0.07,3.4,6),toon('#c9ccd0'),x,1.7,z,{out:0.015}); block(x,3.5,z,0.4,0.18,0.4,'#e6e7e8',0.02);
     mk(SPH,toon('#fff6dc',{emissive:'#ffe6a8',emissiveIntensity:0.6}),x,3.36,z,{}).scale.setScalar(0.24); circC(x,z,0.12); });   // 燈泡：晚上會照亮四周（render/scene-fx.js 依會發光的燈泡找路燈）
   [[LBX-26,-68],[LBX-24,-72.5],[LBX+6,-73]].forEach(p=>tree(p[0],p[1],0.65));
+  buildDetails();
+}
+
+/** 外觀細節：窗帶遮陽板與直櫺、格柵牆分割、兩側立體窗、屋頂設備（圖書館很整齊，不掛冷氣和鐵窗） */
+function buildDetails() {
+  const LC='#ece6d8', LTAN='#c9ad84', FR='#f6f3ec';
+  /* 正面中段：兩道窗帶、底層玻璃門面（壁柱之間） */
+  const F=wall(LBX,-103.98,26,3.6,14.8,'+z'), bays=[[-12.4,-4.9],[-3.77,3.77],[4.9,12.4]];
+  detail(()=>{
+    for(const [a,b] of bays){ const u=(a+b)/2, w=b-a;
+      [[14.8,12.6],[11,8.8]].forEach(([top,bot])=>{
+        if(top<14) F.box(u,top+0.02,0.25,w,0.1,0.5,FR,true);
+        F.box(u,bot-0.05,0.12,w,0.12,0.24,FR,true);
+        for(let x=a+0.6;x<b-0.3;x+=1.016) F.box(x,(top+bot)/2,0.07,0.08,top-bot,0.14,FR);
+      });
+      for(let x=a+0.66;x<b-0.3;x+=1.32) if(Math.abs(x)>1.7) F.box(x,5.5,0.06,0.09,3.6,0.12,FK.metal);
+    }
+    F.box(0,7.55,0.4,7.6,0.16,0.8,FR,true,0.02);   // 大門雨遮
+    [-1.6,0,1.6].forEach(u=>F.box(u,5.05,0.07,0.1,2.9,0.14,FK.frame));
+    F.box(0,6.55,0.07,3.3,0.12,0.14,FK.frame);
+    [-0.22,0.22].forEach(u=>F.box(u,4.75,0.14,0.07,0.6,0.07,FK.steel));
+    [-10.6,-7.2,7.2,10.6].forEach(u=>{ F.box(u,3.9,0.45,2,0.6,0.6,'#bdb3a3',true,0.02); [-0.6,0,0.6].forEach(d=>F.box(u+d,4.34,0.45,0.5,0.32,0.45,FK.plant,true)); });
+    [-13,-4.33,4.33,13].forEach(dx=>{ const u=dx; F.box(u,3.82,0.55,1.35,0.44,1.05,'#a7a8aa',true); F.box(u,14.6,0.5,1.3,0.3,1.0,FR); });
+  });
+  bands(F,[7.4],{h:0.18,d:0.18,color:LTAN});
+  /* 斜向兩翼：格柵牆分成三層三欄，側面立體窗 */
+  [[-1,0.5],[1,-0.5]].forEach(([s,th])=>{
+    const T={x:LBX+s*21.1,z:-105.3,th}, G=wall(0,5.04,12.4,3.9,14.5,'+z',T);
+    detail(()=>{
+      [3.9,7.43,10.97,14.45].forEach(y=>G.box(0,y,0.14,12.7,0.18,0.28,FR,true));
+      [-6.25,-2.07,2.07,6.25].forEach(u=>G.box(u,9.2,0.11,0.2,10.6,0.22,LC,true));
+    });
+    ['+x','-x'].forEach(face=>{ const S=wall(face==='+x'?6.5:-6.5,0,10,3.6,14.8,face,T);
+      windows(S,{cols:4,rows:3,win:[0,0.14,1,0.344],shade:0.4,sill:0.2,jamb:0,mull:3,frame:FR});
+      bands(S,[3.7],{h:0.2,color:LTAN}); downpipe(S,face==='+x'?4.7:-4.7,3.6,14.8); });
+    roof({x0:-7,x1:7,z0:-5.3,z1:6.5,y:18.9,T,parapet:0.45,color:LC,coat:FK.coatGray,items:['skylight','acs','vent','vent','pipes']});
+  });
+  /* 後段兩側：正面與外側的立體窗 */
+  [-1,1].forEach(s=>{
+    const O={rows:4,win:[0,0.14,1,0.344],shade:0.4,sill:0.2,jamb:0,mull:3,frame:FR};
+    windows(wall(LBX+s*21.5,-110,9,0,14.8,'+z'),{...O,cols:3});
+    const S=wall(LBX+s*26,-116.5,13,0,14.8,s>0?'+x':'-x');
+    windows(S,{...O,cols:4}); downpipe(S,6,0,14.8); downpipe(S,-6,0,14.8);
+    roof({x0:LBX+s*21.5-5,x1:LBX+s*21.5+5,z0:-123.4,z1:-109.6,y:18.9,parapet:0.45,color:LC,coat:FK.coatGray,
+      items:['hut','tank','acs','vent'],avoid:[[LBX+s*21.5-2.6,LBX+s*21.5+2.6,-120.1,-113.9]]});
+  });
+  /* 中段與後排屋頂 */
+  roof({x0:LBX-14.1,x1:LBX+14.1,z0:-114.9,z1:-102.3,y:18.9,parapet:0.45,color:LC,coat:FK.coat,
+    items:['skylight','skylight','skylight','acs','acs','acs','pipes','pipes','vent','vent'],
+    avoid:[[LBX-5.6,LBX+5.6,-113.6,-110.4],[LBX-0.8,LBX+2.8,-107,-104.8]]});
+  roof({x0:LBX-16.9,x1:LBX+16.9,z0:-123.3,z1:-118.8,y:18.6,parapet:0.35,color:LC,coat:FK.coatGray,items:['acs','vent','pipes','vent']});
 }
 
 export default defineBuilding({
