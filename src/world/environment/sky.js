@@ -53,7 +53,8 @@ sc.bottom=-sr;
 sc.near=1;
 sc.far=190;
 sun.shadow.bias=LOOK_RO?-0.00085:-0.0006;
-sun.shadow.normalBias=LOOK_RO?0.055:0.04;
+// 沿法線往外推約 3.5 個陰影格：太小的話，幾乎背光的牆面會出現直條紋。手機的陰影圖比較粗，要推多一點
+sun.shadow.normalBias=LOOK_RO?(MOBILE?0.24:0.16):0.04;
 scene.add(sun);
 scene.add(sun.target);
 const CLOUD_G=gradTex([205,232,255]);
