@@ -126,7 +126,8 @@ function canvasTex(w,h,draw,rep){
   if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); }
   // freed：畫布目前是 1×1；fresh：從來沒畫過（還沒有人用過這張貼圖）
   let freed=lazy, fresh=lazy, timer=0, hasText=false, shown=false;
-  if(lazy&&g.fillText){ const ft=g.fillText; g.fillText=function(...a){ hasText=true; return ft.apply(g,a); }; }
+  // 只包真正的畫布：角色快照測試用會記錄每個操作的假畫布，包了會多出紀錄
+  if(lazy&&typeof CanvasRenderingContext2D!=='undefined'&&g instanceof CanvasRenderingContext2D){ const ft=g.fillText; g.fillText=function(...a){ hasText=true; return ft.apply(g,a); }; }
   if(lazy) CT.freed++;
   const restore=()=>{ if(!freed) return; freed=false; fresh=false; CT.freed--; CT.live+=w*h*4; c.width=w; c.height=h; draw(g,w,h); };
   const free=()=>{ if(freed) return; freed=true; CT.freed++; CT.live-=w*h*4; c.width=1; c.height=1; };
