@@ -21,6 +21,10 @@ import { bakeStats } from '../world/bake/index.js';
 import { becomeEagle } from '../actors/player.js';
 import { canvasTexStats } from '../render/kit.js';
 import { mobileShadowStats } from '../render/mobile-shadows.js';
+import { instancedCullStats } from '../render/instanced-bounds.js';
+import { matrixSkipStats } from '../render/matrix-skip.js';
+import { shadowProxyStats } from '../render/shadow-proxy.js';
+import { actorShadowStats } from '../render/actor-shadows.js';
 
 const on = import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || new URLSearchParams(location.search).has('perf');
 if (on) {
@@ -28,6 +32,7 @@ if (on) {
     perf: performanceMonitor, miniMapCacheStats: getMiniMapCacheStats,
     state, world, pos, spots, heightAt: groundH, zoneOf, scene, camera, renderer, colliders, resolve,
     rooms, enterRoom, exitRoom, bakeStats, becomeEagle, canvasTexStats, mobileShadowStats,
+    instancedCullStats, matrixSkipStats, shadowProxyStats, actorShadowStats,
     teleport(x, z) { pos.set(x, groundH(x, z), z); },
     view(...v) { state.viewCam = v.length === 6 ? v : null; },
   };

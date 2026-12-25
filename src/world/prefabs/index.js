@@ -131,13 +131,16 @@ export function flushPrefabs() {
     g.setIndex(b.geo.index);
     for (const k in b.geo.attributes) g.setAttribute(k, b.geo.attributes[k]);
     if (!b.geo.boundingSphere) b.geo.computeBoundingSphere();
-    const r0 = b.geo.boundingSphere.radius, box = new THREE.Box3();
+    // 形狀不一定以自己的原點為中心（例如椰子樹葉是從根部往外長），所以離原點最遠的距離要把中心的偏移也算進去
+    const r0 = b.geo.boundingSphere.center.length() + b.geo.boundingSphere.radius, box = new THREE.Box3();
     b.items.forEach(it => { v.setFromMatrixPosition(it.m); box.expandByPoint(v); });
     box.getBoundingSphere(sphere);
     let maxScale = 0;
     b.items.forEach(it => { maxScale = Math.max(maxScale, it.m.getMaxScaleOnAxis()); });
     g.boundingSphere = new THREE.Sphere(sphere.center.clone(), sphere.radius + r0 * maxScale + 0.5);
     const mesh = new THREE.InstancedMesh(g, b.mat, b.items.length);
+    // three r149 的 InstancedMesh 預設不做鏡頭剔除（frustumCulled = false），上面算好的範圍要自己打開才會生效
+    mesh.frustumCulled = true;
     b.items.forEach((it, i) => { mesh.setMatrixAt(i, it.hidden ? HIDDEN_MATRIX : it.m); it.idx = i; });
     mesh.castShadow = b.cast; mesh.receiveShadow = b.recv;
     mesh.userData.noOcc = true; mesh.userData.prefab = true;
@@ -153,10 +156,10 @@ export function flushPrefabs() {
 }
 
 /** 每一幀：照椰子樹冠群組現在的角度更新樹葉（只更新有動的批次） */
-const tmp = new THREE.Matrix4();
+const tmp = new THREE.Matrix4(), dirty = new Set();
 export function updatePrefabs() {
   if (!flushed) return;
-  const dirty = new Set();
+  dirty.clear();
   for (const s of swayers) {
     s.root.updateMatrixWorld(true);
     for (const h of s.items) {

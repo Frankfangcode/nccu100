@@ -34,6 +34,10 @@ import {frameRoomCamera,roomOrbitDirection,roomCameraAtHeight} from '../systems/
 import { updateFoliage } from '../systems/foliage-fade.js';
 import { cameraFov, drawMini, heroJuice, placePrompt, puff, updatePuffs } from '../systems/feel.js';
 import { LOOK_RO } from '../render/look.js';
+import { adoptSceneInstances, updateInstancedCulling } from '../render/instanced-bounds.js';
+import { freezeStaticBatches } from '../render/matrix-skip.js';
+import { checkShadowProxies } from '../render/shadow-proxy.js';
+import { cullOffscreenActors, updateActorShadows } from '../render/actor-shadows.js';
 
 /* ---------- 標題畫面環繞鏡頭 ---------- */
 function titleCamera(t){
@@ -109,6 +113,7 @@ function update(dt){
   carSpot.x=police.position.x; carSpot.z=police.position.z;
   palms.forEach((c,i)=>{ c.rotation.z=Math.sin(state.time*0.9+i)*0.04; c.rotation.x=Math.sin(state.time*0.7+i*1.7)*0.03; });
   if(!indoor()) updatePrefabs();   // 椰子樹葉跟著搖（world/prefabs）
+  updateInstancedCulling(); if(!indoor()) checkShadowProxies(); updateActorShadows(dt);   // 批次剔除範圍追蹤、靜態投影替身抽查、角色小零件不投影（render/）
 
   crystals.forEach((c,i)=>{
     if(c.got){ c.g.scale.multiplyScalar(Math.max(0,1-dt*5)); c.g.position.y+=dt*1.5; if(c.g.scale.x<0.02) c.g.visible=false; return; }
@@ -156,6 +161,7 @@ function update(dt){
   sky.position.copy(camera.position);
   sun.position.set(pos.x+SUN.x*70,SUN.y*70,pos.z+SUN.z*70); sun.target.position.set(pos.x,0,pos.z);
   placePrompt();
+  cullOffscreenActors();   // 鏡頭位置決定之後：畫面外的角色整個跳過（render/actor-shadows.js）
 }
 // 畫目前所在的場景：戶外是校園，室內是那個房間自己的場景（core/rooms.js）
 function loop(){
@@ -188,5 +194,8 @@ crystals.forEach(c=>c.g.userData.noOcc=true);
 // 鏡頭防穿模的牆：每個場景各一份，換場景時切換（室內第一次進去才建立）
 const OUTDOOR_OCC=buildOccluders();
 state.OCC=OUTDOOR_OCC;
-late.onSceneChange=()=>{ const r=ROOMS.current; if(!r){ state.OCC=OUTDOOR_OCC; return; } if(!r.occ) r.occ=buildOccluders(r.scene); state.OCC=r.occ; };
+late.onSceneChange=()=>{ const r=ROOMS.current; if(!r){ state.OCC=OUTDOOR_OCC; return; } if(!r.occ) r.occ=buildOccluders(r.scene); state.OCC=r.occ;
+  if(!r.instCull){ r.instCull=true; adoptSceneInstances(r.scene); } };   // 室內第一次進去：裡面的批次也打開鏡頭剔除
+// 校園場景：所有東西都蓋好之後，批次打開鏡頭剔除；之後才出現的烘焙／工具箱批次也固定不重算
+adoptSceneInstances(scene); freezeStaticBatches();
 loop();
