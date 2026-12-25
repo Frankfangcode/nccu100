@@ -16,6 +16,7 @@ import { BOX, GRAD, SPH, basic, block, canvasTex, mk, outline, toon, vText } fro
 import { circC, obbC } from '../../../core/collision.js';
 import { defineBuilding } from '../../registry.js';
 import { windowWall } from '../../building-kit.js';
+import { FK, acUnit, detail, downpipe, roof, wall, windows } from '../../facade-kit.js';
 
 const JY = { x: 117.5, z: -20, th: 0.436 };    // 中心、旋轉（rotation.y）
 const L = 26, D = 16;                            // 長邊、短邊
@@ -112,11 +113,40 @@ function build() {
   [pz0, pz1].forEach(z => block((px0 + px1) / 2, 3.0, z, px1 - px0 + 0.2, 0.1, 0.1, steel, 0.01, G));
   for (let x = px0; x <= px1 + 0.01; x += 0.95) block(x, 3.05, (pz0 + pz1) / 2, 0.08, 0.08, pz1 - pz0, steel, 0, G);
 
+  details();
+
   /* 碰撞：整棟主體（到一樓牆面），騎樓柱、黃色矮牆 */
   const ob = (x0, x1, z0, z1) => { const [cx, cz] = toW((x0 + x1) / 2, (z0 + z1) / 2); obbC(cx, cz, (x1 - x0) / 2, (z1 - z0) / 2, JY.th); };
   ob(LX0, LX1, LZB, LZG);
   [LXM + 0.6, LXM + 5.6, LXM + 10.6, LX1 - 0.4].forEach(x => circC(...toW(x, LZF - 0.4), 0.3));
   ob(LXM + 2.6, LX1 - 0.4, LZF + 0.2, LZF + 0.5);
+}
+
+/** 外觀細節：屋頂與露臺設備、白牆側窗、挑出層的柱與冷氣、背面管線（依 photos/ 的特徵） */
+function details() {
+  // 左邊高量體屋頂、右邊退縮層屋頂、三樓前方露臺
+  roof({ x0: LX0 - 0.15, x1: LXM + 0.15, z0: LZB - 0.15, z1: LZG - 0.25, y: TOP + 1.9, T: JY, parapet: 0.35, color: '#cfc8ba', coat: FK.coatGray, items: ['hut', 'tank', 'tank', 'vent', 'antenna'] });
+  roof({ x0: -2.6, x1: LX1 - 0.2, z0: LZB + 0.1, z1: LZF - 2.7, y: TOP + 0.3, T: JY, parapet: 0.35, color: '#cfc8ba', coat: FK.coat, items: ['acs', 'acs', 'pipes', 'pipes', 'solar', 'tank', 'vent', 'vent'] });
+  roof({ x0: LXM + 0.3, x1: LX1 + 0.1, z0: LZF - 2.9, z1: LZF, y: 10.5, T: JY, parapet: 0.45, color: C.brown, cap: '#d9d6cf', coat: FK.coatGray, items: ['garden', 'garden', 'acs', 'vent'] });
+  // 白量體的側窗與背窗（對齊 windowWall 的 4 × 3 格）
+  const L = wall(LX0, (LZB + LZG - 0.4) / 2, LZG - 0.4 - LZB, GF, TOP + 1.6, '-x', JY), Bk = wall((LX0 + LXM) / 2, LZB, LXM - LX0, GF, TOP + 1.6, '-z', JY);
+  const grid = { cols: 4, rows: 3, shade: 0.28, frame: '#efeae0' };
+  windows(L, { ...grid, ac: 0.2 }); windows(Bk, { ...grid, ac: 0.2 });
+  const F = wall((LXM + LX1) / 2, LZF - 0.5, LX1 - LXM, GF, 10.5, '+z', JY);
+  const B = wall((LXM + LX1) / 2, LZB, LX1 - LXM, 0, TOP, '-z', JY);
+  [-7.9, -3, 2, 7.9].forEach(u => downpipe(B, u, 0.1, 10.4));
+  [-5.5, -0.5, 4.5].forEach((u, i) => { acUnit(B, u, 5.4); if (i !== 1) acUnit(B, u, 8.3); });
+  downpipe(L, 0, 0.1, TOP + 1.5);
+  detail(() => {
+    [-7.6, -2.6, 2.4, 7.4].forEach(u => [[4.5, 6.6], [7.5, 9.6]].forEach(([y0, y1]) => F.box(u, (y0 + y1) / 2, 0.12, 0.42, y1 - y0, 0.24, '#d6cfc1')));   // 挑出層的柱
+    [-7.9, 0, 7.9].forEach(u => F.box(u, 7.05, 0.54, 0.16, 0.9, 0.08, '#d9d6cf'));                                                    // 樓層帶上的白色分割
+    F.box(0, 8.0, 0.1, LX1 - LXM - 0.2, 0.08, 0.12, '#d9d6cf');
+    // 書局玻璃門框與門把
+    const S = wall((LX0 + LXM) / 2 + 0.3, LZG, LXM - LX0 - 1.6, 0, GF, '+z', JY);
+    S.box(0, 2.82, 0.1, LXM - LX0 - 1.5, 0.12, 0.1, FK.frame);
+    [-0.16, 0.16].forEach(u => S.box(u, 1.2, 0.14, 0.06, 0.7, 0.05, FK.steel));
+    S.box(0, 0.12, 0.12, LXM - LX0 - 1.5, 0.24, 0.16, FK.concrete);
+  });
 }
 
 /** 群組四個角的世界座標（小地圖用） */
