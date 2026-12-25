@@ -138,7 +138,7 @@ function build() {
   adBox(0,13.25,-2,32,17.5,22,tm(adWinTex(10,5)),tm(adWinTex(7,5)),0.07);
   [-11.25,11.25].forEach(x=>adBox(x,13.25,11,9.5,17.5,4,tm(adWinTex(3,5)),tm(adWinTex(1,5)),0.06));
   /* 門廊內：每層陽台、矮牆、兩根巨柱、校名 */
-  [8,11.5,15,18.5].forEach(y=>{ block(0,y,10.8,13,0.35,3.6,ADC2,0.02,adG); block(0,y+0.6,12.45,13,1.1,0.3,ADC,0.02,adG); });
+  [8,11.5,15,18.5].forEach(y=>{ block(0,y,10.8,13,0.35,3.6,ADC2,0.02,adG); block(0,y+0.6,12.47,13,1.1,0.34,ADC,0.02,adG); });
   [-3,3].forEach(x=>block(x,11,12.3,1.3,22,1.3,ADC,0.04,adG));
   block(0,21.6,12,13,0.8,2.4,ADC2,0.03,adG);
   const adName=hText('樓大政行','#2f2e2c','700 120px "Noto Serif TC","Songti TC",serif',760,160,110);

@@ -1,10 +1,10 @@
 /**
- * 志希樓的立體細節（只加外觀）。牆面位置照 building-kit.js 的 greenRoofUHall()：
+ * 果夫樓、志希樓共用的立體細節（只加外觀）。牆面位置照 building-kit.js 的 greenRoofUHall()：
  * 長翼 x = SIDE*28（寬 6、長 35），兩支短翼 x = SIDE*21.5、z = -17.5 與 -47.5（長 19、寬 5），牆高 6.5，窗中心高 1.75 與 5.0。
  */
 import * as THREE from 'three';
-import { block, mk, toon } from '../../../render/kit.js';
-import { FK, acUnit, detail, downpipe, ironGrille, roof, wall } from '../../facade-kit.js';
+import { block, mk, toon } from '../render/kit.js';
+import { FK, acUnit, detail, downpipe, ironGrille, roof, wall } from './facade-kit.js';
 
 const BEAM = new THREE.BoxGeometry(1, 1, 1), X_AXIS = new THREE.Vector3(1, 0, 0);
 const WALL = '#e5e1d6', TRIM = '#f1ede3', SILL = '#cfc9ba', GLASS = '#5f7584';
@@ -45,7 +45,7 @@ function gable(x, cz, facing) {
   });
 }
 
-export function facade(s) {
+export function greenRoofUHallDetails(s) {
   const inner = s > 0 ? '-x' : '+x', outer = s > 0 ? '+x' : '-x';
   roofTrim(s * 28, -32.5, 35, 6, true);
   [-17.5, -47.5].forEach(z => {

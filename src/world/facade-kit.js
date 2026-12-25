@@ -36,7 +36,7 @@ export function detail(fn, { on = null } = {}) {
     const n0 = scene.children.length; fn();
     scene.children.slice(n0).forEach(r => { box.expandByObject(r); r.traverse(o => { if (o.isMesh && o.material !== OUT) list.push(o); }); });
   }, { fade: () => list });
-  if (list.length) DETAILS.push({ box, on, setFade: pf.setFade });
+  if (list.length) DETAILS.push({ box, on, setFade: pf.setFade, tris: list.reduce((n, o) => n + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3, 0) });
 }
 
 const ORIGIN = { x: 0, z: 0, th: 0 };
@@ -57,7 +57,7 @@ function add(geo, color, x, y, z, sx, sy, sz, ry, cast, line) {
  * 回傳的物件給下面的 windows()、acUnit() 等使用；u 是沿牆的水平位置，從外面看往右為正，0 在正中間。
  */
 export function wall(cx, cz, w, y0, y1, facing, T = ORIGIN) {
-  const a = ANG[facing] + T.th, c = Math.cos(T.th), s = Math.sin(T.th);
+  const th = T.th || 0, a = ANG[facing] + th, c = Math.cos(th), s = Math.sin(th);
   const wx = T.x + cx * c + cz * s, wz = T.z - cx * s + cz * c, ca = Math.cos(a), sa = Math.sin(a);
   return { w, y0, y1, seed: wx * 1.7 + wz * 3.1 + a,
     /** 在牆上放一個方塊：u 沿牆位置、y 高度、out 中心離牆面多遠、du×dy×dd 尺寸 */
@@ -136,8 +136,8 @@ export function awning(W, u, y, w = 2, d = 1, color = FK.shade) { detail(() => {
  */
 export function roof({ x0, x1, z0, z1, y, T = ORIGIN, parapet = 0.7, t = 0.24, color = FK.concrete, cap = FK.frame, coat = FK.coatGray, items = [], avoid = [], seed = 0 }) {
   if (!DETAIL) return;
-  const c = Math.cos(T.th), s = Math.sin(T.th), R = rng(T.x * 1.3 + T.z * 2.7 + x0 + z1 * 1.9 + seed + 0.61);
-  const at = (geo, col, lx, ly, lz, sx, sy, sz, cast, line, ry = 0) => add(geo, col, T.x + lx * c + lz * s, y + ly, T.z - lx * s + lz * c, sx, sy, sz, T.th + ry, cast, line);
+  const th = T.th || 0, c = Math.cos(th), s = Math.sin(th), R = rng(T.x * 1.3 + T.z * 2.7 + x0 + z1 * 1.9 + seed + 0.61);
+  const at = (geo, col, lx, ly, lz, sx, sy, sz, cast, line, ry = 0) => add(geo, col, T.x + lx * c + lz * s, y + ly, T.z - lx * s + lz * c, sx, sy, sz, th + ry, cast, line);
   const box = (...a) => at(BOX, ...a), W = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, edge = parapet ? t : 0.15;
   detail(() => {
     if (coat) box(coat, cx, 0.03, cz, W - edge * 2, 0.05, D - edge * 2);
@@ -164,7 +164,9 @@ export function roof({ x0, x1, z0, z1, y, T = ORIGIN, parapet = 0.7, t = 0.24, c
         p(FK.pipe, 0.76, 1.2, 0, 0.09, 2.3, 0.09, false, 0, CYL); }
       else if (kind === 'acs') [-0.75, 0.75].forEach(dx => { p(FK.metal, dx, 0.12, 0, 1.2, 0.12, 0.8); p(FK.ac, dx, 0.72, 0, 1.2, 1.1, 0.75, true, 0.02); p(FK.dark, dx, 1.285, 0, 0.8, 0.04, 0.62, false, 0, CYL); p(FK.metal, dx, 0.7, 0.385, 1, 0.8, 0.03); });
       else if (kind === 'vent') { p(FK.metal, 0, 0.3, 0, 0.42, 0.6, 0.42, true, 0, CYL); p(FK.steel, 0, 0.8, 0, 0.72, 0.56, 0.72, true, 0.02, BALL); }
-      else if (kind === 'pipes') { [-0.18, 0.18].forEach(dz => { p(FK.pipe, 0, 0.32, dz, 3.2, 0.14, 0.14, true); }); [-1.3, 0, 1.3].forEach(dx => p(FK.concrete, dx, 0.14, 0, 0.25, 0.22, 0.7)); }
+      else if (kind === 'pipes') {   // 貼近屋頂的水管：兩條銀灰管、低矮墊塊、一端立管加閥門
+        [-0.16, 0.16].forEach(dz => { p(FK.steel, 0, 0.2, dz, 3.2, 0.13, 0.13, true); p(FK.steel, 1.55, 0.5, dz, 0.13, 0.7, 0.13, true); p(FK.rust, 1.55, 0.72, dz, 0.24, 0.08, 0.24); });
+        [-1.2, 0, 1.1].forEach(dx => p(FK.concrete, dx, 0.09, 0, 0.18, 0.12, 0.56)); }
       else if (kind === 'solar') { [-1, 1].forEach(q => { const m = p(FK.solar, 0, 0.55, q * 0.6, 4, 0.07, 1.15, true, 0.02); m.rotation.order = 'YXZ'; m.rotation.x = 0.28; [-1.3, 0, 1.3].forEach(dx => { const f = p(FK.steel, dx, 0.6, q * 0.6, 0.05, 0.05, 1.15); f.rotation.order = 'YXZ'; f.rotation.x = 0.28; }); }); [-1.7, 1.7].forEach(dx => p(FK.metal, dx, 0.27, 0, 0.08, 0.5, 1.9)); }
       else if (kind === 'garden') { p(FK.soil, 0, 0.22, 0, 2.5, 0.4, 1.3, true, 0.02); [[-0.8, 0.1, 0.7], [0, -0.15, 0.85], [0.8, 0.12, 0.65]].forEach(([dx, dz, q]) => p(FK.plant, dx, 0.55, dz, q, q * 0.8, q, true, 0, BALL)); }
       else if (kind === 'antenna') { p(FK.metal, 0, 1.6, 0, 0.07, 3.2, 0.07, true); [2.3, 2.7, 3.05].forEach((q, i) => p(FK.metal, 0, q, 0, 1.1 - i * 0.28, 0.05, 0.05)); }
@@ -173,5 +175,8 @@ export function roof({ x0, x1, z0, z1, y, T = ORIGIN, parapet = 0.7, t = 0.24, c
   }
 }
 
-/** 統計（__game.facadeStats()） */
-export const facadeStats = () => ({ enabled: DETAIL, groups: DETAILS.length });
+/** 統計（__game.facadeStats()；給範圍 facadeStats(x0, x1, z0, z1) 就只算那一塊，方便量單棟的三角形數） */
+export const facadeStats = (x0 = -Infinity, x1 = Infinity, z0 = -Infinity, z1 = Infinity) => {
+  const v = new THREE.Vector3(), inside = DETAILS.filter(d => { d.box.getCenter(v); return v.x > x0 && v.x < x1 && v.z > z0 && v.z < z1; });
+  return { enabled: DETAIL, groups: inside.length, tris: inside.reduce((n, d) => n + d.tris, 0) };
+};

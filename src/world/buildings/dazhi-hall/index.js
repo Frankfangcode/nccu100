@@ -25,7 +25,7 @@ function build() {
   /* 兩端樓梯間：正面一條直窗，突出屋頂 */
   const stair = windowWall({ style: 'strip', wall: '#ece9e2', glass: C.glass, frame: '#d9d6cf', sill: C.band }, 1, 4);
   [X0 + 1.6, X1 - 1.6].forEach(x => {
-    faceBox(x - 1.6, x + 1.6, 0, TOP + 0.4, ZF - 0.5, ZF + 0.2, '#ece9e2', { nz: stair }, 0.04);
+    faceBox(x - 1.6, x + 1.6, 0, TOP + 0.4, ZF - 0.5, ZF, '#ece9e2', { nz: stair }, 0.04);
     block(x, TOP + 1.3, ZF + 1.8, 3.2, 2.6, 3.2, '#d6d2c8', 0.04);             // 屋頂樓梯間小屋
   });
   /* 中央入口：紅磚色門框、雨遮、招牌 */

@@ -34,9 +34,10 @@ function build() {
   block(-29,31,-3,11,0.4,6,'#c6c9c2',0.04);
   mbox(-28,19,2.75,6.4,12,2.5, tmat(facTex({base:'#e9ece8',grout:'#d4d9d4',wx:12,wy:22,ww:104,wh:84,rep:[2,4]})), toon('#e3e6e1'), toon('#e3e6e1'),0.05);
   const yjTex=vText('研究大樓','#4f5357','700 90px "Noto Serif TC","Songti TC",serif',128,110);
-  plane(1.4,5.2,basic({map:yjTex,transparent:true}),-21.2,23.9,1.53);
+  block(-21.2,23.9,1.54,1.8,5.6,0.08,'#eef1ed',0.02);   // 樓名底板：蓋住後面的深色窗，字才看得清楚
+  plane(1.4,5.2,basic({map:yjTex,transparent:true}),-21.2,23.9,1.6);
   const W2={base:'#e4ddd2',grout:'#d4ccc0',wx:26,wy:52,ww:74,wh:24};
-  mbox(-13,17,-4.5,10,34,9, tmat(facTex(rp(W2,3,10))), tmat(facTex(rp(W2,3,10))), tmat(facTex(rp(W2,3,10))),0.08);
+  mbox(-13,17,-4.48,10,34,8.96, tmat(facTex(rp(W2,3,10))), tmat(facTex(rp(W2,3,10))), tmat(facTex(rp(W2,3,10))),0.08);
   [25,28.5,32,34.2].forEach(y=>block(-13,y,-4.5,10.8,0.5,9.8,'#a8786d',0.03));
   mbox(-13,35.8,-4.5,6,3,5, tmat(facTex({base:'#e4ddd2',grout:'#d4ccc0',rep:[2,1]})), ROOFTOP, ROOFTOP,0.05);
   block(-13,37.4,-4.5,6.6,0.3,5.6,'#a8786d',0.02);

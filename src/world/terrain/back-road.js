@@ -184,7 +184,7 @@ function lamp(x, z, face) {   // face：燈頭朝哪個方向（+1 朝 +x、-1 �
 /* ---------- 側門廣場：棋盤格地磚、黃色反光柱、兩邊的店面和圍牆 ---------- */
 {
   const x0 = X - HW - 0.3, x1 = X + HW + 0.9, len = ZG - ZN;
-  flat(x1 - x0, len, checkerMat((x1 - x0) / 2.2, len / 2.2), (x0 + x1) / 2, 0.02, (ZN + ZG) / 2);
+  flat(x1 - x0, len, checkerMat((x1 - x0) / 2.2, len / 2.2), (x0 + x1) / 2, 0.021, (ZN + ZG) / 2);
   flat(x1 - x0, 0.25, '#cfcfca', (x0 + x1) / 2, 0.022, ZN + 0.12);
   // 入口的黃色反光柱（中間留空讓人走）
   const BOL = new THREE.CylinderGeometry(0.11, 0.13, 0.95, 10);

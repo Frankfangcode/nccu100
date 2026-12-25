@@ -111,8 +111,8 @@ function build() {
   /* 兩側與後段，圍出中庭 */
   [-1,1].forEach(s=>{ mbox(LBX+s*21.5,7.4,-116.5,9,14.8,13,sideMat(3,4),sideMat(4,4),sideMat(4,4),0.06); block(LBX+s*21.5,16.7,-116.5,9.6,3.8,13.6,finMat(5),0.05); block(LBX+s*21.5,18.75,-116.5,10,0.3,14,LC2,0.03); });
   mbox(LBX,7.4,-121,34,14.8,4,sideMat(10,4),sideMat(1,4),sideMat(1,4),0.06);
-  block(LBX,16.7,-121,34,3.8,4.6,finMat(17),0.05);
-  block(LBX,9,-110,26,0.1,8,'#ddd5c4');
+  block(LBX,16.7,-121,34,3.8,4.56,finMat(17),0.05);
+  block(LBX,9,-109.98,26,0.1,7.96,'#ddd5c4');
   [-4,4].forEach(dx=>mk(new THREE.CylinderGeometry(1.3,1.3,2.4,16),toon('#d7d5cf'),LBX+dx,20.1,-112,{out:0.04}));
   block(LBX-21.5,19.9,-117,5,2,6,'#e7e4dd',0.03);
   block(LBX+21.5,19.9,-117,5,2,6,'#e7e4dd',0.03);
@@ -211,7 +211,7 @@ function buildDetails() {
     ['+x','-x'].forEach(face=>{ const S=wall(face==='+x'?6.5:-6.5,0,10,3.6,14.8,face,T);
       windows(S,{cols:4,rows:3,win:[0,0.14,1,0.344],shade:0.4,sill:0.2,jamb:0,mull:3,frame:FR});
       bands(S,[3.7],{h:0.2,color:LTAN}); downpipe(S,face==='+x'?4.7:-4.7,3.6,14.8); });
-    roof({x0:-7,x1:7,z0:-5.3,z1:6.5,y:18.9,T,parapet:0.45,color:LC,coat:FK.coatGray,items:['skylight','acs','vent','vent','pipes']});
+    roof({x0:-7,x1:7,z0:-5.3,z1:6.5,y:18.93,T,parapet:0.45,color:LC,coat:FK.coatGray,items:['skylight','acs','vent','vent','pipes']});
   });
   /* 後段兩側：正面與外側的立體窗 */
   [-1,1].forEach(s=>{

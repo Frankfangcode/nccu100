@@ -78,5 +78,8 @@ for (let i = 0; i < CREEK_ROAD.length - 1; i++) {
     }
   }
   // 廊架內的展示看板
-  for (let x = x0 + 2.3; x < x1; x += 9.2) block(x, 1.3, z - 1.25, 3.2, 1.6, 0.1, ['#e8d9a8', '#cfe0ea', '#f0d0c0'][Math.round(x) % 3], 0.02);
+  for (let x = x0 + 2.3; x < x1; x += 9.2) {
+    block(x, 1.3, z - 1.25, 3.2, 1.6, 0.1, ['#e8d9a8', '#cfe0ea', '#f0d0c0'][Math.round(x) % 3], 0.02);
+    [-1.3, 1.3].forEach(dx => block(x + dx, 1.05, z - 1.33, 0.08, 2.1, 0.08, '#8d9a8f', 0));   // 立腳
+  }
 }

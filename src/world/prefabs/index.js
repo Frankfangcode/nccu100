@@ -21,7 +21,7 @@
  */
 import * as THREE from 'three';
 import { scene } from '../../core/engine.js';
-import { OUT } from '../../render/kit.js';
+import { GRAD, OUT } from '../../render/kit.js';
 
 const CHUNK = 48;                // 區塊大小（公尺）：同一區塊的同款東西合成一批，鏡頭看不到的區塊整批不畫
 const batches = new Map();       // key → { geo, mat, cast, items: [{ m, fade, sway }] }
@@ -53,6 +53,18 @@ float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }`)
   return m;
 }
 
+/* ---------- 不同顏色也能同一批 ----------
+   最普通的 toon('#顏色')（沒有貼圖、不透明、不發光）改用同一個白色材質，顏色記在每一份上（instanceColor），
+   形狀相同就能一次畫完。之後會改顏色的材質不要放進工具箱（本來就是這樣規定）。 */
+const WHITE = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: GRAD });
+const plain = new Map();
+function isPlain(m) {
+  if (!plain.has(m)) plain.set(m, !!m.isMeshToonMaterial && m.gradientMap === GRAD && !m.map && !m.alphaMap && !m.emissiveMap && !m.normalMap && !m.bumpMap && !m.transparent && m.opacity === 1
+    && !m.alphaTest && !m.vertexColors && !m.wireframe && !m.polygonOffset && m.side === THREE.FrontSide && m.depthWrite && m.depthTest && m.fog && m.visible && m.emissive.getHex() === 0
+    && !Object.keys(m.userData).length && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile'));
+  return plain.get(m);
+}
+
 /** 記下一個網格（世界矩陣），放進對應的批次 */
 function record(mesh, fadeSet, swayNode, swayInv) {
   const m = mesh.matrixWorld.clone();
@@ -60,11 +72,12 @@ function record(mesh, fadeSet, swayNode, swayInv) {
   const isOut = mesh.material === OUT;
   // 要淡出的：樹冠本身，以及樹冠的黑邊
   const fades = !!fadeSet && (fadeSet.has(mesh) || (isOut && fadeSet.has(mesh.parent)));
-  const mat = fades ? fadeMaterial(mesh.material) : mesh.material;
-  const key = `${mesh.geometry.uuid}|${mat.uuid}|${cx},${cz}|${mesh.castShadow ? 1 : 0}`;
+  const tint = !isOut && isPlain(mesh.material), base = tint ? WHITE : mesh.material;
+  const mat = fades ? fadeMaterial(base) : base;
+  const key = `${mesh.geometry.uuid}|${mat.uuid}|${cx},${cz}|${mesh.castShadow ? 1 : 0}${mesh.receiveShadow ? 1 : 0}`;
   let b = batches.get(key);
-  if (!b) { b = { geo: mesh.geometry, mat, cast: mesh.castShadow && !isOut, recv: mesh.receiveShadow, fades, items: [] }; batches.set(key, b); }
-  const item = { m, fade: 1 };
+  if (!b) { b = { geo: mesh.geometry, mat, cast: mesh.castShadow && !isOut, recv: mesh.receiveShadow, fades, tint, items: [] }; batches.set(key, b); }
+  const item = { m, fade: 1, color: tint ? mesh.material.color : null };
   b.items.push(item);
   const handle = { b, item };
   if (swayNode) handle.local = swayInv.clone().multiply(m);
@@ -142,6 +155,7 @@ export function flushPrefabs() {
     // three r149 的 InstancedMesh 預設不做鏡頭剔除（frustumCulled = false），上面算好的範圍要自己打開才會生效
     mesh.frustumCulled = true;
     b.items.forEach((it, i) => { mesh.setMatrixAt(i, it.hidden ? HIDDEN_MATRIX : it.m); it.idx = i; });
+    if (b.tint) b.items.forEach((it, i) => mesh.setColorAt(i, it.color));
     mesh.castShadow = b.cast; mesh.receiveShadow = b.recv;
     mesh.userData.noOcc = true; mesh.userData.prefab = true;
     if (b.fades) {

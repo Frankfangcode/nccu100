@@ -58,7 +58,8 @@ function build() {
   const H = 0.8, G = P + 1.0;
   [[X, Z - G, G * 2 + 0.9, 0.9], [X - G, Z, 0.9, G * 2 + 0.9], [X + G, Z, 0.9, G * 2 + 0.9],
    [X - (G + 2) / 2 - 0.2, Z + G, G - 1.6, 0.9], [X + (G + 2) / 2 + 0.2, Z + G, G - 1.6, 0.9]].forEach(([x, z, w, d], i) => {
-    block(x, H / 2, z, w, H, d, i % 2 ? C.hedge : C.hedgeDark, 0.04);
+    const h = H - (i % 2) * 0.03;   // 轉角重疊的兩段差一點高度，頂面才不會閃爍
+    block(x, h / 2, z, w, h, d, i % 2 ? C.hedge : C.hedgeDark, 0.04);
     boxC(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
   });
   /* 入口旁的「B.C類停車場」牌子 */

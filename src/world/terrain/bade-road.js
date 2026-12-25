@@ -63,11 +63,11 @@ function decal(tex, w, h, x, v, rz) {
   [[40, -1.1, -Math.PI / 2], [76, -1.1, -Math.PI / 2], [30, 1.1, Math.PI / 2], [70, 1.1, Math.PI / 2]].forEach(([x, v, r]) => decal(slow, 1.2, 1.3, x, v, r)); }
 
 /* ---------- 人行道 ---------- */
-strip(X0, 33, HALF, 4.8, brickMat(14, 1.5), 0.0193);
-strip(30, 88.6, HALF, SOUTH, brickMat(34, 2.8), 0.0194);
+strip(X0, 33, HALF, 4.8, brickMat(14, 1.5), 0.0195);
+strip(30, 88.6, HALF, SOUTH, brickMat(34, 2.8), 0.0205);
 strip(14, 92.2, -NORTH, -HALF, brickMat(46, 1.4), 0.0193);
 // 跟電算中心後面那條路的東側人行道在轉角接起來（補上兩塊斜鋪面中間的縫）
-{ const m = brickMat(2, 4); const f = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 7.9), m); f.rotation.x = -Math.PI / 2; f.position.set(88.1, 0.0191, alongBd(88.1, 6.06)[1]); f.receiveShadow = true; scene.add(f); }
+{ const m = brickMat(2, 4); const f = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 7.9), m); f.rotation.x = -Math.PI / 2; f.position.set(88.1, 0.0185, alongBd(88.1, 6.06)[1]); f.receiveShadow = true; scene.add(f); }
 // 路緣石
 strip(X0, 88.6, HALF, HALF + 0.2, '#a7a7a1', 0.022);
 strip(14, 92.2, -HALF - 0.2, -HALF, '#a7a7a1', 0.022);

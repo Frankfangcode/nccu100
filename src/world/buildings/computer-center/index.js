@@ -121,7 +121,7 @@ function buildTower() {
   block(0, 21.6, F + 0.7, 7.2, 0.9, 1.3, TILE, 0.02, G);
   for (let lx = -2.2; lx <= 2.2; lx += 2.2) block(lx, 23.6, F + 1.2, 0.35, 3.4, 0.35, TILE, 0, G);
   [-3.6, 3.6].forEach(lx => block(lx, 24.1, F + 0.6, 1.3, 10, 1.3, TILE, 0.03, G));
-  block(0, 25.65, 0, W, 0.7, D, TILE, 0.04, G);
+  block(0, 25.65, 0, W + 0.04, 0.7, D + 0.04, TILE, 0.04, G);
   /* 帽頂：兩根高柱之間的凸起量體，下緣通風格柵，上緣挑出的蓋板 */
   block(0, 27.3, 0.4, 7.2, 2.6, D - 3.2, TILE, 0.04, G);
   block(0, 26.6, F + 1.12, 6.2, 0.7, 0.1, toon('#55585d'), 0, G);
@@ -161,9 +161,10 @@ function buildWing() {
 function buildInfo() {
   const G = new THREE.Group(); G.position.set(INFO.x, 0, INFO.z); scene.add(G);
   const { w, d, h } = INFO;
-  block(0, (h - 4) / 2, 0, w, h - 4, d, windowRowMat(w / 3, (h - 4) / 3), 0.05, G);
+  // 寬多 6 公分：西面和沿路後棟的西端原本同平面，會閃爍
+  block(0, (h - 4) / 2, 0, w + 0.06, h - 4, d, windowRowMat(w / 3, (h - 4) / 3), 0.05, G);
   // 頂上的實牆帶，正面寫「資訊大樓」
-  block(0, h - 2, 0, w, 4, d, tileMat(w / 2, 2), 0.05, G);
+  block(0, h - 2, 0, w + 0.06, 4, d, tileMat(w / 2, 2), 0.05, G);
   block(0, h + 0.15, 0, w + 0.4, 0.3, d + 0.4, toon(C.trim), 0.02, G);
   const word = plane(9.5, 2.2, basic({ map: hText('資訊大樓', '#3e4248', '900 150px "Noto Serif TC", "Noto Sans TC", serif', 900, 210, 90), transparent: true }), 0, 0, 0, 0, Math.PI);
   scene.remove(word); word.position.set(0, h - 1.9, -d / 2 - 0.05); G.add(word);
@@ -370,7 +371,7 @@ function buildDetails() {
   roof({ ...RF, x0: BACK.x0, x1: BACK.x1 + 0.2, z0: BACK.z0 - 0.2, z1: BACK.z1 + 0.2, y: 11.8, coat: FK.coatGray, items: ['tank', 'acs', 'acs', 'pipes', 'vent', 'vent'],
     avoid: [[79, 84.2, -34, -23.6]] });
   { const [wx, wz] = alongBd((NORTH.x0 + NORTH.x1) / 2, (NORTH.wallV + NORTH.backV) / 2), hl = (NORTH.x1 - NORTH.x0 + 0.4) / COS / 2;
-    roof({ ...RF, x0: -hl, x1: hl, z0: -2.2, z1: 2.2, y: 11.8, T: { x: wx, z: wz, th: -BD_TH }, coat: FK.coat,
+    roof({ ...RF, x0: -hl, x1: hl, z0: -2.2, z1: 2.2, y: 11.83, T: { x: wx, z: wz, th: -BD_TH }, coat: FK.coat,
       items: ['tank', 'tank', 'acs', 'acs', 'acs', 'pipes', 'pipes', 'vent', 'vent', 'vent', 'garden'] }); }
 }
 

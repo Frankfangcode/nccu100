@@ -91,7 +91,7 @@ export function createSwimmingHall({ materialFactory = (color, extra) => new THR
   face('左側簡化高窗', 8.8, 2.2, windows(3, 1), -13.025, 7.5, -2, -Math.PI / 2);
   // 前端山牆及基腳用大色塊，避免磁磚格紋搶走遊戲風格。
   box('右側前端素色牆', 13.02, 4.65, 5, .09, 7.1, 4, mat.sand);
-  box('後方基腳', 0, .48, -.29, 26.2, .96, 13.42, mat.base);
+  box('後方基腳', 0, .48, -.31, 26.2, .96, 13.46, mat.base);
   box('前方左基腳', -11.60, .48, 6.765, 3.0, .96, .69, mat.base);
   box('前方右基腳', 4.20, .48, 6.765, 17.8, .96, .69, mat.base);
 

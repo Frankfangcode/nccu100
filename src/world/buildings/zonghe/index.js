@@ -48,7 +48,7 @@ function addDetails(){
 
   /* 屋頂：左棟、右棟（含上層量體）、中間連棟 */
   roof({ x0:-19.2, x1:-2.8, z0:-7.2, z1:7.2, y:48.8, T, parapet:0.9, color:C.trim, coat:FK.coat, avoid:[[-16.4,-9.6,-4.9,0.9]], items:['tank','tank','acs','acs','pipes','vent','vent','antenna'] });
-  roof({ x0:2, x1:16, z0:-10, z1:6, y:42, T, parapet:0.8, color:C.trim, coat:FK.coat, avoid:[[5,16,-10,3],[2.5,9.5,-8.5,0.5]], items:['acs','vent','vent','pipes'] });
+  roof({ x0:2, x1:15.96, z0:-9.96, z1:6, y:42, T, parapet:0.8, color:C.trim, coat:FK.coat, avoid:[[5,16,-10,3],[2.5,9.5,-8.5,0.5]], items:['acs','vent','vent','pipes'] });
   roof({ x0:5, x1:16, z0:-10, z1:3, y:45, T, parapet:0.6, color:C.trim, coat:FK.coatGray, avoid:[[2.6,9.4,-8.4,0.4]], items:['tank','tank','acs','vent'] });
   roof({ x0:-3, x1:2, z0:-12, z1:-2, y:14, T, parapet:0.5, color:C.trim, coat:FK.coatGray, items:['acs','vent','pipes'] });
   // 兩個突出樓梯間的壓頂、門與百葉

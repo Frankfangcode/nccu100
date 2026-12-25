@@ -25,9 +25,12 @@ const inSkip = (x, z) => skipBoxes.some(b => x > b.x0 && x < b.x1 && z > b.z0 &&
 const PHOENIX = { x0: -106, x1: -89, z0: -108, z1: -96, dz: 15 };
 const inPhoenix = (x, z) => x > PHOENIX.x0 && x < PHOENIX.x1 && z > PHOENIX.z0 && z < PHOENIX.z1;
 const movedMatrix = m => (inPhoenix(m[12], m[14]) ? m.map((v, i) => (i === 14 ? v + PHOENIX.dz : v)) : m);
+// 幼兒園旁邊有一排窗戶在匯出時離開了牆面，懸在空中，略過
+const FLOATING = new Set(['Kindergarten_frame_box', 'Kindergarten_glass_box']);
+const floats = (b, m) => FLOATING.has(b.name) && Math.abs(m[12] + 149.4) < 0.6 && Math.abs(m[14] + 23.8) < 0.6;
 const data = {
   ...raw,
-  batches: raw.batches.filter(b => !SKIP_GROUPS.has(groupOf(b))).map(b => ({ ...b, matrices: b.matrices.map(movedMatrix) })),
+  batches: raw.batches.filter(b => !SKIP_GROUPS.has(groupOf(b))).map(b => ({ ...b, matrices: b.matrices.filter(m => !floats(b, m)).map(movedMatrix) })),
   labels: raw.labels.filter(l => !inSkip(l.matrix[12], l.matrix[14])).map(l => ({ ...l, matrix: movedMatrix(l.matrix) })),
   ramps: raw.ramps.filter(r => !inSkip(r.matrix[12], r.matrix[14])),
   lots: raw.lots.filter(l => !SKIP_LOTS.has(l.name)).map(l => (inPhoenix(l.x, l.z)

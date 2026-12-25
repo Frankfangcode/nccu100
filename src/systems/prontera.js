@@ -98,7 +98,9 @@ if (LOOK_RO) {
         initBox.setFromObject(o);
         initBox.getSize(initSize);
         const span = Math.max(initSize.x, initSize.z);
-        if (span > 2.4 && span < 95 && initBox.max.y > 2.6 && initSize.y > 0.6) {
+        // 高處的薄屋頂板（0.2～0.6 公尺厚）也算：不然牆變透明了，屋頂板還是整片擋住主角
+        if (span > 2.4 && span < 95 && initBox.max.y > 2.6 && (initSize.y > 0.6 || (initSize.y > 0.2 && initBox.min.y > 2.6))) {
+          if (gType === 'BoxGeometry') o.userData.roBox = initBox.clone();
           roOccluders.push(o);
         }
       }
@@ -294,7 +296,8 @@ if (LOOK_RO) {
   function fadeDetails(o, a) {
     let list = detailOf.get(o);
     if (!list) { detBox.setFromObject(o).expandByScalar(0.9); list = DETAILS.filter(d => { d.box.getCenter(hitPt); if (d.on !== null) hitPt.y = d.on; return detBox.containsPoint(hitPt); }); detailOf.set(o, list); }
-    for (const d of list) d.setFade(a);
+    const k = Math.max(0, (a - 0.22) / 0.78);   // 牆面最淡是 0.22；細節直接淡到完全消失，才不會疊成一團網點
+    for (const d of list) d.setFade(k > 0.98 ? 1 : k < 0.08 ? 0 : k);
   }
 
   late.roFadeOccluder = (dt, camT, camDir, dWant) => {
@@ -306,20 +309,19 @@ if (LOOK_RO) {
     const targets = roOccluders.length ? roOccluders : state.OCC;
     const hits = occRay.intersectObjects(targets, false);
     const hitSet = new Set();
-    for (let i = 0; i < hits.length; i++) {
-      const o = hits[i].object;
-      if (!o.isMesh || hits[i].distance > span) continue;
+    const fadeOut = o => {
       hitSet.add(o);
-      if (!fadedBuildings.has(o)) {
-        const orig = o.material;
-        const clone = Array.isArray(orig) ? orig.map(makeFadeClone) : makeFadeClone(orig);
-        o.material = clone;
-        fadedBuildings.set(o, { orig, clone, alpha: 1 });
-      }
-    }
-    const k = 1 - Math.exp(-dt * 9);
+      if (fadedBuildings.has(o)) return;
+      const orig = o.material, clone = Array.isArray(orig) ? orig.map(makeFadeClone) : makeFadeClone(orig);
+      o.material = clone;
+      fadedBuildings.set(o, { orig, clone, alpha: 1 });
+    };
+    // 鏡頭在大樓裡面時射線打不到它（從裡面看不到牆），但貼在外牆上的細節還是會擋住，也要淡掉
+    for (const o of targets) if (o.userData.roBox && o.userData.roBox.containsPoint(occOrigin)) fadeOut(o);
+    for (let i = 0; i < hits.length; i++) if (hits[i].object.isMesh && hits[i].distance <= span) fadeOut(hits[i].object);
+    const k = 1 - Math.exp(-dt * 9), lo = hitSet.size > 2 ? 0.12 : 0.22;   // 疊了很多層時每層再淡一點，主角才看得清楚
     for (const [o, rec] of fadedBuildings) {
-      const want = hitSet.has(o) ? 0.22 : 1;
+      const want = hitSet.has(o) ? lo : 1;
       rec.alpha += (want - rec.alpha) * k;
       if (want === 1 && rec.alpha > 0.98) {
         o.material = rec.orig; fadeDetails(o, 1);

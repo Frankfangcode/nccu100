@@ -75,7 +75,7 @@ export function greenRoofUHall(side) {
     const sx=alongZ?W:L, sz=alongZ?L:W;
     const wMat=new THREE.MeshToonMaterial(Object.assign({map:t,gradientMap:GRAD},wallEm?{emissive:'#ffcf78',emissiveMap:wallEm,emissiveIntensity:0}:{}));
     if(wallEm) wMat.userData.roWin=true;
-    block(cx,3.25,cz,sx,6.5,sz,wMat,0.05);
+    block(cx,3.25,cz,sx,6.5,alongZ?sz:sz-0.04,wMat,0.05);   // 短翼薄 4 公分：端面和長翼不同平面，才不會閃爍
     block(cx,0.3,cz,sx+0.06,0.6,sz+0.06,'#8f8a80');
     const r=mk(hipRoof(L+1.8,W+1.8,2.6),ROOF,cx,6.5,cz,{out:0.06}); if(alongZ) r.rotation.y=Math.PI/2;
     block(cx,9.12,cz,alongZ?0.3:L-W,0.22,alongZ?L-W:0.3,'#46623f');
