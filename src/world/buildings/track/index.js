@@ -6,10 +6,26 @@ import { scene } from '../../../core/engine.js';
 import { basic, block, canvasTex, hText, mk, toon } from '../../../render/kit.js';
 import { circC, obbC } from '../../../core/collision.js';
 import { toW } from '../../building-kit.js';
+import { FK, detail, wall } from '../../facade-kit.js';
 import { defineBuilding } from '../../registry.js';
 
 // 這棟建築的位置與尺寸（地圖、碰撞、高度判斷都會用到）
 const TRK={x:80,z:-126,th:-1.25};
+
+/** 跑道邊的小器材：起跑架、收好的跨欄、休息椅、沒有字的記分牌（只加外觀） */
+function addDetails(){
+  detail(()=>{
+    for(let k=0;k<8;k++){ const B=wall(-6.4,-(12.5+(k+0.5)*0.8125),1,0,1,'+z',TRK);
+      B.box(0,0.07,0,0.5,0.05,0.08,FK.dark); [-0.16,0.12].forEach(u=>B.box(u,0.14,0,0.14,0.14,0.26,'#d8433f')); }
+    const H=wall(7,-20.4,6,0,1.2,'+z',TRK);
+    for(let i=0;i<5;i++){ const u=-2+i*0.55; [-0.55,0.55].forEach(z=>{ H.box(u,0.5,z,0.07,1,0.07,FK.metal); H.box(u+0.2,0.04,z,0.5,0.07,0.08,FK.metal); }); H.box(u,1.02,0,0.08,0.18,1.2,'#f4f4ee',true); H.box(u,1.02,0.3,0.1,0.19,0.25,'#d8433f'); }
+    [-13,-3,16].forEach(x=>{ const S=wall(x,-20.7,3,0,1,'+z',TRK);
+      S.box(0,0.45,0,2.6,0.1,0.5,'#2d4f9e',true,0.015); [-1.1,1.1].forEach(u=>S.box(u,0.2,0,0.1,0.4,0.45,FK.metal)); S.box(0,0.85,-0.26,2.6,0.35,0.08,'#2d4f9e',true); });
+    const N=wall(-10,-21,3,0,2.6,'+z',TRK);
+    [-1.1,1.1].forEach(u=>N.box(u,0.8,0,0.1,1.6,0.1,FK.metal)); N.box(0,2,0,2.8,1.2,0.12,'#2a2c35',true,0.02);
+    [-0.95,-0.45,0.45,0.95].forEach(u=>N.box(u,1.95,0.075,0.36,0.6,0.02,'#f4f4ee')); [2.1,1.75].forEach(y=>N.box(0,y,0.075,0.12,0.12,0.02,'#e8c547'));
+  });
+}
 
 function build() {
   /* ---------- 田徑場 ---------- */
@@ -69,6 +85,7 @@ function build() {
     block(x,1.7,z,0.1,1.3,1.9,'#8a8068',0.02,trackG);
     const p=new THREE.Mesh(new THREE.PlaneGeometry(1.75,1.2),basic({map:t})); p.position.set(x-0.06,1.7,z); p.rotation.y=-Math.PI/2; trackG.add(p);
     const w=toW(TRK,x,z); obbC(w[0],w[1],0.2,1,TRK.th); }
+  addDetails();
 }
 
 export default defineBuilding({

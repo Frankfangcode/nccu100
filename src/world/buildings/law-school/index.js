@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { scene } from '../../../core/engine.js';
 import { GRAD, basic, block, canvasTex, hText, plane, toon } from '../../../render/kit.js';
 import { boxC } from '../../../core/collision.js';
+import { FK, detail, downpipe, roof, wall, windows } from '../../facade-kit.js';
 import { defineBuilding } from '../../registry.js';
 
 // 建築中心（世界座標）與尺寸
@@ -28,6 +29,8 @@ const FIN_FROM = -L / 2, FIN_TO = L / 2 - 12;   // 有橘色格柵的範圍（�
 
 // 入口台階（北面）
 const STEP = { lx: -4, w: 9 };
+
+const BAR = new THREE.BoxGeometry(1, 1, 1);
 
 const COL = {
   wall: '#666a71', dark: '#43464c', white: '#efefea', fin: '#d4915a', glass: '#a9c2cc', stone: '#c9cac5',
@@ -75,6 +78,84 @@ function lawSignTex() {
     g.lineWidth = 14; g.strokeText('LAW', w / 2, 172);
     g.fillText('LAW', w / 2, 172);
   });
+}
+
+/** 外觀細節：屋頂設備、素面牆與端牆的窗框、帷幕直櫺、入口扶手與一樓小物（只加外觀） */
+function addDetails() {
+  const T = { ...LAW, th: 0 }, RY = TOP + 0.9;   // 沒有旋轉
+  /* 屋頂：白色挑出平板上鋪防水層、矮壓頂、太陽能板與空調 */
+  roof({ x0: -L / 2 - 1.1, x1: L / 2 + 1.1, z0: -D / 2 - 1.1, z1: D / 2 + 1.1, y: RY, T, parapet: 0.35, t: 0.3, color: COL.white, cap: FK.frame, coat: FK.coatGray,
+    avoid: [[20, 25.8, -2, 6], [-11, -1, -4.5, 2.5], [24.5, 29, -0.5, 9]],
+    items: ['solar', 'solar', 'solar', 'solar', 'acs', 'acs', 'acs', 'pipes', 'pipes', 'vent', 'vent', 'vent', 'tank'] });
+  // 兩個機房：壓頂、百葉、檢修門
+  detail(() => {
+    [[L / 2 - 4, 2, 5, 7, TOP + 4.3], [-6, -1, 9, 6, TOP + 3]].forEach(([x, z, w, d, top]) => {
+      const F = wall(x, z + d / 2, w, RY, top, '+z', T);
+      F.box(0, top + 0.08, -d / 2, w + 0.3, 0.16, d + 0.3, FK.metal, true, 0.02);
+      for (let y = RY + 0.5; y < top - 0.3; y += 0.3) F.box(w * 0.2, y, 0.04, w * 0.4, 0.1, 0.08, FK.metal);
+      F.box(-w * 0.25, RY + 0.7, 0.04, 0.8, 1.4, 0.06, FK.door);
+    });
+  }, { on: RY });
+  /* 西段素面灰牆（南北兩面）與兩端窄面的立體窗。貼圖一格 3 公尺，由屋頂往下數 */
+  const TRIM = { win: [22 / 128, 34 / 128, 84 / 128, 66 / 128], shade: 0.22, sill: 0.18, jamb: 0.08, frame: FK.metal, shadeColor: COL.white, sillColor: FK.metal };
+  [wall(21, D / 2, 12, TOP - FLOOR * 5, TOP, '+z', T), wall(21, -D / 2, 12, TOP - FLOOR * 5, TOP, '-z', T)].forEach(W => windows(W, { cols: 4, rows: 5, ...TRIM }));
+  const east = wall(-L / 2, -0.5, 15, TOP - FLOOR * 7, TOP, '-x', T);
+  windows(east, { cols: 5, rows: 7, ...TRIM });
+  // 西端南半部（北半部是白色大框）：二樓以上
+  windows(wall(L / 2, -4.5, 6, TOP - FLOOR * 6, TOP, '+x', T), { cols: 2, rows: 6, ...TRIM });
+  downpipe(east, 7.8, 0, TOP);
+  /* 二三樓帷幕的直櫺與橫櫺（兩面） */
+  detail(() => {
+    const cw = FIN_TO - FIN_FROM, cmid = (FIN_TO + FIN_FROM) / 2, y0 = GROUND + 0.5, y1 = BAND - 0.9;
+    [1, -1].forEach(s => {
+      const W = wall(cmid, s * (D / 2 + 0.11), cw, y0, y1, s > 0 ? '+z' : '-z', T);
+      for (let u = -cw / 2 + 2; u < cw / 2 - 1; u += 2) {
+        const lx = cmid + s * u;
+        if (s > 0 && Math.abs(lx - STEP.lx) < 5.6) continue;   // 門廊自己擋住的那段
+        W.box(u, (y0 + y1) / 2, 0.08, 0.1, y1 - y0, 0.14, FK.dark);
+      }
+    });
+    // 南面一樓的玻璃窗與後門
+    const B = wall(0, -(D / 2 - 1.5), L - 3, 0, GROUND, '-z', T);
+    for (let u = -22; u <= 22; u += 5.5) {
+      B.box(u, 2.1, 0.04, 3.2, 2.4, 0.08, '#4f6370'); [-0.8, 0, 0.8].forEach(d => B.box(u + d, 2.1, 0.1, 0.07, 2.4, 0.05, FK.metal));
+      B.box(u, 3.4, 0.2, 3.4, 0.1, 0.4, COL.white, true);
+    }
+  });
+  /* 北面一樓：深色大窗、玻璃門框與把手、門廊嵌燈、台階扶手、柱間灌木、腳踏車架、無文字標示牌 */
+  detail(() => {
+    const N = wall(0, D / 2 - 1.5, L - 3, 0, GROUND, '+z', T);
+    [-22, -16.5, 9, 14.5, 20].forEach(u => { N.box(u, 2.2, 0.04, 3, 2.3, 0.08, '#4f6370'); [-0.75, 0, 0.75].forEach(d => N.box(u + d, 2.2, 0.1, 0.07, 2.3, 0.05, FK.metal)); N.box(u, 2.9, 0.1, 3, 0.07, 0.05, FK.metal); });
+    const G = wall(STEP.lx, D / 2 - 1.39, 6, 0.6, 3.2, '+z', T);
+    [-3, -1.5, 0, 1.5, 3].forEach(u => G.box(u, 1.9, 0.03, 0.1, 2.6, 0.08, FK.dark)); G.box(0, 2.75, 0.03, 6, 0.08, 0.08, FK.dark);
+    [-0.25, 0.25].forEach(u => G.box(u, 1.7, 0.1, 0.06, 0.6, 0.06, FK.steel));
+    const P = wall(STEP.lx, D / 2 + 0.8, 11, 0, BAND, '+z', T);
+    [-3, -1, 1, 3].forEach(u => P.box(u, BAND - 2.34, 0.4, 0.4, 0.08, 0.4, FK.frame));
+    // 扶手：台階兩側，一支斜桿兩根立柱
+    [-3.9, 3.9].forEach(u => {
+      const H = wall(STEP.lx + u, D / 2 - 0.6, 1, 0, 2, '+z', T);
+      H.box(0, 1.05, 0.2, 0.07, 0.9, 0.07, FK.steel); H.box(0, 0.7, 2.3, 0.07, 0.9, 0.07, FK.steel);
+      const m = H.put(BAR, 0, 1.33, 1.25, 0.08, 0.08, Math.hypot(2.1, 0.35), FK.steel); m.rotation.order = 'YXZ'; m.rotation.x = Math.atan(0.35 / 2.1);
+    });
+    for (let lx = -L / 2 + 4.75; lx < L / 2 - 2; lx += 5.5) {
+      if (lx > STEP.lx - 13.5 && lx < STEP.lx + 6) continue;
+      const S = wall(lx, D / 2 - 0.9, 3, 0, 1, '+z', T);
+      S.box(0, 0.2, 0, 3.4, 0.4, 0.7, FK.concrete, true, 0.02); [-1.1, 0, 1.1].forEach(u => S.box(u, 0.6, 0, 0.8, 0.45, 0.55, FK.plant, true));
+    }
+    // 石碑的清水模孔與前面的腳踏車架
+    const K = wall(STEP.lx - 9, D / 2 + 3.55, 7, 0, 2.6, '+z', T);
+    for (let u = -3.1; u <= 3.2; u += 1.24) [0.35, 2.3].forEach(y => K.box(u, y, 0.01, 0.1, 0.1, 0.02, FK.metal));
+    const R = wall(STEP.lx + 9.5, D / 2 - 0.4, 6, 0, 1, '+z', T);
+    for (let i = 0; i < 6; i++) { const u = -1.8 + i * 0.7; [0.05, 0.95].forEach(o => R.box(u, 0.36, o, 0.06, 0.72, 0.06, FK.metal)); R.box(u, 0.72, 0.5, 0.06, 0.06, 0.96, FK.metal); }
+    const Q = wall(STEP.lx - 4, D / 2 - 1.5, 2, 0, 3, '+z', T);
+    Q.box(-3.2, 1.8, 0.05, 0.8, 1, 0.06, FK.dark); Q.box(-3.2, 1.9, 0.09, 0.55, 0.55, 0.03, FK.frame);
+  });
+  // 西端陽台欄杆的立柱與扶手
+  detail(() => {
+    const W = wall(L / 2 + 2, -4, 7.6, GROUND, GROUND + 1.7, '+x', T);
+    W.box(0, GROUND + 1.7, 0, 7.6, 0.08, 0.1, FK.steel);
+    for (let u = -3.7; u <= 3.8; u += 1.85) W.box(u, GROUND + 1.15, 0.02, 0.07, 1.1, 0.07, FK.steel);
+  }, { on: GROUND });
 }
 
 function build() {
@@ -159,6 +240,7 @@ function build() {
   boxC(LAW.x + stoneX - 3.6, LAW.x + stoneX + 3.6, LAW.z + D / 2 + 2.8, LAW.z + D / 2 + 3.6);
   // 門廊兩側的牆
   [-1, 1].forEach(sx => { const px = LAW.x + STEP.lx + sx * 5.05; boxC(px - 0.45, px + 0.45, LAW.z + D / 2, LAW.z + D / 2 + 2); });
+  addDetails();
 }
 
 export default defineBuilding({
