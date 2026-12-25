@@ -9,6 +9,7 @@ import { stoneMat } from '../../props.js';
 import { clearArea } from '../../layout.js';
 import { tree } from '../../vegetation.js';
 import { defineBuilding } from '../../registry.js';
+import { FK, acUnit, detail, downpipe, roof, wall, windows } from '../../facade-kit.js';
 import { DOOR, HALL, R, buildInterior, interiorHeight, interiorLight, interiorZone } from './interior.js';
 
 // 這棟建築的位置與尺寸（地圖、碰撞、高度判斷都會用到）
@@ -122,10 +123,70 @@ function build() {
   { const k=BZK, ax=BZA.x, az=BZA.z, g=new THREE.Group(); g.position.set(ax,0,az); g.scale.setScalar(k);
     scene.children.slice(_bzS).forEach(c=>{ c.position.x-=ax; c.position.z-=az; g.add(c); }); scene.add(g);
     colliders.slice(_bzC).forEach(c=>{ if(c.c){ c.x=ax+(c.x-ax)*k; c.z=az+(c.z-az)*k; c.r*=k; } else if(!c.obb){ c.x0=ax+(c.x0-ax)*k; c.x1=ax+(c.x1-ax)*k; c.z0=az+(c.z0-az)*k; c.z1=az+(c.z1-az)*k; } }); }
+  buildDetails();
   // 風雩樓、四維網球場、八角亭已有自己的建築資料夾，這裡只保留範圍讓草地避開
   clearArea('風雩樓（福利社）',0,-117,26,18);
   clearArea('四維網球場',1,-141,24,24);
   clearArea('八角亭',44,-150,8,8);
+}
+
+/** 外觀細節。上面的量體整組縮放過，這裡直接用縮放後的世界座標。 */
+function buildDetails() {
+  const TRIM='#e8e2d7', SILL='#cfc6b8', BRICK='#a77d70';
+  const WZ=z=>BZA.z+(z-BZA.z)*BZK, X=BZA.x;
+  /* 塔樓四面：壁柱、每格的遮陽板與窗台、頂部三層陽台的樓板和欄杆 */
+  const zF=WZ(BZ.z-7.04), zB=WZ(BZ.z+27.04), zM=(zF+zB)/2, hw=20.04*BZK, Y0=7.5, FH=2.25, Y7=Y0+FH*7;
+  const win=[0,1,2].map(k=>[0.1+k*0.28, 0.22, 0.22, 0.56]);
+  [[X,zF,30,8,'-z'],[X,zB,30,8,'+z'],[X-hw,zM,25.5,7,'-x'],[X+hw,zM,25.5,7,'+x']].forEach(([cx,cz,w,bays,face])=>{
+    const W=wall(cx,cz,w,Y0,Y7,face), bw=w/bays, sign=face==='-z';
+    detail(()=>{
+      for(let b=0;b<=bays;b++){ const u=-w/2+b*bw, y0=sign&&Math.abs(u)<3?9.8:7.75;   // 正面中間讓給院名
+        W.box(u,(y0+30)/2,0.09,0.3,30-y0,0.18,TRIM,true); }
+      for(let r=0;r<7;r++) for(let b=0;b<bays;b++){
+        if(sign&&r===0&&(b===3||b===4)) continue;
+        const u=-w/2+(b+0.5)*bw, top=Y0+(r+1-0.22)*FH, bot=Y0+(r+1-0.78)*FH;
+        W.box(u,top+0.1,0.2,bw*0.82,0.1,0.4,TRIM,true);
+        W.box(u,bot-0.06,0.11,bw*0.82,0.09,0.22,SILL);
+        [-0.14,0.14].forEach(d=>W.box(u+d*bw,(top+bot)/2,0.05,0.09,top-bot,0.1,SILL));
+      }
+      for(let r=0;r<3;r++){ const y=Y7+r*FH;
+        W.box(0,y+0.28,0.3,w+0.5,0.2,0.6,TRIM,true);
+        W.box(0,y+1.08,0.55,w+0.5,0.08,0.08,FK.metal);
+        for(let b=0;b<=bays*3;b++) W.box(-w/2+b*bw/3,y+0.72,0.55,0.05,0.7,0.05,FK.metal);
+      }
+    });
+    if(!sign) [[1,1],[bays-2,3],[2,4],[bays-1,0]].forEach(([b,r])=>acUnit(W,-w/2+(b+0.5)*bw,Y0+r*FH+0.3,{w:0.8,h:0.45}));
+    [-1,1].forEach(s=>downpipe(W,s*(w/2-0.55),7.75,30));
+  });
+  /* 基座三層：立體窗。背面中間是後門、招牌 */
+  const P={win:[0.12,0.22,0.76,0.5],rows:3,shade:0.32,sill:0.2,jamb:0.1,mull:3,frame:'#d9cbc0',shadeColor:BRICK,sillColor:'#d9cbc0'};
+  [-1,1].forEach(s=>windows(wall(X+s*14.5*BZK,WZ(BZ.z-11.04),17*BZK,0,7.5,'-z'),{...P,cols:4}));
+  [-1,1].forEach(s=>{ const W=wall(X+s*23.04*BZK,WZ(BZ.z+11),33,0,7.5,s>0?'+x':'-x');
+    windows(W,{...P,cols:10,mull:1,ac:0.14}); [-16,-3.3,3.3,16].forEach(u=>downpipe(W,u,0,7.5)); });
+  { const W=wall(X,WZ(BZ.z+33.04),34.5,0,7.5,'+z');
+    windows(W,{...P,cols:10,skip:(c)=>Math.abs(-17.25+(c+0.5)*3.45+8)<4.2});
+    detail(()=>{ [-10.9,-5.1].forEach(u=>W.box(u,1.75,0.12,0.3,3.5,0.24,TRIM,true));
+      W.box(-12.6,1.5,0.08,1.6,1.1,0.1,'#6f7f6a',false,0.02); [-0.45,0.05,0.5].forEach((d,i)=>W.box(-12.6+d,1.5+(i%2)*0.1,0.15,0.36,0.5,0.03,FK.frame)); }); }   // 後門旁的公佈欄
+  /* 塔樓屋頂與基座露臺：女兒牆、防水漆、水塔、冷氣主機、太陽能板、花圃 */
+  const RZ=WZ(BZ.z+10), hx=20.4*BZK, hz=17.4*BZK;
+  roof({x0:X-hx,x1:X+hx,z0:RZ-hz,z1:RZ+hz,y:30.45,parapet:0.75,coat:FK.coat,
+    items:['hut','tank','tank','tank','solar','solar','solar','acs','acs','acs','pipes','pipes','vent','vent','vent','antenna'],
+    avoid:[[-63.6,-56.4,-36.2,-29.6],[-48.6,-44.4,-41,-36.8]]});
+  roof({x0:X-23.2*BZK,x1:X+23.2*BZK,z0:WZ(BZ.z-11.2),z1:WZ(BZ.z+33.2),y:7.73,parapet:0.45,coat:FK.coatGray,color:BRICK,
+    items:['garden','garden','garden','garden','acs','acs','pipes','vent','vent','vent'],
+    avoid:[[X-hx,X+hx,RZ-hz,RZ+hz],[X-4,X+4,-52,-48]]});
+  /* 正面：雨遮收邊、玻璃帷幕的金屬框、貼牆花台 */
+  const ez=WZ(BZ.z-18.8);
+  roof({x0:X-7.5*BZK,x1:X+7.5*BZK,z0:WZ(BZ.z-18.7),z1:WZ(BZ.z-11.1),y:8.33,parapet:0.18,t:0.18,coat:FK.coatGray,items:[]});
+  detail(()=>{
+    const W=wall(X,ez,15*BZK,7.5,8.3,'-z'); W.box(0,7.62,0.02,15*BZK+0.1,0.14,0.08,BRICK);
+    const G=wall(X,WZ(BZ.z-11.07),9,1.05,7.95,'-z');   // 玻璃帷幕的立體框與門把
+    for(let i=0;i<=4;i++) G.box(-4.5+i*2.25,4.5,0.04,0.09,6.9,0.08,FK.metal);
+    [3.5,5.6,7.9].forEach(y=>G.box(0,y,0.04,9,0.09,0.08,FK.metal));
+    [-0.17,0.17].forEach(u=>G.box(u,2.2,0.09,0.07,0.8,0.08,FK.steel));
+    const L=wall(X-14.5*BZK,WZ(BZ.z-11.04),17*BZK,0,7.5,'-z');   // 西側基座前的花台
+    [-4,0,4].forEach(u=>{ L.box(u,0.25,0.4,2.6,0.5,0.6,SILL,true,0.02); [-0.8,0,0.8].forEach(d=>L.box(u+d,0.64,0.4,0.6,0.34,0.45,FK.plant,true)); });
+  });
 }
 
 export default defineBuilding({
