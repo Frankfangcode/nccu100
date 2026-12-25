@@ -7,6 +7,7 @@ import { BOX, GRAD, basic, block, canvasTex, hText, outline, toon } from '../../
 import { circC, obbC } from '../../../core/collision.js';
 import { banyan, palm } from '../../vegetation.js';
 import { toW } from '../../building-kit.js';
+import { FK, detail, downpipe, roof, wall, windows } from '../../facade-kit.js';
 import { defineBuilding } from '../../registry.js';
 import { R, buildInterior, interiorClamp, interiorLight, interiorZone } from './interior.js';
 
@@ -16,6 +17,65 @@ const xz=([x,z])=>({x,z});
 const gymLocal=(x,z)=>{ const dx=x-GYM.x, dz=z-GYM.z, c=Math.cos(GYM.th), s=Math.sin(GYM.th); return [dx*c-dz*s, dx*s+dz*c]; };
 function gymH(x,z){ const [lx,lz]=gymLocal(x,z); if(Math.abs(lx)>23) return null;
   if(lz>=10&&lz<=16.6) return 1.6; if(lz>16.6&&lz<=20.2) return Math.max(0,1.6-0.2*Math.ceil((lz-16.6)/0.45)); return null; }
+
+/** 外觀細節：大屋頂的金屬浪板與設備、兩側附屬屋頂、高窗、階梯扶手與門口小物（只加外觀） */
+function addDetails(){
+  const T=GYM;
+  /* 中央高起的屋頂（頂面 14.6，x -12～12、z -11～9）：浪板肋條、屋脊、通風器 */
+  detail(()=>{
+    const W=wall(0,-1,24,14,15,'+z',T);
+    for(let u=-11.2;u<=11.3;u+=1.6) W.box(u,14.66,0,0.14,0.12,19.6,FK.metal);
+    W.box(0,14.76,0,23.8,0.24,0.5,FK.steel,true,0.02);
+    [-9,9].forEach(z=>W.box(0,14.66,z+(z<0?-0.85:0.85),24.2,0.14,0.3,FK.frame));
+    [-8,-2.6,2.6,8].forEach(u=>{ W.box(u,15.0,0,0.9,0.4,0.9,FK.metal,true,0.02); W.box(u,15.27,0,1.2,0.14,1.2,FK.steel,true); });
+  },{ on:13.6 });
+  /* 外圈平台（頂面 13.63）：冷氣主機、管線、水塔、邊緣欄杆 */
+  [[-16.2,-12.2,-13.6,13.6],[12.2,16.2,-13.6,13.6]].forEach(([x0,x1,z0,z1],i)=>roof({ x0,x1,z0,z1, y:13.6, T, parapet:0, coat:null, seed:i, items:i?['acs','acs','vent','pipes','tank']:['acs','vent','vent','pipes','hut'] }));
+  roof({ x0:-12, x1:12, z0:-14.1, z1:-11.1, y:13.6, T, parapet:0, coat:null, items:['acs','pipes','vent'] });
+  detail(()=>{
+    [[0,14.2,32,'+z'],[0,-13.9,32,'-z'],[-16.1,0.15,28,'-x'],[16.1,0.15,28,'+x']].forEach(([x,z,w,f])=>{
+      const W=wall(x,z,w,13.6,14.4,f,T); W.box(0,14.3,0,w,0.08,0.08,FK.steel);
+      for(let u=-w/2+0.1;u<=w/2;u+=2) W.box(u,13.95,0,0.08,0.7,0.08,FK.steel);
+    });
+  },{ on:13.6 });
+  /* 兩側附屬量體的屋頂（高 6.5） */
+  [-1,1].forEach((s,i)=>roof({ x0:s<0?-23.2:18.9, x1:s<0?-18.9:23.2, z0:-12, z1:10, y:6.5, T, parapet:0.45, coat:i?FK.coat:FK.coatGray, seed:5+i, items:['acs','vent','vent','pipes','tank'] }));
+  /* 傾斜側牆上方的高窗：順著梯形斜度貼在牆面上 */
+  detail(()=>{
+    const tilt=Math.atan(3/11.7), y=9.4, x=19-3*(y-1.6)/11.7;
+    [-1,1].forEach(s=>{
+      for(let z=-11;z<=8;z+=3.8){
+        const W=wall(s*x,z,2.6,y-1,y+1,s>0?'+x':'-x',T);
+        const tip=m=>{ m.rotation.order='YXZ'; m.rotation.x=-tilt; };
+        tip(W.put(BOX,0,y,0.03,2.6,1.6,0.12,FK.dark)); tip(W.put(BOX,0,y,0.09,0.08,1.6,0.06,FK.frame));
+        W.box(0,y+0.95,0.02,2.9,0.12,0.45,FK.frame,true); W.box(0,y-0.88,0.3,2.8,0.1,0.3,FK.sill);
+      }
+    });
+  });
+  /* 背面：一排高窗、後門、落水管 */
+  const back=wall(0,-14,32,1.6,13.3,'-z',T);
+  detail(()=>{
+    for(let u=-12;u<=12;u+=4){ back.box(u,9.2,0.04,2.4,2,0.06,FK.dark); back.box(u,9.2,0.09,0.08,2,0.05,FK.frame); back.box(u,10.3,0.25,2.8,0.12,0.5,FK.frame,true); back.box(u,8.12,0.14,2.6,0.1,0.28,FK.sill); }
+    [-9,9].forEach(u=>{ back.box(u,1.15,0.06,1.8,2.2,0.1,FK.door); back.box(u,2.4,0.45,2.6,0.14,0.9,FK.frame,true); });
+  });
+  [-15.6,15.6].forEach(u=>downpipe(back,u,1.6,13));
+  /* 附屬量體正面的窗框與落水管 */
+  [-1,1].forEach(s=>{
+    windows(wall(s*21.6,10.07,3.4,1.7,3.9,'+z',T),{ cols:1, rows:1, win:[0,0,1,1], mull:2, rail:true, jamb:0.1 });
+    downpipe(wall(s*21.6,10,4,0,6.4,'+z',T),s*1.9,0,6.4);
+  });
+  /* 門廊玻璃門的門框與把手、黃牆前的花台、公佈欄、平台兩端扶手 */
+  detail(()=>{
+    const G=wall(0,10.02,18.8,1.6,9.5,'+z',T);
+    [-6.2,0,6.2].forEach(u=>{ [-1.15,0,1.15].forEach(d=>G.box(u+d,3.0,0.05,0.1,2.8,0.08,FK.steel)); G.box(u,4.45,0.05,2.4,0.12,0.1,FK.steel); [-0.22,0.22].forEach(d=>G.box(u+d,2.8,0.13,0.07,0.6,0.07,FK.frame)); });
+    const F=wall(0,14.03,38,1.6,6,'+z',T);
+    [-11.3,11.3].forEach(u=>{ F.box(u,1.9,0.34,2.6,0.6,0.6,FK.concrete,true,0.02); [-0.8,0,0.8].forEach(d=>F.box(u+d,2.34,0.34,0.6,0.45,0.5,FK.plant,true)); });
+    [-15,15].forEach(u=>{ F.box(u,3.3,0.06,2.6,1.6,0.1,FK.door,true,0.02); F.box(u,3.3,0.12,2.35,1.35,0.03,FK.frame); [[-0.7,'#e8c547'],[0,'#7fae88'],[0.7,'#d4915a']].forEach(([d,c])=>F.box(u+d,3.35,0.145,0.55,0.8,0.02,c)); });
+    [-1,1].forEach(s=>{ const R=wall(s*22.8,16.6,4,0,2.6,s>0?'+x':'-x',T);
+      for(let i=0;i<=4;i++){ const z=i*0.9, h=1.6-0.2*Math.ceil(z/0.45); R.box(-s*z,h+0.45,0,0.07,0.9,0.07,FK.metal); }
+      const m=R.put(BOX,-s*1.8,1.7,0,Math.hypot(3.6,1.6),0.08,0.08,FK.steel); m.rotation.order='YXZ'; m.rotation.z=-s*Math.atan(1.6/3.6); });
+  });
+}
 
 function build() {
   /* ---------- 體育館：倒梯形正面、內凹門廊與斜撐柱、黃色條紋牆、整排階梯 ---------- */
@@ -81,6 +141,7 @@ function build() {
     // 照片：體育館前大階梯旁（往跑道那側）是一棵大榕樹和草坡，另一側是椰子樹
     { const w=toW(GYM,-29,19.5); banyan(w[0],w[1],1); }
     [[26,18],[30,16],[34,14]].forEach(([lx,lz])=>{ const w=toW(GYM,lx,lz); palm(w[0],w[1],8+Math.random()*1.5); }); }
+  addDetails();
 }
 
 export default defineBuilding({

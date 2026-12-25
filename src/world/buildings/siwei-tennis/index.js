@@ -9,6 +9,7 @@ import { GRAD, basic, block, canvasTex, flat, plane } from '../../../render/kit.
 import { boxC, circC } from '../../../core/collision.js';
 import { defineBuilding } from '../../registry.js';
 import { asPrefab } from '../../prefabs/index.js';
+import { FK, detail, wall } from '../../facade-kit.js';
 
 const X = 1, Z = -141, S = 24;
 const X0 = X - S / 2, X1 = X + S / 2, Z0 = Z - S / 2, Z1 = Z + S / 2;
@@ -44,6 +45,27 @@ function court(cx) {
   plane(Wd + 0.8, 0.9, NET, cx, 0.5, Z);
 }
 
+/** 球場小物：中間的裁判椅、兩側休息椅、球籃、沒有字的記分牌（只加外觀） */
+function addDetails() {
+  detail(() => {
+    const U = wall(X, Z, 1, 0, 2, '+z');
+    [-0.3, 0.3].forEach(u => [-0.3, 0.3].forEach(o => U.box(u, 0.8, o, 0.07, 1.6, 0.07, FK.metal)));
+    U.box(0, 1.62, 0, 0.75, 0.1, 0.75, '#2d4f9e', true, 0.015); U.box(0, 2.0, -0.34, 0.75, 0.65, 0.08, '#2d4f9e', true);
+    [0.4, 0.8, 1.2].forEach(y => U.box(0, y, 0.34, 0.6, 0.05, 0.05, FK.steel));
+    [['+x', X0 + 0.55], ['-x', X1 - 0.55]].forEach(([f, x]) => {
+      [-5, 5].forEach(dz => {
+        const S = wall(x, Z + dz, 3, 0, 1, f);
+        S.box(0, 0.45, 0, 2.4, 0.1, 0.45, '#a57a4f', true, 0.015); [-1, 1].forEach(u => S.box(u, 0.2, 0, 0.1, 0.4, 0.4, FK.dark));
+        S.box(0, 0.85, -0.24, 2.4, 0.3, 0.07, '#a57a4f', true);
+        S.box(1.6, 0.35, 0, 0.5, 0.45, 0.45, FK.metal); [-0.1, 0.1].forEach(u => S.box(1.6 + u, 0.63, 0, 0.16, 0.14, 0.16, '#e8c547'));
+      });
+    });
+    const N = wall(X + 4, Z1 - 0.3, 2, 0, 2.4, '-z');
+    [-0.8, 0.8].forEach(u => N.box(u, 0.8, 0, 0.09, 1.6, 0.09, FK.metal)); N.box(0, 1.85, 0, 2, 0.9, 0.1, '#2a2c35', true, 0.02);
+    [-0.6, -0.2, 0.2, 0.6].forEach(u => N.box(u, 1.85, 0.065, 0.3, 0.5, 0.02, '#f4f4ee'));
+  });
+}
+
 function build() {
   flat(S, S, C.ground, X, 0.025, Z);
   court(X - 5.4); court(X + 5.4);
@@ -63,6 +85,7 @@ function build() {
       [[X + t, Z0], ...(Math.abs(t) < GATE / 2 ? [] : [[X + t, Z1]]), [X0, Z + t], [X1, Z + t]].forEach(([x, z]) => block(x, FH / 2, z, 0.1, FH, 0.1, C.post, 0.015));
     }
   });
+  addDetails();
 }
 
 export default defineBuilding({
