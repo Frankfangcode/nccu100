@@ -27,6 +27,7 @@ import { shadowProxyStats } from '../render/shadow-proxy.js';
 import { actorShadowStats } from '../render/actor-shadows.js';
 import { POST } from '../render/post.js';
 import { warmupDone } from '../render/warmup.js';
+import { facadeStats } from '../world/facade-kit.js';
 
 const on = import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || new URLSearchParams(location.search).has('perf');
 if (on) {
@@ -34,7 +35,7 @@ if (on) {
     perf: performanceMonitor, miniMapCacheStats: getMiniMapCacheStats,
     state, world, pos, spots, heightAt: groundH, zoneOf, scene, camera, renderer, colliders, resolve,
     rooms, enterRoom, exitRoom, bakeStats, becomeEagle, canvasTexStats, mobileShadowStats,
-    post: POST, warmupDone, instancedCullStats, matrixSkipStats, shadowProxyStats, actorShadowStats,
+    post: POST, warmupDone, facadeStats, instancedCullStats, matrixSkipStats, shadowProxyStats, actorShadowStats,
     teleport(x, z) { pos.set(x, groundH(x, z), z); },
     view(...v) { state.viewCam = v.length === 6 ? v : null; },
   };

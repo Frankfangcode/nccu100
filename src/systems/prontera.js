@@ -24,6 +24,7 @@ import { FZ } from '../world/terrain/fountain.js';
 import { BR, RIV, riverDist } from '../world/terrain/river.js';
 import { FOLIAGE, SAKURA_TREES } from '../world/vegetation.js';
 import { winMat } from '../world/building-kit.js';
+import { DETAILS } from '../world/facade-kit.js';
 import { CREEK_ROAD, MAP_BOUNDS, SIWEI, bdZ, swZ } from '../world/layout.js';
 import { world } from '../world/registry.js';
 import * as ROOMS from '../core/rooms.js';
@@ -288,6 +289,14 @@ if (LOOK_RO) {
     return c;
   }
 
+  /* 建築半透明時，貼在它身上的細節零件（world/facade-kit.js）一起淡掉，才不會留下飄在空中的窗框 */
+  const detailOf = new WeakMap(), detBox = new THREE.Box3();
+  function fadeDetails(o, a) {
+    let list = detailOf.get(o);
+    if (!list) { detBox.setFromObject(o).expandByScalar(0.9); list = DETAILS.filter(d => { d.box.getCenter(hitPt); if (d.on !== null) hitPt.y = d.on; return detBox.containsPoint(hitPt); }); detailOf.set(o, list); }
+    for (const d of list) d.setFade(a);
+  }
+
   late.roFadeOccluder = (dt, camT, camDir, dWant) => {
     const span = Math.max(1, dWant - 0.9);
     occOrigin.copy(camT).addScaledVector(camDir, dWant);
@@ -313,11 +322,14 @@ if (LOOK_RO) {
       const want = hitSet.has(o) ? 0.22 : 1;
       rec.alpha += (want - rec.alpha) * k;
       if (want === 1 && rec.alpha > 0.98) {
-        o.material = rec.orig;
+        o.material = rec.orig; fadeDetails(o, 1);
         if (Array.isArray(rec.clone)) rec.clone.forEach(m => m.dispose());
         else rec.clone.dispose();
         fadedBuildings.delete(o);
-      } else if (Array.isArray(rec.clone)) {
+        continue;
+      }
+      fadeDetails(o, rec.alpha);
+      if (Array.isArray(rec.clone)) {
         rec.clone.forEach(m => {
           m.opacity = rec.alpha;
           if (m.emissiveMap) m.emissiveIntensity = cur.winGlow;
@@ -955,7 +967,7 @@ if (LOOK_RO) {
       if (scene.fog) scene.fog.color.copy(cur.fog).lerp(GLOOM_FOG, gl);
     } else if (fadedBuildings.size) {
       for (const [o, rec] of fadedBuildings) {
-        o.material = rec.orig;
+        o.material = rec.orig; fadeDetails(o, 1);
         if (Array.isArray(rec.clone)) rec.clone.forEach(m => m.dispose());
         else rec.clone.dispose();
       }

@@ -7,6 +7,7 @@ import { scene } from '../core/engine.js';
 import { BOX, GRAD, basic, block, canvasTex, mk, outline, plane, toon } from '../render/kit.js';
 import { boxC } from '../core/collision.js';
 import { LOOK2, LOOK_RO } from '../render/look.js';
+import { wall, windows } from './facade-kit.js';
 
 /** 屋頂淺灰色 */
 export const ROOFTOP = toon('#c4c7c0');
@@ -175,11 +176,23 @@ export function windowWall({ style = 'grid', wall = '#ecebe6', glass = '#9fb3bd'
 
 /**
  * 一段樓層量體：四面都是窗牆，頂面屋頂色。bay 為開間寬（公尺），floors 為這段的樓層數。
+ * trim：立體窗零件的設定，傳給 facade-kit 的 windows()，例如 { ac: 0.2, grille: 0.1, skip: (c, r, 面) => 布林 }；null = 不要。
  * 回傳網格；碰撞請自己用 boxC() 登記。
  */
-export function windowBlock(x0, x1, y0, y1, z0, z1, wallOpt, bay = 3.6, floors = 1, out = 0.05) {
+export function windowBlock(x0, x1, y0, y1, z0, z1, wallOpt, bay = 3.6, floors = 1, out = 0.05, trim = {}) {
   const rxX = Math.max(1, Math.round((x1 - x0) / bay)), rxZ = Math.max(1, Math.round((z1 - z0) / bay));
   const fx = windowWall(wallOpt, rxX, floors), fz = windowWall(wallOpt, rxZ, floors);
+  // 立體窗框、窗台、遮陽板（world/facade-kit.js）：對齊上面貼圖裡的窗；trim 可調整，或給 null 不要
+  if (trim) {
+    const style = (wallOpt && wallOpt.style) || 'grid', P = v => v / 128;
+    const o = { win: style === 'band' ? [0, P(34), 1, P(54)] : style === 'strip' ? [[P(22), P(20), P(24), P(86)], [P(82), P(20), P(24), P(86)]] : [P(20), P(30), P(88), P(64)],
+      mull: style === 'band' ? 3 : style === 'strip' ? 0 : 1, frame: (wallOpt && wallOpt.frame) || '#f4f4ee', ...trim };
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, skip = f => (trim.skip ? (c, r) => trim.skip(c, r, f) : null);
+    windows(wall(cx, z1, x1 - x0, y0, y1, '+z'), { ...o, cols: rxX, rows: floors, skip: skip('+z') });
+    windows(wall(cx, z0, x1 - x0, y0, y1, '-z'), { ...o, cols: rxX, rows: floors, skip: skip('-z') });
+    windows(wall(x1, cz, z1 - z0, y0, y1, '+x'), { ...o, cols: rxZ, rows: floors, skip: skip('+x') });
+    windows(wall(x0, cz, z1 - z0, y0, y1, '-x'), { ...o, cols: rxZ, rows: floors, skip: skip('-x') });
+  }
   return faceBox(x0, x1, y0, y1, z0, z1, ROOFTOP, { px: fz, nx: fz, pz: fx, nz: fx }, out);
 }
 
