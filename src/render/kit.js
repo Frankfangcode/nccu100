@@ -106,6 +106,15 @@ const CT={count:0,freed:0};
 /** 畫布貼圖統計：總數、目前沒有佔用畫布的數量、仍佔用的畫布像素位元組（__game.canvasTexStats()） */
 const canvasTexStats=()=>({ count:CT.count, freed:CT.freed, liveMB:+(CT.live/1e6||0).toFixed(1) });
 CT.live=0;
+const CTX=[];   // 每張畫布貼圖的內部操作：{ fresh(), prime(), late() }
+/** 還沒畫過的畫布貼圖先各畫一次再釋放：只為了讓瀏覽器提早下載招牌用到的網路字型。回傳要逐一呼叫的清單（render/warmup.js 分批做）。 */
+const canvasTexToPrime=()=>CTX.filter(c=>c.fresh()).map(c=>c.prime);
+/* 網路字型是依「用到哪些字」分批下載的。畫的當下字型還沒到，畫布會先用替代字型；字型到了之後，把已經上傳、而且有寫字的貼圖分批重畫。 */
+if(typeof document!=='undefined'&&document.fonts&&document.fonts.addEventListener){
+  let wait=0, queue=[];
+  const step=()=>{ queue.splice(0,6).forEach(c=>c.late()); if(queue.length) requestAnimationFrame(step); };
+  document.fonts.addEventListener('loadingdone',()=>{ clearTimeout(wait); wait=setTimeout(()=>{ const idle=!queue.length; queue=CTX.slice(); if(idle) requestAnimationFrame(step); },350); });
+}
 function canvasTex(w,h,draw,rep){
   CT.count++;
   // 只有真的瀏覽器才延後畫；單元測試的簡化 document 維持建立時就畫，測試才能直接檢查畫了什麼
@@ -116,7 +125,8 @@ function canvasTex(w,h,draw,rep){
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4;
   if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); }
   // freed：畫布目前是 1×1；fresh：從來沒畫過（還沒有人用過這張貼圖）
-  let freed=lazy, fresh=lazy, timer=0;
+  let freed=lazy, fresh=lazy, timer=0, hasText=false, shown=false;
+  if(lazy&&g.fillText){ const ft=g.fillText; g.fillText=function(...a){ hasText=true; return ft.apply(g,a); }; }
   if(lazy) CT.freed++;
   const restore=()=>{ if(!freed) return; freed=false; fresh=false; CT.freed--; CT.live+=w*h*4; c.width=w; c.height=h; draw(g,w,h); };
   const free=()=>{ if(freed) return; freed=true; CT.freed++; CT.live-=w*h*4; c.width=1; c.height=1; };
@@ -124,12 +134,13 @@ function canvasTex(w,h,draw,rep){
   if(src&&dom){
     // 共用同一張畫布的複本貼圖（clone）也讀這裡，所以放在 source 上
     Object.defineProperty(src,'data',{configurable:true,get(){ if(freed){ restore(); clearTimeout(timer); timer=setTimeout(free,1500); } return c; },set(){}});
-    t.onUpdate=free;
+    t.onUpdate=()=>{ shown=true; free(); };
   }
   // 還沒畫過的不用現在畫（第一次用到時自然會照最新內容畫）；畫過又釋放的先畫回來，一段時間沒被上傳就再釋放
   t.redraw=()=>{ if(fresh){ t.needsUpdate=true; return; }
     if(freed){ restore(); clearTimeout(timer); timer=setTimeout(free,1500); } else { g.clearRect(0,0,w,h); draw(g,w,h); }
     t.needsUpdate=true; };
+  if(lazy) CTX.push({ fresh:()=>fresh, prime:()=>{ if(fresh){ restore(); free(); } }, late:()=>{ if(hasText&&shown) t.redraw(); } });
   return t;
 }
 function plane(w,h,mat,x,y,z,rx,ry){
@@ -147,4 +158,4 @@ function hText(txt,color,font,w,h,spacing){
     chars.forEach((c,i)=>{ const m=g.measureText(c).width; g.fillText(c,spacing+i*step-m/2,h/2+4); }); });
 }
 
-export { BOX, GRAD, OUT, SPH, basic, block, canvasTex, canvasTexStats, flat, gradTex, hText, mk, outline, plane, toon, vText };
+export { BOX, GRAD, OUT, SPH, basic, block, canvasTex, canvasTexStats, canvasTexToPrime, flat, gradTex, hText, mk, outline, plane, toon, vText };

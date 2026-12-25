@@ -46,10 +46,12 @@ const miniMapImage = () => page.locator('#minic').evaluate(cv => cv.toDataURL())
 // 再等小地圖消化最後一次字型失效，不能只檢查某一瞬間的 fonts.status。
 async function settleMapFonts() {
   await page.waitForFunction(async () => {
+    // 招牌與名牌的貼圖在開始畫面分批畫好（render/warmup.js），字型都要求完才算穩定
+    if (window.__game.warmupDone && !window.__game.warmupDone()) return false;
     document.body.getBoundingClientRect();
     if (document.fonts) await document.fonts.ready;
     return true;
-  }, null, { timeout: 60000 });
+  }, null, { timeout: 120000 });
   await waitGameTime();
   await page.waitForFunction(() => {
     const stats = window.__game.miniMapCacheStats();
