@@ -95,29 +95,41 @@ function block(x,y,z,sx,sy,sz,mat,out,parent){
   return m;
 }
 /**
- * 畫布貼圖。上傳到顯示卡之後，把畫布縮成 1×1 釋放記憶體（手機 Safari 畫布總量有上限，超過會閃退）。
- * 之後若有東西要重新上傳（複本貼圖第一次出現、畫面環境重建、redraw），讀取圖片時會自動重畫回原尺寸。
+ * 畫布貼圖。畫布只在真的要用的時候才存在：
+ *   - 建立時先不畫（畫布只有 1×1）。第一次要上傳到顯示卡、或有人來讀這張圖時才畫成原尺寸。
+ *     開場不用一口氣畫完全校幾百張貼圖；藏起來、還沒走到的東西（例如沒開的活動會場）就一直不佔記憶體。
+ *   - 上傳到顯示卡之後，把畫布縮回 1×1 釋放記憶體（手機 Safari 畫布總量有上限，超過會閃退）。
+ *   - 之後若有東西要重新上傳（複本貼圖第一次出現、畫面環境重建、redraw），讀取圖片時會自動重畫回原尺寸。
+ * 所以 draw 可能被呼叫不只一次，而且不一定在建立當下；draw 裡面用到的資料要在之後還讀得到。
  */
 const CT={count:0,freed:0};
-/** 畫布貼圖統計：總數、目前已釋放的數量、仍佔用的畫布像素位元組（__game.canvasTexStats()） */
+/** 畫布貼圖統計：總數、目前沒有佔用畫布的數量、仍佔用的畫布像素位元組（__game.canvasTexStats()） */
 const canvasTexStats=()=>({ count:CT.count, freed:CT.freed, liveMB:+(CT.live/1e6||0).toFixed(1) });
 CT.live=0;
 function canvasTex(w,h,draw,rep){
-  CT.count++; CT.live+=w*h*4;
-  const c=document.createElement('canvas'); c.width=w; c.height=h;
-  const g=c.getContext('2d'); draw(g,w,h);
+  CT.count++;
+  const lazy=typeof document!=='undefined';
+  const c=document.createElement('canvas');
+  const g=c.getContext('2d');
+  if(lazy){ c.width=1; c.height=1; } else { c.width=w; c.height=h; draw(g,w,h); CT.live+=w*h*4; }
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4;
   if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); }
-  let freed=false, timer=0;
-  const restore=()=>{ if(!freed) return; freed=false; CT.freed--; CT.live+=w*h*4; c.width=w; c.height=h; draw(g,w,h); };
+  // freed：畫布目前是 1×1；fresh：從來沒畫過（還沒有人用過這張貼圖）
+  let freed=lazy, fresh=lazy, timer=0;
+  if(lazy) CT.freed++;
+  const restore=()=>{ if(!freed) return; freed=false; fresh=false; CT.freed--; CT.live+=w*h*4; c.width=w; c.height=h; draw(g,w,h); };
   const free=()=>{ if(freed) return; freed=true; CT.freed++; CT.live-=w*h*4; c.width=1; c.height=1; };
   const src=t.source;
-  if(src&&typeof document!=='undefined'){
+  if(src&&lazy){
     // 共用同一張畫布的複本貼圖（clone）也讀這裡，所以放在 source 上
     Object.defineProperty(src,'data',{configurable:true,get(){ if(freed){ restore(); clearTimeout(timer); timer=setTimeout(free,1500); } return c; },set(){}});
     t.onUpdate=free;
   }
-  t.redraw=()=>{ if(freed) restore(); else { g.clearRect(0,0,w,h); draw(g,w,h); } t.needsUpdate=true; }; return t;
+  // 還沒畫過的不用現在畫（第一次用到時自然會照最新內容畫）；畫過又釋放的先畫回來，一段時間沒被上傳就再釋放
+  t.redraw=()=>{ if(fresh){ t.needsUpdate=true; return; }
+    if(freed){ restore(); clearTimeout(timer); timer=setTimeout(free,1500); } else { g.clearRect(0,0,w,h); draw(g,w,h); }
+    t.needsUpdate=true; };
+  return t;
 }
 function plane(w,h,mat,x,y,z,rx,ry){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);

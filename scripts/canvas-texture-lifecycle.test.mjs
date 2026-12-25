@@ -49,3 +49,33 @@ test('redraw after release reconstructs full canvas and requests a new texture u
   t.onUpdate();
   assert.deepEqual([canvas.width, canvas.height], [1, 1]);
 });
+
+test('建立時不畫也不佔原尺寸畫布，第一次讀圖才畫；上傳後釋放', () => {
+  const h = harness(); let draws = 0;
+  const t = h.make(256, 128, () => draws++);
+  assert.equal(draws, 0);
+  const canvas = t.image;
+  assert.equal(draws, 1);
+  assert.deepEqual([canvas.width, canvas.height], [256, 128]);
+  t.onUpdate();
+  assert.deepEqual([canvas.width, canvas.height], [1, 1]);
+  h.flush();
+});
+
+test('還沒畫過的貼圖 redraw 只標記要上傳，不提前畫；讀了卻一直沒上傳的畫布會自己釋放', () => {
+  const h = harness(); let draws = 0;
+  const t = h.make(64, 64, () => draws++);
+  const version = t.version;
+  t.redraw();
+  assert.equal(draws, 0);
+  assert.ok(t.version > version);
+  const canvas = t.image;
+  assert.equal(draws, 1);
+  h.flush();
+  assert.deepEqual([canvas.width, canvas.height], [1, 1]);
+  t.redraw();
+  assert.deepEqual([canvas.width, canvas.height], [64, 64]);
+  assert.equal(draws, 2);
+  h.flush();
+  assert.deepEqual([canvas.width, canvas.height], [1, 1]);
+});
