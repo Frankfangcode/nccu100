@@ -12,6 +12,7 @@ import {resetHeldInput} from '../../core/input.js';
 import {vel} from '../../core/gameplay.js';
 import {dlg} from '../../ui/dialog.js';
 import './panel.css';
+import {isActorToolsEnabled} from '../dev-tools-gate.js';
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)};
 const store=createActorPartsStore(storage),controller=createActorPartsController({registry:characterRegistry,store,ownership:appearanceOwnership,createAdapter:createActorPartsAdapter});
 // 未生成角色仍在清冊顯示等待；不用虛構 Object3D 或假登記。
@@ -20,5 +21,7 @@ let initialError='';try{initialError=controller.restore().join('\n');}catch(erro
 const panel=mountActorPartsPanel({registry,controller,store,state,ownership:appearanceOwnership,
  canOpen:()=>state.started&&!state.busy&&!state.bzBoothBrowsing&&dlg.hidden&&document.getElementById('mapw').hidden,
  resetInput(){resetHeldInput();vel.set(0,0,0);},initialMessage:initialError});
+// 這是開發用的編輯器，一般玩家看不到入口；保存過的造型仍照常載入
+if(!isActorToolsEnabled(location.search))document.getElementById('actor-parts-open')?.remove();
 late.actorPartsRefresh=()=>controller.refresh();
 addEventListener('pagehide',event=>{if(event.persisted)return;panel.dispose();controller.dispose();delete late.actorPartsRefresh;});

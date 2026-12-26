@@ -15,6 +15,7 @@ import {resetHeldInput} from '../../core/input.js';
 import {vel} from '../../core/gameplay.js';
 import {dlg} from '../../ui/dialog.js';
 import './panel.css';
+import {isActorToolsEnabled} from '../dev-tools-gate.js';
 import {isCardGamePreviewEnabled} from '../character-cards/gate.js';
 // Delayed property access preserves normal game startup when storage is disabled.
 const storage={getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)};
@@ -36,7 +37,7 @@ if(NEW_PLAYER_ENABLED&&stdActorFor(rig)){
   reset(){looks.clear();actor.setLook({});}});
  try{actor.setLook(lookFromConfig(looks.read()));}catch(error){errors.push(`主角造型未載入：${error.message}`);}
 }
-mountGameWardrobePanel({controller,store,state,closets,canOpen:()=>state.started&&!state.busy&&!state.bzBoothBrowsing&&dlg.hidden&&document.getElementById('mapw').hidden,
+mountGameWardrobePanel({controller,store,state,closets,playerOnly:!isActorToolsEnabled(location.search),canOpen:()=>state.started&&!state.busy&&!state.bzBoothBrowsing&&dlg.hidden&&document.getElementById('mapw').hidden,
  resetInput(){resetHeldInput();vel.set(0,0,0);},initialMessage:errors.join('\n'),preview});
 
 // 明確 query 才載入實際遊戲內的三套設定卡預覽，一般玩家不載入新面板。

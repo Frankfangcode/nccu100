@@ -6,16 +6,17 @@ const FRAMES={headwear:'head',outerwear:'torso',leftHand:'hand'};
  * 換衣間：左邊角色預覽，右邊品項格子與分類，點了先試穿，按「保存形象」才保存。
  * 原生 dialog 會攔住焦點與點擊；貼 JSON 的做法收在「進階」裡，行為不變。
  * preview 是選用的（測試與沒有 WebGL 時不給），沒有也能用文字格子換裝。
+ * playerOnly 為 true 時只給換主角，其他角色與「進階」收起來（遊戲正式畫面）；預設全部都有。
  * closets 是額外的衣櫃（例如標準人形的主角），id 跟四角色相同時取代原本那一個。
  */
-export function mountGameWardrobePanel({controller,store,state,canOpen,resetInput,initialMessage='',preview=null,closets:extra=[],document:doc=globalThis.document}){
+export function mountGameWardrobePanel({controller,store,state,canOpen,resetInput,initialMessage='',preview=null,closets:extra=[],playerOnly=false,document:doc=globalThis.document}){
  const make=(tag,text,className)=>{const n=doc.createElement(tag);if(text)n.textContent=text;if(className)n.className=className;return n;};
  const press=(n,base,on)=>{n.className=on?`${base} is-on`:base;n.setAttribute('aria-pressed',String(on));};
  // 每個角色一個衣櫃：有哪些品項、怎麼讀取、試穿、保存、還原
  const legacy=id=>({id,name:NAMES[id],catalog:WARDROBE_CATALOG,slotNames:SLOT_NAMES,frames:FRAMES,
   read:()=>store.read().actors[id],validate:value=>validateWardrobeConfig(value,id),
   apply:(config,options)=>options?controller.apply(config,options):controller.apply(config),reset:()=>controller.reset(id)});
- const closets=WARDROBE_ACTOR_IDS.map(id=>extra.find(c=>c.id===id)||legacy(id));
+ const closets=WARDROBE_ACTOR_IDS.filter(id=>!playerOnly||id==='player').map(id=>extra.find(c=>c.id===id)||legacy(id));
  const closet=()=>closets.find(c=>c.id===select.value);
  const button=make('button','角色換裝');button.type='button';button.className='chip';button.id='game-wardrobe-open';button.setAttribute('aria-haspopup','dialog');
  (doc.querySelector('#hud .col.r')||doc.body).append(button);
@@ -80,6 +81,7 @@ export function mountGameWardrobePanel({controller,store,state,canOpen,resetInpu
  advanced.append(make('summary','進階：用 JSON 匯入'),make('p','目前只有主角、蔣學長、金融學系與英國語文學系可以換裝，雄鷹形態暫不支援。設定只存在這台裝置，和遊戲進度分開。'),label,select,jsonLabel,json,advancedActions,link);
 
  const status=make('p',initialMessage);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ actorTabs.hidden=advanced.hidden=playerOnly;
  dialog.append(head,actorTabs,body,status,advanced);doc.body.append(dialog);
 
  const baseline=id=>({schemaVersion:1,actorId:id,slots:Object.fromEntries(Object.keys(closets.find(c=>c.id===id).catalog).map(slot=>[slot,'default']))});
@@ -131,7 +133,7 @@ export function mountGameWardrobePanel({controller,store,state,canOpen,resetInpu
  }
  function changeActor(){
   revert();
-  try{selected();status.textContent='';}catch(error){json.value='';status.textContent=`設定未載入：${error.message}。可用「清除所有換裝設定」復原；遊戲進度不受影響。`;}
+  try{selected();status.textContent='';}catch(error){json.value='';advanced.hidden=false;status.textContent=`設定未載入：${error.message}。可用「清除所有換裝設定」復原；遊戲進度不受影響。`;}
  }
  function guard(fn){return ()=>{try{fn();}catch(error){status.textContent=`未完成：${error.message}`;}};}
  function tryOn(slot,item,name){

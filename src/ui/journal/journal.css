@@ -1,0 +1,137 @@
+/* 冒險手帳：米白紙卡、政大藍書籤、金色重點、深藍描邊。沒有毛玻璃與圖片，單純的紙張拼貼。 */
+:root{--j-paper:#ECE6D8;--j-card:#FBF8F0;--j-blue:#1F3C8F;--j-gold:#C69B3C;--j-ink:#2A2C4A;--j-soft:#545775}
+.j-ico svg,.hud-round svg{width:24px;height:24px;display:block}
+
+/* ---------- 畫面上：圓鈕列與目前目標 ---------- */
+/* 原本的右欄只當各系統放按鈕的入口，按鈕會被收進手帳 */
+#hud .col.r{display:none}
+/* 左欄會隨地名變寬，右邊固定貼齊畫面，不被推出去 */
+#hudSide{display:flex;flex-direction:column;align-items:flex-end;gap:10px;position:absolute;right:calc(env(safe-area-inset-right,0px) + 16px)}
+#hudBar{display:flex;gap:8px}
+.hud-round{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:2px solid var(--j-ink);border-radius:50%;background:var(--j-card);color:var(--j-ink);box-shadow:0 3px 0 rgba(42,44,74,.3);pointer-events:auto;touch-action:manipulation;flex:none}
+.hud-round:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,44,74,.3)}
+#mapQuick{color:var(--j-blue)}
+#rescueOpen{color:#1E7F72}
+.hud-round.new::after,.j-tab.new::after{content:"";position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;background:#D9483B;border:2px solid var(--j-card)}
+#quest{display:block;position:relative;box-sizing:border-box;width:290px;max-width:none;text-align:left;background:var(--j-card);color:var(--j-ink);border:2px solid var(--j-ink);border-radius:14px;padding:8px 14px 10px 18px;box-shadow:0 3px 0 rgba(42,44,74,.3);overflow:hidden;pointer-events:auto;touch-action:manipulation}
+#quest::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--j-gold)}
+#quest .tag{display:block;font:900 11px var(--sans);letter-spacing:.1em;color:#7A5A12}
+#quest .q{display:block;font-size:15px;font-weight:900;line-height:1.4}
+#quest .h{display:block;font-size:12px;font-weight:500;line-height:1.45;color:var(--j-soft)}
+#mapHint{position:absolute;right:0;top:calc(100% + 10px);background:var(--j-blue);color:#fff;font:900 14px var(--sans);border:2px solid var(--j-ink);border-radius:12px;padding:10px 16px;min-height:46px;white-space:nowrap;pointer-events:auto;touch-action:manipulation;z-index:1}
+body.title #hudSide,body.title #hudSide *{pointer-events:none}
+@media (max-width:520px){#quest{width:min(250px,calc(100vw - 32px - 96px - 12px))}}
+@media (pointer:coarse){
+  body.talk #hudSide{opacity:0;visibility:hidden}
+  /* 直拿手機：目標卡放在小地圖右邊，不往下壓到路 */
+  #quest{width:min(250px,calc(100vw - 32px - 88px - 12px))}
+}
+@media (pointer:coarse) and (orientation:portrait){
+  #toast{top:calc(env(safe-area-inset-top,0px) + 176px)}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  /* #hud 整體縮成 .78，圓鈕放大一點，實際仍有 44 px 以上 */
+  .hud-round{width:58px;height:58px}
+  .hud-round .j-ico svg{width:30px;height:30px}
+  #hud{justify-content:flex-start}
+  #hudSide{position:relative;right:auto;flex:1;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}
+  #quest{width:330px;margin-left:8px}
+  #quest .q{font-size:17px}#quest .h{font-size:15px}#quest .tag{font-size:14px}
+  #mapHint{top:68px;font-size:17px;min-height:58px}
+  /* 地區名稱橫幅讓到目標卡下面 */
+  #banner{top:22%}
+}
+
+/* ---------- 手帳 ---------- */
+#journal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;background:none;color:var(--j-ink);font-family:var(--sans);overflow:hidden;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 10px)}
+#journal[open]{display:grid;place-items:center}
+#journal::backdrop{background:rgba(42,44,74,.45)}
+#journal *{box-sizing:border-box}
+#journal [hidden]{display:none!important}
+#journal button,#journal select{font-family:var(--sans)}
+#journal button:focus-visible,#journal select:focus-visible{outline:3px solid #59a8ff;outline-offset:2px}
+.j-sheet{display:flex;width:min(100%,1060px);height:min(100%,680px);background:var(--j-paper);border:3px solid var(--j-ink);border-radius:20px;box-shadow:0 6px 0 rgba(42,44,74,.35);overflow:hidden}
+.j-body{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.j-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px 22px}
+.j-head small{display:block;font-size:12px;font-weight:700;color:#7A5A12}
+.j-head h2{margin:0;font:900 26px/1.3 "Noto Serif TC","Songti TC","Noto Sans TC",serif;letter-spacing:.08em}
+.j-close{width:46px;height:46px;border:2px solid var(--j-ink);border-radius:50%;background:var(--j-card);font-size:24px;font-weight:900;line-height:1;color:inherit}
+.j-main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 22px 22px;-webkit-overflow-scrolling:touch}
+.j-page{display:flex;flex-direction:column;gap:12px}
+.j-tabs{width:206px;flex:none;background:var(--j-blue);display:flex;flex-direction:column;gap:6px;padding:22px 0 18px 12px;overflow-y:auto}
+.j-tab{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 14px;border:0;border-radius:12px 0 0 12px;background:none;color:#E4E9F8;font-size:16px;font-weight:700;text-align:left}
+.j-tab.on{background:var(--j-paper);color:var(--j-blue);font-weight:900}
+.j-tab kbd{margin-left:auto;font:700 12px var(--sans);opacity:.75}
+.j-tab.new::after{right:8px;top:8px;border-color:var(--j-blue)}
+.j-card{background:var(--j-card);border:2px solid var(--j-ink);border-radius:14px;padding:14px 16px}
+.j-card.main{border:3px solid var(--j-blue)}
+.j-card h3{margin:0 0 4px;font-size:16px;font-weight:900;line-height:1.45}
+.j-card.main h3{font-size:19px}
+.j-card h4{margin:12px 0 2px;font:900 17px "Noto Serif TC","Songti TC",serif}
+.j-card p{margin:4px 0 0;font-size:14px;line-height:1.65;font-weight:500}
+.j-card .j-note{font-size:13px;color:var(--j-soft)}
+.j-label{display:inline-block;margin-bottom:6px;font-size:12px;font-weight:900;border-radius:6px;padding:2px 9px;background:var(--j-blue);color:#fff}
+.j-btn,.j-slot>button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:12px;padding:8px 16px;border:2px solid var(--j-ink);border-radius:12px;background:var(--j-blue);color:#fff;font-size:15px;font-weight:900}
+.j-btn.plain{background:var(--j-card);color:var(--j-ink)}
+.j-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1.5px solid #DDD5C2}
+.j-row:first-of-type{border-top:0}
+.j-row b{display:block;font-size:14px;font-weight:700}
+.j-row small{display:block;font-size:13px;line-height:1.5;color:var(--j-soft)}
+.j-row em{margin-left:auto;flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--j-soft)}
+.j-row.done em{color:#1E7F72}
+.j-stories{display:flex;gap:10px;margin:10px 0 2px}
+.j-stamp{position:relative;flex:1;min-width:0;max-width:170px;text-align:center;border:2px dashed #A9A28F;border-radius:12px;background:none;padding:10px 4px;font-size:12px;font-weight:700;line-height:1.35;color:#5F5E68}
+.j-stamp.got{border:2px solid var(--j-gold);background:#FFF7E0;color:var(--j-ink)}
+.j-art svg{width:44px;height:44px;display:block;margin:0 auto 4px;opacity:.5}
+.got .j-art svg{opacity:1}
+.j-seal{position:absolute;right:-5px;top:-9px;width:34px;height:34px;display:grid;place-items:center;border:2px solid #C23B2E;border-radius:50%;background:#FFF7E0;color:#C23B2E;font:900 10px "Noto Serif TC","Songti TC",serif;transform:rotate(-14deg)}
+/* 原系統的按鈕與道具牌：統一成手帳裡的一列 */
+.j-slot{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.j-slot>*{margin:0;width:100%!important;max-width:none!important;height:auto!important;min-height:46px;box-shadow:none!important;border:2px solid var(--j-ink)!important;border-radius:12px!important;background:var(--j-card)!important;color:var(--j-ink)!important;font:700 15px var(--sans)!important;padding:8px 14px!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;white-space:normal;text-align:left;pointer-events:auto}
+.j-slot>button{margin:0}
+.j-slot>div{border-color:#DDD5C2!important}
+.j-slot>#game-wardrobe-open{justify-content:center!important;background:var(--j-blue)!important;color:#fff!important}
+.j-slot>#bz-passport-button::after{content:"茶香探索護照";order:-1}
+.j-slot>button:disabled{opacity:.5}
+.j-help{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 20px}
+.j-help div{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.j-help b{min-width:88px;font-weight:900}
+/* 地圖頁 */
+.j-map-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+.j-map-side{display:flex;flex-direction:column;gap:12px}
+.j-map{border:2px solid var(--j-ink);border-radius:14px;overflow:hidden;background:#f3e6c6}
+.j-map.big{overflow:auto;overscroll-behavior:contain;aspect-ratio:1040/800}
+.j-map-inner{position:relative}
+.j-map.big .j-map-inner{width:250%}
+.j-map canvas{display:block;width:100%;height:auto}
+.j-pin{position:absolute;transform:translate(var(--shift,-50%),calc(-100% - 12px));background:var(--j-blue);color:#fff;border:2px solid var(--j-card);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:900;white-space:nowrap;pointer-events:none}
+.j-pin::after{content:"";position:absolute;left:calc(var(--shift,-50%) * -1);top:100%;margin:-1px 0 0 -7px;border:7px solid transparent;border-top-color:var(--j-blue)}
+.j-pin.low{transform:translate(var(--shift,-50%),12px)}
+.j-pin.low::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--j-blue)}
+.j-card label{display:block;font-weight:900;font-size:15px;margin-bottom:6px}
+.j-select{width:100%;min-height:46px;border:2px solid var(--j-ink);border-radius:12px;background:#fff;color:inherit;font-size:16px;font-weight:700;padding:6px 10px}
+
+/* 直式：書籤移到下面，單欄 */
+@media (max-width:760px) and (orientation:portrait){
+  .j-sheet{flex-direction:column-reverse;height:100%}
+  .j-tabs{width:auto;flex-direction:row;gap:0;padding:0 0 0;overflow:visible}
+  .j-tab{flex:1;flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:8px 0;border-radius:0 0 12px 12px;font-size:12px}
+  .j-tab kbd{display:none}
+  .j-tab.new::after{right:calc(50% - 20px);top:6px}
+  .j-main{padding:6px 14px 16px}
+  .j-head{padding:10px 14px 6px 18px}
+  .j-map-wrap{grid-template-columns:minmax(0,1fr)}
+}
+/* 手機橫向：高度很少，標題與書籤都壓扁，關閉鈕仍有 44 px */
+@media (max-height:520px) and (orientation:landscape){
+  .j-sheet{height:100%}
+  .j-tabs{width:138px;gap:2px;padding:8px 0 8px 8px}
+  .j-tab{min-height:46px;padding:4px 8px;gap:8px;font-size:14px}
+  .j-tab kbd{display:none}
+  .j-head{padding:6px 12px 4px 18px}.j-head small{display:none}.j-head h2{font-size:20px}
+  .j-close{width:44px;height:44px}
+  .j-main{padding:4px 14px 12px 18px}
+  .j-map-wrap{grid-template-columns:minmax(0,1.3fr) minmax(190px,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){#journal[open] .j-sheet{animation:jIn .18s ease-out}@keyframes jIn{from{transform:translateY(10px);opacity:0}}}

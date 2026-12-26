@@ -51,7 +51,7 @@ function reflectAudio(){
   const p=AU.preferences;snd.classList.toggle('off',p.muted);snd.setAttribute('aria-pressed',String(p.muted));
   $('musicVolume').value=String(Math.round(100*p.music));$('sfxVolume').value=String(Math.round(100*p.sfx));
 }
-function setAudioPanel(open){audioSettings.hidden=!open;sndSettings.setAttribute('aria-expanded',String(open));if(open){resetHeldInput();reflectAudio();$('musicVolume').focus();}else (matchMedia('(pointer: coarse)').matches?$('hudMenu'):sndSettings).focus();}
+function setAudioPanel(open){audioSettings.hidden=!open;sndSettings.setAttribute('aria-expanded',String(open));if(open){resetHeldInput();reflectAudio();$('musicVolume').focus();}else $('hudMenu').focus();}
 snd.addEventListener('click',()=>{AU.init();AU.toggle();reflectAudio();});
 sndSettings.addEventListener('click',()=>{AU.init();setAudioPanel(true);});
 $('audioClose').addEventListener('click',()=>setAudioPanel(false));

@@ -49,7 +49,6 @@ import './systems/stories.js';
 import './ui/dialog.js';
 import './core/input.js';
 import './core/gameplay.js';
-import './ui/hud-menu.js'; // 手機：右上角的收合選單
 import './actors/npc.js';
 import './systems/items.js';
 import './ui/achievement.js';   // 獲得成就的畫面（台詞 then 寫 achieve:成就代號）
@@ -73,6 +72,7 @@ import './systems/save.js'; // 存檔：進度存在玩家瀏覽器，要在所�
 import './ui/recovery.js';
 import './systems/wardrobe/index.js'; // 明確選用的四角色換裝，獨立於遊戲存檔
 import './systems/actor-parts/index.js'; // 全角色部件設定，原外觀預設不變，保存獨立
+import './ui/journal/index.js'; // 冒險手帳：五個入口與目前目標，要在各系統放好自己的按鈕之後
 import './systems/analytics.js'; // 遊玩人數統計（GoatCounter）：瀏覽、開始冒險、進室內、成就；本機與自動測試不送
 import './ui/install-hint.js'; // 手機開始畫面：「加到主畫面，全螢幕玩」按鈕與說明
 import './systems/police-drive.js';

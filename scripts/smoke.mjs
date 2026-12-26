@@ -7,6 +7,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { replacedBuildings } from '../src/world/photo-district.js';
 import { resolveRooms } from './smoke-scope.mjs';
+import { openJournalTab } from './journal-helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -232,6 +233,8 @@ async function checkRecovery(){
 async function checkAudioSettings() {
   const prefKey = 'nccu100-audio-v1';
   const preferences = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || 'null'), prefKey);
+  // 音量與靜音收在手帳的設定頁
+  await openJournalTab(page, 'settings');
   await page.locator('#sndSettings').click();
   await page.locator('#audioSettings').waitFor({ state: 'visible' });
   if (await page.locator('#sndSettings').getAttribute('aria-expanded') !== 'true') errors.push('音訊設定展開狀態不正確');
@@ -243,13 +246,14 @@ async function checkAudioSettings() {
     if (!changed || changed.music !== 0.35 || changed.sfx !== 0.70 || typeof changed.muted !== 'boolean') errors.push('音訊音量未獨立保存');
     await page.locator('#audioClose').click();
     await page.locator('#audioSettings').waitFor({ state: 'hidden' });
+    await openJournalTab(page, 'settings');
     await page.locator('#snd').click();
     const muted = await preferences();
     const wanted = before.muted !== 'true';
     if (await page.locator('#snd').getAttribute('aria-pressed') !== String(wanted) || muted?.muted !== wanted) errors.push('靜音按鈕未更新保存及無障礙狀態');
   } finally {
-    if (await page.locator('#snd').getAttribute('aria-pressed') !== before.muted) await page.locator('#snd').click();
-    if (!await page.locator('#audioSettings').isVisible()) await page.locator('#sndSettings').click();
+    if (await page.locator('#snd').getAttribute('aria-pressed') !== before.muted) { await openJournalTab(page, 'settings'); await page.locator('#snd').click(); }
+    if (!await page.locator('#audioSettings').isVisible()) { await openJournalTab(page, 'settings'); await page.locator('#sndSettings').click(); }
     await page.locator('#audioSettings').waitFor({ state: 'visible' });
     await music.fill(before.music); await sfx.fill(before.sfx);
     await page.locator('#audioClose').click();
@@ -440,14 +444,15 @@ try {
   const restoredProgress=await mobile.evaluate(()=>({x:__game.pos.x,z:__game.pos.z,room:__game.state.room,haveMap:__game.state.haveMap,haveBadge:__game.state.haveBadge,flag:__game.state.missionaryMet}));
   if(restoredProgress.room!==null||Math.hypot(restoredProgress.x+2,restoredProgress.z-21)>.1||!restoredProgress.haveMap||!restoredProgress.haveBadge||!restoredProgress.flag) errors.push('無效地圖存檔未在保留進度的情況下回到正門');
   if (!await mobile.locator('#stick').isVisible()) errors.push('手機搖桿未顯示');
-  // 手機右上角收合選單：平常看不到項目，點開才出現，點別處收起來
+  // 救援在畫面上直接點得到；手帳平常看不到項目，點開才出現，點分類不會關，點別處收起來
   if (await mobile.locator('#game-wardrobe-open').isVisible()) errors.push('手機選單沒有收合');
-  await mobile.tap('#hudMenu');
   await mobile.tap('#rescueOpen');
   await mobile.locator('#recoveryDialog').waitFor({state:'visible',timeout:20000});
   await mobile.tap('#rescueCancel');
   await mobile.locator('#recoveryDialog').waitFor({state:'hidden',timeout:20000});
   await mobile.tap('#hudMenu');
+  await mobile.tap('#journal-tab-wardrobe');
+  if (!await mobile.locator('#journal').isVisible()) errors.push('點分類不應該關閉手帳');
   await mobile.locator('#game-wardrobe-open').waitFor({state:'visible',timeout:20000}).catch(()=>errors.push('手機選單點不開'));
   await mobile.locator('#stage').dispatchEvent('pointerdown',{pointerId:3,pointerType:'touch',bubbles:true});
   await mobile.locator('#game-wardrobe-open').waitFor({state:'hidden',timeout:20000}).catch(()=>errors.push('手機選單點別處沒有收起來'));

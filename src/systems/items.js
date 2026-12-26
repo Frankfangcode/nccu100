@@ -22,7 +22,7 @@ import { createMapCache } from './map-cache.js';
 /* ---------- 任務與道具：百年秘寶地圖 ---------- */
 state.haveMap=false;
 // silent：讀取存檔時用，只恢復狀態與畫面，不播音效、不跳提示
-function giveMap(silent){ state.haveMap=true; $('quest').hidden=false; $('mapItem').hidden=false; if(silent===true) return; AU.sfx('gem'); toast('獲得道具：百年秘寶地圖（按 M 打開）'); }
+function giveMap(silent){ state.haveMap=true; $('mapItem').hidden=false; if(silent===true) return; AU.sfx('gem'); toast('獲得道具：百年秘寶地圖（'+(matchMedia('(pointer: coarse)').matches?'點右上角的地圖打開':'按 M 打開')+'）'); }
 const mapPainter=createMapPainter({ MAP_BOUNDS, RIV, SIWEI, bdZ, swZ, CREEK_ROAD, WEST_ROAD, WEST_LANE, JINGMEI, FZ });
 const miniMapCache=createMapCache({ createCanvas:()=>document.createElement('canvas'), ...mapPainter });
 let mapFontRevision=0;
@@ -42,7 +42,8 @@ function drawCachedMap(cv){
     fontRevision:mapFontRevision, haveMap:state.haveMap, crystals });
 }
 function getMiniMapCacheStats(){ return { ...miniMapCache.stats(), pendingFontRevision:mapFontRevision }; }
-function openMap(){ if(!state.haveMap) return; drawMap(); $('mapw').hidden=false; AU.sfx('open'); }
+// 還沒拿到秘寶地圖時，打開手帳裡的校園地圖（只有建築與位置，不透露故事地點）
+function openMap(){ if(!state.haveMap){ late.openJournal?.('map'); return; } drawMap(); $('mapw').hidden=false; late.mapOpened?.(); AU.sfx('open'); }
 function closeMap(){ $('mapw').hidden=true; }
 $('mapItem').addEventListener('click',openMap);
 $('mapClose').addEventListener('click',closeMap);

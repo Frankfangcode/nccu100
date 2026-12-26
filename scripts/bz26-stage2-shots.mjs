@@ -2,6 +2,7 @@
 // 定位用 ?debug 的 teleport（debug 設定）；對話、選項、小遊戲、進階問答、護照都是真的點 DOM 或按鍵。
 // 關主截圖例外：用 debug 補上外語學院八攤章並直接呼叫 onStageMaster('C05')，只為看題目來源，紀錄在 log。
 import fs from 'node:fs'; import path from 'node:path'; import { createServer } from 'node:http'; import { chromium } from 'playwright';
+import { openJournalTab } from './journal-helpers.mjs';
 const root = process.cwd(), OUT = process.env.OUT || 'stage2-shots';
 fs.mkdirSync(OUT, { recursive: true });
 const DATA = JSON.parse(fs.readFileSync('src/content/baozhong-minigames.json'));
@@ -113,7 +114,7 @@ report.checks.points = await page.evaluate(() => document.querySelector('#bz-pas
 
 // 4) 護照：真的點護照按鈕與外語學院分頁。
 await page.waitForTimeout(1500);
-await page.locator('#bz-passport-button').click(); await page.locator('[data-bz-college-id="C05"]').click(); report.real.push('click passport button and C05 tab');
+await openJournalTab(page, 'collection'); await page.locator('#bz-passport-button').click(); await page.locator('[data-bz-college-id="C05"]').click(); report.real.push('click passport button and C05 tab');
 report.checks.passportSummary = await page.locator('#bz-passport-overlay .bz-summary').innerText();
 await shot('passport-advanced-reward');
 await page.locator('#bz-passport-overlay .bz-close').click();

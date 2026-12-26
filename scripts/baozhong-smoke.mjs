@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { openJournalTab } from './journal-helpers.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const content = JSON.parse(fs.readFileSync(path.join(root, 'src/content/baozhong.json')));
 const minigames = JSON.parse(fs.readFileSync(path.join(root, 'src/content/baozhong-minigames.json')));
@@ -198,6 +199,7 @@ try {
   await finishDialog();
   assert.equal(await page.evaluate(() => window.__bz26.flags().has('bz26_hs_RADIO') && [...window.__bz26.flags()].filter(f => /^bz26_(pg|pgpf|pt|ptpf)_/.test(f)).length), 4);
   nextPhase('護照、離開與重入');
+  await openJournalTab(page, 'collection');
   await page.locator('#bz-passport-button').click();
   await page.screenshot({ path: path.join(root, 'test-results/baozhong-passport.png') });
   await page.keyboard.press('p');

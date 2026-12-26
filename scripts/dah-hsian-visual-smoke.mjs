@@ -4,6 +4,7 @@ import {chromium} from 'playwright';
 import {ATRIUM_STAIRS,ATRIUM_LEVELS} from '../src/world/buildings/dah-hsian/atrium-layout.js';
 import {observeNativeWalk} from './lib/dah-smoke-walk.mjs';
 import {waitDahGameTime} from './lib/dah-smoke-game-time.mjs';
+import { openJournalTab, closeJournal } from './journal-helpers.mjs';
 const base=process.env.NCCU_BASE_URL||'http://127.0.0.1:5187/';
 const browser=await chromium.launch({args:process.env.NCCU_BROWSER_METAL?['--use-angle=metal','--ignore-gpu-blocklist']:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 try{
@@ -25,7 +26,7 @@ try{
    console.error('達賢視覺時間等待診斷',JSON.stringify({label,start,seconds,wallMs:Date.now()-wall,before,actual}));throw error;
   }
  };
- const chip=page.locator('#dah-time');assert.ok(await chip.isVisible());
+ await openJournalTab(page,'settings');const chip=page.locator('#dah-time');assert.ok(await chip.isVisible());
  const phase=()=>page.evaluate(()=>__game.rooms[__game.state.room].scene.children.find(x=>x.name==='dah-gradient-sky').material.uniforms.topColor.value.toArray());
  await chip.click();assert.match(await chip.textContent(),/午後/);const day=await phase();
  await chip.click();assert.match(await chip.textContent(),/黃昏/);await chip.click();assert.match(await chip.textContent(),/夜晚/);
@@ -49,7 +50,7 @@ try{
  await page.close();
  const mobile=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true,deviceScaleFactor:1});mobile.setDefaultTimeout(120000);
  mobile.on('pageerror',e=>errors.push(String(e)));mobile.on('console',m=>{if((m.type()==='error'||/INVALID_OPERATION/.test(m.text()))&&!m.location().url.endsWith('/favicon.ico'))errors.push(m.text());});
- await installDahSmokeCoordinates(mobile);await mobile.goto(base+'?debug&area=dah-hsian',{waitUntil:'domcontentloaded',timeout:120000});await mobile.tap('#go');await mobile.waitForFunction(()=>__game.state.room==='dah-hsian'&&!__game.state.busy,null,{timeout:120000});await mobile.tap('#dah-time');assert.match(await mobile.locator('#dah-time').textContent(),/午後/);
+ await installDahSmokeCoordinates(mobile);await mobile.goto(base+'?debug&area=dah-hsian',{waitUntil:'domcontentloaded',timeout:120000});await mobile.tap('#go');await mobile.waitForFunction(()=>__game.state.room==='dah-hsian'&&!__game.state.busy,null,{timeout:120000});await openJournalTab(mobile,'settings');await mobile.tap('#dah-time');assert.match(await mobile.locator('#dah-time').textContent(),/午後/);await closeJournal(mobile);
  await mobile.evaluate(()=>__game.enterRoom('dah-hsian-2f'));await mobile.waitForFunction(()=>__game.state.room==='dah-hsian-2f'&&!__game.state.busy,null,{timeout:120000});
  const stick=await mobile.locator('#stick').boundingBox();assert.ok(stick);
  const touchWalk=async(x,z)=>{

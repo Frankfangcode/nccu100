@@ -29,21 +29,27 @@
     <button id="snd" type="button" class="chip" aria-label="全域靜音" aria-pressed="false"><span class="ico gold">♪</span></button>
   </div>
   <div class="col r">
-    <button id="rescueOpen" type="button" class="chip" aria-haspopup="dialog" aria-expanded="false" aria-controls="recoveryDialog"><span class="ico teal">↪</span>脫困救援</button>
     <button id="sndSettings" type="button" class="chip" aria-expanded="false" aria-controls="audioSettings"><span class="ico gold">♪</span>音量設定</button>
     <div class="chip"><span class="ico teal">◆</span>校園故事 <b id="fragn">0</b><span class="of">／3</span></div>
-    <div class="chip" id="quest" hidden><span class="tag">MAIN QUEST．主線任務</span><span class="q">收集校園故事，尋找政大百年寶藏</span></div>
     <button type="button" class="chip" id="mapItem" hidden><span class="ico gold">M</span>百年秘寶地圖</button>
     <div class="chip" id="item" hidden><span class="ico coral">★</span>親愛精誠徽章</div>
     <button type="button" class="chip" id="letterItem" hidden><span class="ico gold">✉</span>精神堡壘任務信函</button>
   </div>
-  <button type="button" id="hudMenu" aria-label="開啟選單" aria-expanded="false"><span class="bars"></span></button>
+  <div id="hudSide">
+    <div id="hudBar">
+      <button type="button" id="mapQuick" class="hud-round" aria-label="校園地圖"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5zM18 7v29M30 12v29"/></svg></span></button>
+      <button type="button" id="rescueOpen" class="hud-round" aria-label="脫困救援" aria-haspopup="dialog" aria-expanded="false" aria-controls="recoveryDialog"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7"/><path d="M12 12l7 7M29 29l7 7M36 12l-7 7M19 29l-7 7"/></svg></span></button>
+      <button type="button" id="hudMenu" class="hud-round" aria-label="開啟冒險手帳" aria-haspopup="dialog" aria-expanded="false" aria-controls="journal"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 14h30M9 24h30M9 34h30"/></svg></span></button>
+    </div>
+    <button type="button" id="quest" hidden><span class="tag">目前目標</span><span class="q"></span><span class="h"></span></button>
+    <button type="button" id="mapHint" hidden></button>
+  </div>
 </div>
 <div id="banner"><div class="b-sub">NATIONAL CHENGCHI UNIVERSITY</div><div class="b-main" id="bannerText">正門前</div></div>
 <div id="prompt"><button id="act" type="button" hidden><kbd>E</kbd><span id="actText">交談</span></button><button id="act2" type="button" hidden><kbd>Q</kbd><span id="act2Text">抓起來</span></button></div>
 <div id="stick"><div id="knob"></div></div>
 <button id="jump" type="button" aria-label="跳躍">跳</button>
-<div id="keys"><span><kbd>WASD</kbd>移動</span><span><kbd>Shift</kbd>奔跑</span><span><kbd>Space</kbd>跳躍</span><span><kbd>E</kbd>互動</span><span><kbd>Q</kbd>其他</span><span><kbd>M</kbd>地圖</span><span>拖曳轉視角</span></div>
+<div id="keys"><span><kbd>WASD</kbd>移動</span><span><kbd>Shift</kbd>奔跑</span><span><kbd>Space</kbd>跳躍</span><span><kbd>E</kbd>互動</span><span><kbd>Q</kbd>其他</span><span><kbd>M</kbd>地圖</span><span><kbd>J</kbd>手帳</span><span>拖曳轉視角</span></div>
 <div id="dlg" hidden><div id="dname"></div><div id="dtext"></div><div class="dnext"></div></div>
 <div id="toast"></div>
 <div id="mapw" hidden><div class="sheet"><button class="close" id="mapClose" type="button" aria-label="關閉地圖">×</button><h2>百年秘寶地圖</h2><div class="sub">政大創校一百週年．收集校園故事，寶藏就會現身</div><canvas id="mapc" width="1040" height="800"></canvas><div class="legend"><span>◆ 校園故事（未找到）</span><span>✔ 已收集</span><span>？ 百年寶藏</span><span>● 你的位置</span></div></div></div>
@@ -69,7 +75,7 @@
     </div>
     <button id="go" type="button"><span class="ready">開始冒險</span><span class="wait">載入中</span><small>PRESS START</small></button>
     <div class="note">© 2026 GaiaCraft．依照片手工建模，建築比例與距離為示意</div>
-    <div class="ver">v2.25</div>
+    <div class="ver">v2.26</div>
   </div>
 </div>
 <script type="module" src="/src/main.js"></script>

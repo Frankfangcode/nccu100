@@ -24,7 +24,7 @@ trigger.addEventListener('click',()=>{
   try {panel.showModal();state.recoveryOpen=true;trigger.setAttribute('aria-expanded','true');}
   catch(e){unlock();toast('暫時無法開啟救援。');}
 });
-function closePanel(){ panel.close(); unlock(); (matchMedia('(pointer: coarse)').matches?$('hudMenu'):trigger).focus(); }
+function closePanel(){ panel.close(); unlock(); trigger.focus(); }
 panel.addEventListener('close',()=>{if(!panel.open)unlock();});
 panel.addEventListener('cancel',e=>{e.preventDefault();closePanel();});
 panel.addEventListener('click',e=>{if(e.target===panel)closePanel();});

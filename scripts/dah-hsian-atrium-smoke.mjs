@@ -3,10 +3,11 @@ import{installDahSmokeCoordinates,toDahWorld,DAH_VERTICAL_SCALE,DAH_HORIZONTAL_S
 import {chromium} from 'playwright';
 import {ALL_PUBLIC_STAIRS,ATRIUM_FLOOR_LEVELS} from '../src/world/buildings/dah-hsian/public-floor-layout.js';
 import {observeNativeWalk} from './lib/dah-smoke-walk.mjs';
+import { openJournalTab, closeJournal } from './journal-helpers.mjs';
 async function verifyUpper(page,base){
  await installDahSmokeCoordinates(page);await page.goto(base+'?debug&area=dah-hsian',{timeout:120000});await page.locator('#go').click({timeout:120000});await page.waitForFunction(()=>__game.state.room==='dah-hsian'&&!__game.state.busy,null,{timeout:120000});
  await page.evaluate(()=>__game.enterRoom('dah-hsian-2f'));await page.waitForFunction(()=>__game.state.room==='dah-hsian-2f'&&!__game.state.busy,null,{timeout:120000});
- await page.locator('#dah-time').click();await page.evaluate(()=>{__game.pos.set(...__dahTestPoint(-14,0,13.1));__game.state.vy=0;__game.state.pitch=.12;});
+ await openJournalTab(page,'settings');await page.locator('#dah-time').click();await closeJournal(page);await page.evaluate(()=>{__game.pos.set(...__dahTestPoint(-14,0,13.1));__game.state.vy=0;__game.state.pitch=.12;});
  // Preserve PR99's simulation-time progress guard when adapting the route to
  // the reconstructed floors. A slow software renderer must not look like a wall.
  const WALL_CLOCK_LIMIT=1800000;
