@@ -200,6 +200,6 @@ registerPlayerCharacter({model,appearance:{hair:HAIR,body:EARS,top:PACK.slice(0,
 if(NEW_PLAYER_ENABLED&&typeof document!=='undefined') installStdHumanoid({rig,joints:H,active:()=>!state.isEagle&&state.outfit!=='swim',airborne:()=>!state.grounded});
 
 // 公仔風主角（預設）：裝在同樣的關節上，舊網格留著但不畫；網址加 ?oldactors 換回原本的方塊人
-const toyHero=installToyPlayer({player,rig,joints:H,head:hc,look:()=>heroLook({...heroStyle,...(state.isEagle?{outfit:'eagle',hat:false}:state.outfit==='swim'?{outfit:'swim'}:{})})});
+const toyHero=installToyPlayer({player,rig,joints:H,head:hc,appearance:{hair:HAIR,accessory:PACK.slice(2)},look:gone=>heroLook({...heroStyle,...(gone.hair&&state.outfit==='normal'?{bald:true}:{}),...(gone.accessory&&state.outfit==='normal'?{bag:'none'}:{}),...(state.isEagle?{outfit:'eagle',hat:false}:state.outfit==='swim'?{outfit:'swim'}:{})})});
 
 export { toyHero, heroStyle, hc as headCenter, limbParts, H, HC, animateHero, becomeEagle, outlineU, part, player, rig, setOutfit, shadowBlob };

@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { toyLib } from './parts.js';
-import { toyMaterial } from './material.js';
+import { toyDepthMaterial, toyMaterial } from './material.js';
 import { buildToyGeometry } from './build.js';
 
 /** 兩種體型的關節位置（遊戲公尺，未乘角色縮放），跟 humanoid-profiles.js 一致 */
@@ -41,7 +41,7 @@ export class ToyActor {
     const list = toyLib().bones.map(n => b[n] || b.body), inv = list.map(o => new THREE.Matrix4().makeTranslation(...o.userData.rest.map(v => -v)));
     this.skeleton = new THREE.Skeleton(list, inv);
     this.mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), toyMaterial());
-    this.mesh.name = 'toy'; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.userData.keepShadow = true;
+    this.mesh.name = 'toy'; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.userData.keepShadow = true; this.mesh.customDepthMaterial = toyDepthMaterial();
     this.mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.72, 0), 1.25);
     rig.add(this.mesh); this.mesh.bind(this.skeleton, new THREE.Matrix4());
     this.fit(); this.setFace('normal');

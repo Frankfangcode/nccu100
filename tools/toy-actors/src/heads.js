@@ -76,5 +76,7 @@ export const HEADS = {
   cop: () => [skull(), ...hatHair(), ...copCap()],
   oldcap: () => [skull(), ...hatHair(), ...fieldCap(), { m: join([1, -1].map(s => { const H = hairKit([0.56, 0.5, 0.53]); H.strand(smooth([[0.004 * s, -0.182, 0.535], [0.05 * s, -0.196, 0.55], [0.1 * s, -0.215, 0.535], [0.14 * s, -0.215, 0.515]], 14), [0, 0.4, 1], { w: 0.034, t: 0.034, round: 0.8, fat: 0.34 }); return H.mesh(); })), slot: 'BROW', tri: [180, 70], ao: false }],
   swim: () => [skull(), ...swimCap()],
+  /** 沒有頭髮：全角色設定把頭髮卸下時用 */
+  bald: () => [skull()],
   eagle: eagleHead,
 };

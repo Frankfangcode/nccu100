@@ -14,7 +14,7 @@ import { loadToyParts, toyLib } from './parts.js';
 import { ToyActor, BODIES } from './actor.js';
 import { ToyCreature } from './creature.js';
 import { absorb, absorbable, hideOnly } from './absorb.js';
-import { heroLook, toyLook } from './looks.js';
+import { heroLook, stripLook, toyLook } from './looks.js';
 
 const inGame = typeof document !== 'undefined' && typeof document.getElementById === 'function' && !!document.getElementById('stage');
 /** 只在遊戲頁面啟用；工作台與單元測試維持原本的模型 */
@@ -26,6 +26,8 @@ const actors = [], byRoot = new WeakMap(), pending = [];
 let ready = false, warm = 0;
 if (TOY_ENABLED) loadToyParts(new URL('./toy.bin', import.meta.url).href).then(() => { ready = true; }).catch(e => console.warn('[toy] 公仔零件沒有載入，沿用原本的模型', e));
 
+/** 「全角色設定」複製出來的零件：名稱是 actor-parts.槽位.原名稱。複製基本造型的不用畫，複製活動服裝的才要 */
+const CLONE = /^actor-parts\.([^.]+)/, COSTUME = /bz26-|wardrobe\./;
 const meshes = root => { const l = []; root.traverse(o => { if (o.isMesh || o.isLine) l.push(o); }); return l; };
 /** 找出某個角色身上的公仔（換衣間預覽用） */
 export const toyFor = root => byRoot.get(root);
@@ -41,7 +43,7 @@ class Install {
   constructor(o) { Object.assign(this, o); this.base = new Set(o.hide || meshes(o.rig)); this.toy = null; this.shown = false; this.sig = ''; this.masks = new Map(); this.speed = 0; this.last = null; this.check = Math.random(); this.size = o.size || 1.5; }
   start() {
     if (this.make) { this.toy = this.make(); this.toy.mesh.visible = false; for (const o of this.base) this.masks.set(o, o.layers.mask || 1); return; }
-    this.toy = new ToyActor({ rig: this.rig, joints: this.joints, head: this.head, body: this.body, look: this.look(), seed: Math.random() }); this.toy.mesh.visible = false;
+    this.toy = new ToyActor({ rig: this.rig, joints: this.joints, head: this.head, body: this.body, look: this.look({}), seed: Math.random() }); this.toy.mesh.visible = false;
     const B = BODIES[this.body], [sx, sy] = B.shoulder, [hx, hy] = B.hip, id = n => toyLib().bones.indexOf(n), J = this.joints;
     this.anchors = [{ node: this.head, rest: [0, 0.99, 0], bone: id('head') }, { node: J.shL, rest: [-sx, sy, 0], bone: id('armL'), lower: { bone: id('foreL'), y: B.elbow } }, { node: J.shR, rest: [sx, sy, 0], bone: id('armR'), lower: { bone: id('foreR'), y: B.elbow } }, { node: J.hipL, rest: [-hx, hy, 0], bone: id('legL') }, { node: J.hipR, rest: [hx, hy, 0], bone: id('legR') }, { node: this.rig, rest: [0, 0, 0], bone: id('body') }];
     if (this.head !== J.head && J.head) this.anchors.push({ node: J.head, rest: [0, 0.72, 0], bone: id('head') });
@@ -50,15 +52,17 @@ class Install {
   }
   /** 身上掛的東西有沒有變（換裝、戴帽子、拿掉平板）；變了就重新合成 */
   sync(force) {
-    if (this.make) return;
-    const extra = [], hide = []; let sig = '', vest = null;
-    const visit = (o, on) => {
-      if (o.userData.toySkip || o === this.toy.mesh) return; const vis = on && o.visible !== false;
-      if (o.isMesh || o.isLine) { if (this.base.has(o)) hide.push(o); else if (hideOnly(o)) hide.push(o); else if (absorbable(o)) { hide.push(o); if (o.name.startsWith('wardrobe.vest')) { if (vis) vest = '#' + o.material.color.getHexString(); } else if (vis) { extra.push(o); sig += o.id + ':' + o.material.id + ','; } } }
-      for (const c of o.children) visit(c, vis);
+    const extra = [], hide = [], cloned = new Set(); let sig = '', vest = null;
+    const visit = (o, on, dead) => {
+      if (o.userData.toySkip || o === this.toy.mesh) return; const vis = on && o.visible !== false, c = CLONE.exec(o.name);
+      if (c) { cloned.add(c[1]); if (this.make || !COSTUME.test(o.name)) dead = true; }
+      if (o.isMesh || o.isLine) { if (dead || this.base.has(o) || hideOnly(o)) hide.push(o); else if (this.make) { /* 動物身上另外掛的東西照原樣畫 */ } else if (absorbable(o)) { hide.push(o); if (o.name.startsWith('wardrobe.vest')) { if (vis) vest = '#' + o.material.color.getHexString(); } else if (vis) { extra.push(o); sig += o.id + ':' + o.material.id + ','; } } }
+      for (const c of o.children) visit(c, vis, dead);
     };
-    visit(this.rig, true); for (const o of hide) if (!this.masks.has(o)) { this.masks.set(o, o.layers.mask || 1); if (this.shown) o.layers.mask = 0; }
-    let look = this.look(); if (vest) look = { ...look, parts: [...look.parts, this.body === 'player' ? 'extra.vestL' : 'extra.vest'], palette: { ...look.palette, VEST: vest } };   // 換裝的背心換成合身的鋪棉款
+    visit(this.rig, true, false); for (const o of hide) if (!this.masks.has(o)) { this.masks.set(o, o.layers.mask || 1); if (this.shown) o.layers.mask = 0; }
+    if (this.make) return;
+    const off = k => { const l = this.appearance?.[k]; return !!l?.length && !cloned.has(k) && l.every(o => !o.visible); };
+    let look = this.look({ hair: off('hair'), headwear: off('headwear'), accessory: !vest && off('accessory') }); if (vest) look = { ...look, parts: [...look.parts, this.body === 'player' ? 'extra.vestL' : 'extra.vest'], palette: { ...look.palette, VEST: vest } };   // 換裝的背心換成合身的鋪棉款
     const key = sig + JSON.stringify(look); if (!force && key === this.sig) return; this.sig = key;
     this.toy.setLook(look); this.toy.setExtras(lod => absorb(extra, this.anchors, lod));
   }
@@ -86,17 +90,17 @@ function crawl(J, head, rig, t, lift = 0.13) {
 const add = I => { pending.push(I); byRoot.set(I.root, I); return I; };
 
 /** 路人：在 addNPC 建好舊模型之後呼叫。look 是 content 裡的外觀設定 */
-export function installToyNpc(n, o) {
+export function installToyNpc(n, o, appearance = null) {
   if (!TOY_ENABLED) return null;
   const id = n.appearanceId || n.id || '', room = n.room || null, panic = () => (n.fear > 0 ? 'panic' : n.toyFace || 'normal');
   if (o.kind === 'capybara') {
     const J = n.P, look = o.look || {}, palette = look.fur ? { TOP: look.fur } : {}, I = new Install({ id, room, root: n.g, rig: n.rig, size: 1, make: () => new ToyCreature({ kind: 'capybara', base: n.rig, joints: { head: J.head, armL: J.hipL, armR: J.hipR, legL: J.shL, legR: J.shR }, palette }) });
     I.pose = () => { I.toy.setFace(panic()); }; return add(I);
   }
-  const costume = /^bz26-[DC]\d/.test(id), I = new Install({ id, room, root: n.g, rig: n.rig, joints: n.P, head: n.P.head, body: 'npc', look: () => (I.cached ||= toyLook(id, o.look || {}, { costume, room: n.room })) });
+  const costume = /^bz26-[DC]\d/.test(id), I = new Install({ id, room, root: n.g, rig: n.rig, joints: n.P, head: n.P.head, body: 'npc', appearance, look: gone => stripLook(I.cached ||= toyLook(id, o.look || {}, { costume, room: n.room }), gone) });
   let wasRacing = false;
   const hat = () => !!n.P.head.getObjectByName('wardrobe.headwear.beret') || !!n.P.head.getObjectByName('wardrobe.headwear.cap'); let had = false;
-  if (['chiang', 'bz26-D12', 'bz26-D23'].includes(id)) { I.often = 0.4; const base = I.look; I.look = () => { const h = hat(); if (h !== had) { had = h; I.cached = null; } return h ? toyLook(id, o.look || {}, { costume, room: n.room, hat: true }) : base(); }; }
+  if (['chiang', 'bz26-D12', 'bz26-D23'].includes(id)) { I.often = 0.4; const base = I.look; I.look = gone => { const h = hat(); if (h !== had) { had = h; I.cached = null; } return h ? stripLook(toyLook(id, o.look || {}, { costume, room: n.room, hat: true }), gone) : base(gone); }; }
   I.pose = () => { const f = state.talkFocus, talking = !!f && late.dlg && !late.dlg.hidden && Math.hypot(f.x - n.g.position.x, f.z - n.g.position.z) < 0.6; I.toy.setFace(panic()); if (n.racing) crawl(n.P, null, n.rig, state.time * 7); else if (wasRacing) { n.rig.rotation.y = 0; n.P.head.rotation.set(0, 0, 0); } wasRacing = !!n.racing; return { talking, swim: !!n.racing, ...n.toyPose }; };
   return add(I);
 }
@@ -126,9 +130,9 @@ function emotePose(J, rig) {   // 疊加在這一幀剛擺好的姿勢上；主�
   else { J.head.rotation.x += k * (0.24 + 0.04 * Math.sin(t * 2)); }
 }
 /** 主角。look 回傳目前造型：平常的衣服、泳裝、雄鷹 */
-export function installToyPlayer({ player, rig, joints: J, head, look }) {
+export function installToyPlayer({ player, rig, joints: J, head, look, appearance }) {
   if (!TOY_ENABLED) return null;
-  const I = new Install({ id: 'player', root: player, rig, joints: J, head, body: 'player', look: look || (() => heroLook()), often: 0.25 });
+  const I = new Install({ id: 'player', root: player, rig, joints: J, head, body: 'player', appearance, look: look || (() => heroLook()), often: 0.25 });
   let smile = 0, wasLap = false;
   I.pose = dt => {
     wrapEmote(); mood.t -= dt; if (!state.grounded && state.vy > 1 && !state.isEagle) smile = 0.9; smile -= dt;

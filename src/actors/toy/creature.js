@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { toyLib } from './parts.js';
-import { toyMaterial } from './material.js';
+import { toyDepthMaterial, toyMaterial } from './material.js';
 import { buildToyGeometry } from './build.js';
 
 /** rest：每個關節在模型站好時的位置（遊戲公尺）；eyes：眼睛的位置，眨眼用；palette：預設配色 */
@@ -36,7 +36,7 @@ export class ToyCreature {
     this.b = bones; this.look = { parts: [D.part], palette: { ...D.palette, ...palette } }; this.geo = [null, null]; this.lod = -1; this.blink = 1 + Math.random() * 3; this.t = Math.random() * 9;
     const names = toyLib().bones, list = names.map(n => bones[n] || bones.body), inv = names.map(n => new THREE.Matrix4().makeTranslation(...(rest[n] || rest.body).map(v => -v)));
     this.skeleton = new THREE.Skeleton(list, inv); this.mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), toyMaterial());
-    this.mesh.name = 'toy'; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.userData.keepShadow = true; this.sphere = new THREE.Sphere(new THREE.Vector3(...D.center), D.radius); this.mesh.geometry.boundingSphere = this.sphere;
+    this.mesh.name = 'toy'; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.userData.keepShadow = true; this.mesh.customDepthMaterial = toyDepthMaterial(); this.sphere = new THREE.Sphere(new THREE.Vector3(...D.center), D.radius); this.mesh.geometry.boundingSphere = this.sphere;
     base.add(this.mesh); if (D.base) this.mesh.position.set(...D.base.map(v => -v)); this.mesh.updateMatrixWorld(); this.mesh.bind(this.skeleton, new THREE.Matrix4()); this.mesh.bindMode = 'attached';
   }
   dirty() { for (const g of this.geo) g?.dispose(); this.geo = [null, null]; this.lod = -1; }

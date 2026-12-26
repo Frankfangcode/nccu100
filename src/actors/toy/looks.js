@@ -51,6 +51,16 @@ export function toyLook(id, o = {}, { costume = false, room = null, hat = false 
   } };
 }
 
+/** 「全角色設定」把頭髮、帽子、配件卸下時，公仔也跟著拿掉 */
+export function stripLook(look, gone) {
+  if (!gone.hair && !gone.headwear && !gone.accessory) return look;
+  let parts = look.parts;
+  if (gone.accessory) parts = parts.filter(p => !/^(glasses\.|extra\.(bag|watch|flyer)$)/.test(p));
+  if (gone.headwear) parts = parts.map(p => (p === 'head.cop' || p === 'head.oldcap' ? 'head.flat' : p));
+  if (gone.hair) parts = parts.map(p => (/^head\./.test(p) && p !== 'head.cop' && p !== 'head.oldcap' ? 'head.bald' : p));
+  return { ...look, parts };
+}
+
 /* ---------- 主角的衣櫃 ---------- */
 export const HERO_COLORS = { skin: SKIN, hair: '#5a3c2c' };
 export const HERO_OUTFITS = {
@@ -59,10 +69,11 @@ export const HERO_OUTFITS = {
   eagle: { parts: ['head.eagle', 'face.eagle', 'top.eagle', 'bottom.eagle'], palette: { TOP: '#2a55b5', TOP2: '#f4b83c', PANTS: '#7d5538', HAIR: '#f7f5ef', SKIN: '#fbf9f3', BROW: '#2a2326' } },
   swim: { parts: ['head.swim', 'face.player', 'top.bare', 'bottom.trunks'], palette: { CAP: '#e8463c', PANTS: '#1f6fd0' } },
 };
-/** @param {{ outfit?: string, top?: string, bottom?: string, hair?: string, bag?: string, hat?: boolean }} pick */
-export function heroLook({ outfit = 'tee', top, bottom, hair, bag, hat = false } = {}) {
+/** @param {{ outfit?: string, top?: string, bottom?: string, hair?: string, bag?: string, hat?: boolean, bald?: boolean }} pick bag 可以是顏色或 'none'（不背書包） */
+export function heroLook({ outfit = 'tee', top, bottom, hair, bag, hat = false, bald = false } = {}) {
   const o = HERO_OUTFITS[outfit], p = { SKIN: HERO_COLORS.skin, HAIR: hair || HERO_COLORS.hair, BROW: hair || '#4a3226', SHIRT: '#fbfaf6', SOCK: '#fdfdfa', CAP: '#e8463c', TIE: '#6b3f8f', GLASS: '#2a2c4a', ...o.palette };
   const own = outfit === 'swim' || outfit === 'eagle';
-  if (own) { if (outfit === 'eagle') Object.assign(p, o.palette); } else { if (top) { p.TOP = top; p.TOP2 = shade(top, 0.82); } if (bottom) p.PANTS = bottom; if (bag) { p.BAG = bag; p.BAG2 = shade(bag, 0.8); } }
-  return { parts: hat && !own ? o.parts.map(n => n === 'head.player' ? 'head.flat' : n) : o.parts, palette: p, npcBody: own };
+  if (own) { if (outfit === 'eagle') Object.assign(p, o.palette); } else { if (top) { p.TOP = top; p.TOP2 = shade(top, 0.82); } if (bottom) p.PANTS = bottom; if (bag && bag !== 'none') { p.BAG = bag; p.BAG2 = shade(bag, 0.8); } }
+  const swap = n => (n === 'head.player' ? (bald ? 'head.bald' : hat ? 'head.flat' : n) : bag === 'none' && n.startsWith('p_') ? n + '0' : n);
+  return { parts: own ? o.parts : o.parts.map(swap), palette: p, npcBody: own };
 }

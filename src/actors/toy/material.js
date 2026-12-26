@@ -54,13 +54,25 @@ const SHADOW = `#include <shadowmap_vertex>
 /* 站在樹蔭或建築陰影裡：角色保留四成日光，臉才看得清楚（地面和建築的陰影不變） */
 const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getShadow( directionalShadowMap[ i ]', '.42 + .58 * getShadow( directionalShadowMap[ i ]');
 
+/* 每個頂點最多跟兩根骨頭，three.js 預設算四根；拿掉另外兩根，手機的頂點計算少一半。顏色和影子兩個材質都要換 */
+const TWO = ['skinbase_vertex', 'skinning_vertex', 'skinnormal_vertex'].map(n => [`#include <${n}>`, THREE.ShaderChunk[n].split('\n').filter(l => !/boneMat[ZW]/.test(l)).join('\n')]);
+const twoBones = src => TWO.reduce((s, [a, b]) => s.replace(a, b), src);
+let depth = null;
+/** 影子用的材質 */
+export function toyDepthMaterial() {
+  if (depth) return depth;
+  depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.name = 'toy-depth';
+  depth.onBeforeCompile = s => { s.vertexShader = twoBones(s.vertexShader); }; depth.customProgramCacheKey = () => 'toy-depth-1';
+  return depth;
+}
+
 let shared = null;
 export function toyMaterial() {
   if (shared) return shared;
   const m = shared = new THREE.MeshToonMaterial({ vertexColors: true });
   m.name = 'toy';
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader
+    s.vertexShader = twoBones(s.vertexShader)
       .replace('#include <common>', '#include <common>\nattribute float aKind; varying float vKind; varying vec3 vRest; varying vec3 vRestN;')
       .replace('#include <shadowmap_vertex>', SHADOW)
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = vColor.rgb * ( vColor.rgb * ( vColor.rgb * .305306011 + .682171111 ) + .012522878 ); vKind = aKind; vRest = position; vRestN = normal;');
@@ -70,6 +82,6 @@ export function toyMaterial() {
       .replace('#include <lights_fragment_begin>', LIGHTS)
       .replace('#include <output_fragment>', LIT);
   };
-  m.customProgramCacheKey = () => 'toy-actor-2';
+  m.customProgramCacheKey = () => 'toy-actor-3';
   return m;
 }

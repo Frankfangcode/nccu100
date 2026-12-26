@@ -13,7 +13,7 @@ export const TOY_CATALOG = Object.freeze({
   top: opt([['default', '原本的藍', '#58aee8'], ['c8443c', '磚紅', '#c8443c'], ['3f8f5a', '草綠', '#3f8f5a'], ['e58aa5', '粉紅', '#e58aa5'], ['8a6ad0', '紫', '#8a6ad0'], ['e8843a', '橘', '#e8843a'], ['f0c94a', '鵝黃', '#f0c94a'], ['f2eee2', '米白', '#f2eee2'], ['33363f', '炭黑', '#33363f']]),
   bottom: opt([['default', '原本的深藍', '#33447a'], ['4a6fa5', '牛仔藍', '#4a6fa5'], ['b89b6c', '卡其', '#b89b6c'], ['26272e', '黑', '#26272e'], ['6d7280', '灰', '#6d7280'], ['3d4a3a', '墨綠', '#3d4a3a']]),
   hair: opt([['default', '原本的棕', '#5a3c2c'], ['28221f', '黑', '#28221f'], ['8a5a36', '淺棕', '#8a5a36'], ['c9a154', '金', '#c9a154'], ['7a2f3a', '酒紅', '#7a2f3a'], ['4a5f9e', '藍', '#4a5f9e']]),
-  bag: opt([['default', '原本的黃', '#ffc23a'], ['d9433d', '紅', '#d9433d'], ['2d4f9e', '藍', '#2d4f9e'], ['3f8f5a', '綠', '#3f8f5a'], ['e58aa5', '粉紅', '#e58aa5'], ['33363f', '黑', '#33363f']]),
+  bag: opt([['default', '原本的黃', '#ffc23a'], ['none', '不背書包'], ['d9433d', '紅', '#d9433d'], ['2d4f9e', '藍', '#2d4f9e'], ['3f8f5a', '綠', '#3f8f5a'], ['e58aa5', '粉紅', '#e58aa5'], ['33363f', '黑', '#33363f']]),
 });
 export const TOY_SLOT_NAMES = Object.freeze({ outfit: '衣服', headwear: '頭部', outerwear: '外搭', leftHand: '手持', top: '上衣顏色', bottom: '褲子顏色', hair: '髮色', bag: '書包' });
 export const TOY_SLOT_FRAMES = Object.freeze({ headwear: 'head', outerwear: 'torso', leftHand: 'hand' });
@@ -31,7 +31,7 @@ export function validateToyLook(value) {
 }
 /** 選項換成 looks.js 的 heroLook 看得懂的樣子 */
 export function heroStyleFrom(config) {
-  const s = config.slots, color = k => (s[k] === 'default' ? undefined : '#' + s[k]);
+  const s = config.slots, color = k => (s[k] === 'default' ? undefined : s[k] === 'none' ? 'none' : '#' + s[k]);
   return { outfit: s.outfit === 'default' ? 'tee' : s.outfit, top: color('top'), bottom: color('bottom'), hair: color('hair'), bag: color('bag'), hat: s.headwear !== 'default' };
 }
 /** 給換衣間面板用的衣櫃。storage 是本機儲存，legacy 是原本的換裝控制器與保存 */
