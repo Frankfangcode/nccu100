@@ -11,7 +11,10 @@ const HAIR = { short: ['short1', 'short2', 'short3'], side: ['side1', 'side2'], 
 const SKIN = '#ffd9c6';
 /** 純黑的頭髮在陽光下會糊成一片，稍微提亮 */
 const lift = c => { const n = parseInt(c.slice(1), 16), v = [n >> 16, n >> 8 & 255, n & 255], k = Math.max(0, 40 - Math.max(...v)); return '#' + [v[0] + k, v[1] + k * 0.86, v[2] + k * 0.84].map(x => Math.round(x).toString(16).padStart(2, '0')).join(''); };
-const FEMALE = new Set(['bob', 'long1', 'long2']);
+const FEMALE = new Set(['bob', 'long1', 'long2', 'updo', 'hatbob']);
+/** 稱呼是學姊、學長的，髮型跟著稱呼走（原設定只有短、旁分、長、香菇頭四種） */
+const SHE = /學姊|學姐|學妹|阿姨/, HE = /學長/;
+const SHE_HAIR = { short: ['bob', 'long2'], bowl: ['bob'], side: ['long2', 'long1'], long: ['long1', 'long2'], '': ['bob', 'long1'] };
 const TOPS = ['crew', 'crew', 'hood', 'shirt', 'tee', 'stripe', 'hood', 'shirtS'];
 const SHOES = [['#f6f5f1', '#e2554a'], ['#f6f5f1', '#3f7fd0'], ['#33363f', '#f4f4f0'], ['#d9534a', '#f7f5ef'], ['#f6f5f1', '#4aa36a'], ['#3b5b94', '#f7f5ef']];
 /** 有名字的人：指定髮型、臉或衣服，讓他更像原本的設定 */
@@ -22,17 +25,19 @@ const PEOPLE = {
   'old-principal': { hair: 'oldcap', face: 'a', top: 'shirt', bottom: 'pants' },
 };
 /** 戴帽子或假髮的活動服裝：頭髮改成貼頭的，不會穿出來 */
-const HATS = new Set(['bz26-D03', 'bz26-D08', 'bz26-D10', 'bz26-D31', 'bz26-C06', 'bz26-D04']);
-const LONG_COSTUME = { 'bz26-D24': 'long1', 'bz26-D25': 'long2', 'bz26-D26': 'flat', 'bz26-D27': 'flat', 'bz26-D29': 'flat', 'bz26-D30': 'long1' };
+const HATS = new Set(['bz26-D03', 'bz26-D08', 'bz26-D10', 'bz26-D31', 'bz26-C06']);
+const COSTUME_HAIR = { 'bz26-D04': 'side1', 'bz26-D24': 'long1', 'bz26-D25': 'long2', 'bz26-D26': 'updo', 'bz26-D27': 'updo', 'bz26-D29': 'updo' };
+const mixHex = (a, b, t) => { const p = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, q = p(b); return '#' + p(a).map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 
-/** @param {string} id 角色編號 @param {object} o 原本的 look @param {{ costume?: boolean, room?: string|null, hat?: boolean }} [ctx] */
-export function toyLook(id, o = {}, { costume = false, room = null, hat = false } = {}) {
-  const h = hash(id), P = PEOPLE[id] || {}, skin = !o.skin || o.skin.toLowerCase() === '#ffe1cc' ? SKIN : o.skin, dark = lum(skin) < 0.5, pick = (list, s) => list[(h >>> s) % list.length];
-  const styles = HAIR[o.hairStyle || ''] || HAIR[''];
-  let hair = P.hair || LONG_COSTUME[id] || (dark && o.hairStyle === 'short' ? 'buzz' : pick(styles, 3));
-  if (hat || HATS.has(id)) hair = 'flat';
+/** @param {string} id 角色編號 @param {object} o 原本的 look @param {{ costume?: boolean, room?: string|null, hat?: boolean, title?: string }} [ctx] */
+export function toyLook(id, o = {}, { costume = false, room = null, hat = false, title = '' } = {}) {
+  const h = hash(id), P = PEOPLE[id] || {}, tone = !o.skin || o.skin.toLowerCase() === '#ffe1cc' ? SKIN : o.skin, dark = lum(tone) < 0.5, pick = (list, s) => list[(h >>> s) % list.length];
+  const skin = lum(tone) < 0.3 ? mixHex(tone, '#b67c54', 0.26) : tone;   // 膚色很深的人稍微提亮，眼睛和嘴巴才看得清楚
+  const she = SHE.test(title), he = !she && HE.test(title), kind = o.hairStyle || '', styles = she ? SHE_HAIR[kind] || SHE_HAIR[''] : he && kind === 'long' ? ['side2'] : HAIR[kind] || HAIR[''];
+  let hair = P.hair || COSTUME_HAIR[id] || (dark && o.hairStyle === 'short' ? 'buzz' : pick(styles, 3));
+  if (hat || HATS.has(id)) hair = she ? 'hatbob' : 'flat';
   if (o.cap && hair !== 'cop' && hair !== 'oldcap') hair = 'oldcap2';
-  const face = P.face || (FEMALE.has(hair) || LONG_COSTUME[id] ? 'b' : pick(['a', 'c', 'a'], 7));
+  const face = P.face || (FEMALE.has(hair) ? 'b' : pick(['a', 'c', 'a'], 7));
   const plain = costume || room === 'gym' || id.startsWith('bz26-pt-');
   const top = o.suit ? 'suit' : o.police ? 'police' : o.hood ? 'hood' : P.top || (o.buttons ? (o.shortSleeve ? 'shirtS' : 'shirt') : o.shortSleeve || id.startsWith('bz26-pt-') ? 'tee' : plain ? 'crew' : pick(TOPS, 11));
   const bottom = P.bottom || (o.suit || o.police ? 'slacks' : room === 'gym' ? 'shorts' : 'pants');
@@ -47,7 +52,7 @@ export function toyLook(id, o = {}, { costume = false, room = null, hat = false 
   const T = o.top || '#5a7fb0', hairC = lift(o.hair || '#2a2220'), bag = o.bag || '#f2c94c';
   return { parts, palette: {
     SKIN: skin, HAIR: hairC, TOP: T, TOP2: top === 'hood' || top === 'crew' ? shade(T, lum(T) > 0.85 ? 0.9 : 0.82) : shade(T, 0.84), PANTS: o.pants || '#2f3446', SHOE: shoe, SOLE: lum(shoe) < 0.4 ? '#f4f3ee' : o.shoe ? '#dcdcd6' : casual[1],
-    SHIRT: '#fbfaf6', TIE: o.tie || '#6b3f8f', BAG: bag, BAG2: shade(bag, 0.8), BROW: o.brow || (lum(hairC) > 0.7 ? shade(hairC, 0.72) : hairC), GLASS: o.glasses || '#2a2c4a', CAP: o.cap || '#5f6b4a', SOCK: '#fdfdfa', TRIM: casual[1],
+    SHIRT: '#fbfaf6', TIE: o.tie || '#6b3f8f', BAG: bag, BAG2: shade(bag, 0.8), BROW: o.brow || (lum(hairC) > 0.7 ? shade(hairC, 0.72) : lum(skin) < 0.4 ? '#150c08' : hairC), GLASS: o.glasses || '#2a2c4a', CAP: o.cap || '#5f6b4a', SOCK: '#fdfdfa', TRIM: casual[1],
   } };
 }
 

@@ -27,7 +27,7 @@ let ready = false, warm = 0;
 if (TOY_ENABLED) loadToyParts(new URL('./toy.bin', import.meta.url).href).then(() => { ready = true; }).catch(e => console.warn('[toy] 公仔零件沒有載入，沿用原本的模型', e));
 
 /** 「全角色設定」複製出來的零件：名稱是 actor-parts.槽位.原名稱。複製基本造型的不用畫，複製活動服裝的才要 */
-const CLONE = /^actor-parts\.([^.]+)/, COSTUME = /bz26-|wardrobe\./;
+const CLONE = /^actor-parts\.([^.]+)/, COSTUME = /bz26-|wardrobe\./, GLASSES = /-glasses-|-thin-frame-/, SWAPPED = /comb-over/;
 const meshes = root => { const l = []; root.traverse(o => { if (o.isMesh || o.isLine) l.push(o); }); return l; };
 /** 找出某個角色身上的公仔（換衣間預覽用） */
 export const toyFor = root => byRoot.get(root);
@@ -52,17 +52,18 @@ class Install {
   }
   /** 身上掛的東西有沒有變（換裝、戴帽子、拿掉平板）；變了就重新合成 */
   sync(force) {
-    const extra = [], hide = [], cloned = new Set(); let sig = '', vest = null;
+    const extra = [], hide = [], cloned = new Set(); let sig = '', vest = null, glass = null;
     const visit = (o, on, dead) => {
       if (o.userData.toySkip || o === this.toy.mesh) return; const vis = on && o.visible !== false, c = CLONE.exec(o.name);
       if (c) { cloned.add(c[1]); if (this.make || !COSTUME.test(o.name)) dead = true; }
-      if (o.isMesh || o.isLine) { if (dead || this.base.has(o) || hideOnly(o)) hide.push(o); else if (this.make) { /* 動物身上另外掛的東西照原樣畫 */ } else if (absorbable(o)) { hide.push(o); if (o.name.startsWith('wardrobe.vest')) { if (vis) vest = '#' + o.material.color.getHexString(); } else if (vis) { extra.push(o); sig += o.id + ':' + o.material.id + ','; } } }
+      if (o.isMesh || o.isLine) { if (dead || this.base.has(o) || hideOnly(o)) hide.push(o); else if (this.make) { /* 動物身上另外掛的東西照原樣畫 */ } else if (absorbable(o)) { hide.push(o); if (o.name.startsWith('wardrobe.vest')) { if (vis) vest = '#' + o.material.color.getHexString(); } else if (GLASSES.test(o.name)) { if (vis) glass = [/round/.test(o.name) ? 'round' : glass?.[0] || 'rect', '#' + o.material.color.getHexString()]; } else if (SWAPPED.test(o.name)) { /* 公仔的頭髮已經做好了 */ } else if (vis) { extra.push(o); sig += o.id + ':' + o.material.id + ','; } } }
       for (const c of o.children) visit(c, vis, dead);
     };
     visit(this.rig, true, false); for (const o of hide) if (!this.masks.has(o)) { this.masks.set(o, o.layers.mask || 1); if (this.shown) o.layers.mask = 0; }
     if (this.make) return;
     const off = k => { const l = this.appearance?.[k]; return !!l?.length && !cloned.has(k) && l.every(o => !o.visible); };
     let look = this.look({ hair: off('hair'), headwear: off('headwear'), accessory: !vest && off('accessory') }); if (vest) look = { ...look, parts: [...look.parts, this.body === 'player' ? 'extra.vestL' : 'extra.vest'], palette: { ...look.palette, VEST: vest } };   // 換裝的背心換成合身的鋪棉款
+    if (glass) look = { ...look, parts: [...look.parts, 'glasses.' + glass[0]], palette: { ...look.palette, GLASS: glass[1] } };   // 活動服裝的眼鏡：公仔的眼睛位置比較低，換成對得上的鏡框
     const key = sig + JSON.stringify(look); if (!force && key === this.sig) return; this.sig = key;
     this.toy.setLook(look); this.toy.setExtras(lod => absorb(extra, this.anchors, lod));
   }
@@ -97,10 +98,10 @@ export function installToyNpc(n, o, appearance = null) {
     const J = n.P, look = o.look || {}, palette = look.fur ? { TOP: look.fur } : {}, I = new Install({ id, room, root: n.g, rig: n.rig, size: 1, make: () => new ToyCreature({ kind: 'capybara', base: n.rig, joints: { head: J.head, armL: J.hipL, armR: J.hipR, legL: J.shL, legR: J.shR }, palette }) });
     I.pose = () => { I.toy.setFace(panic()); }; return add(I);
   }
-  const costume = /^bz26-[DC]\d/.test(id), I = new Install({ id, room, root: n.g, rig: n.rig, joints: n.P, head: n.P.head, body: 'npc', appearance, look: gone => stripLook(I.cached ||= toyLook(id, o.look || {}, { costume, room: n.room }), gone) });
+  const costume = /^bz26-[DC]\d/.test(id), I = new Install({ id, room, root: n.g, rig: n.rig, joints: n.P, head: n.P.head, body: 'npc', appearance, look: gone => stripLook(I.cached ||= toyLook(id, o.look || {}, { costume, room: n.room, title: o.title || '' }), gone) });
   let wasRacing = false;
   const hat = () => !!n.P.head.getObjectByName('wardrobe.headwear.beret') || !!n.P.head.getObjectByName('wardrobe.headwear.cap'); let had = false;
-  if (['chiang', 'bz26-D12', 'bz26-D23'].includes(id)) { I.often = 0.4; const base = I.look; I.look = gone => { const h = hat(); if (h !== had) { had = h; I.cached = null; } return h ? stripLook(toyLook(id, o.look || {}, { costume, room: n.room, hat: true }), gone) : base(gone); }; }
+  if (['chiang', 'bz26-D12', 'bz26-D23'].includes(id)) { I.often = 0.4; const base = I.look; I.look = gone => { const h = hat(); if (h !== had) { had = h; I.cached = null; } return h ? stripLook(toyLook(id, o.look || {}, { costume, room: n.room, hat: true, title: o.title || '' }), gone) : base(gone); }; }
   I.pose = () => { const f = state.talkFocus, talking = !!f && late.dlg && !late.dlg.hidden && Math.hypot(f.x - n.g.position.x, f.z - n.g.position.z) < 0.6; I.toy.setFace(panic()); if (n.racing) crawl(n.P, null, n.rig, state.time * 7); else if (wasRacing) { n.rig.rotation.y = 0; n.P.head.rotation.set(0, 0, 0); } wasRacing = !!n.racing; return { talking, swim: !!n.racing, ...n.toyPose }; };
   return add(I);
 }

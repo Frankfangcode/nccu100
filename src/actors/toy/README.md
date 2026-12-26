@@ -24,7 +24,7 @@
 
 ## 想改角色
 
-- **換某個人的髮型、衣服**：改 `looks.js` 的 `PEOPLE`。沒有指定的人會用編號固定抽一種，每次進遊戲都一樣。
+- **換某個人的髮型、衣服**：改 `looks.js` 的 `PEOPLE`。沒有指定的人會用編號固定抽一種，每次進遊戲都一樣。稱呼裡有「學姊」「學長」的，髮型會跟著稱呼走。
 - **換顏色**：照舊改 `src/content/*.json` 的 `look`；水豚、小穿、馬的顏色在 `creature.js` 的 `palette`。
 - **主角多一套衣服**：在 `looks.js` 的 `HERO_OUTFITS` 加一筆，再到 `wardrobe.js` 的 `TOY_CATALOG.outfit` 加選項。
 - **新增路人**：照舊用 `addNPC`，會自動變成公仔。
