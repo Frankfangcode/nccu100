@@ -10,6 +10,8 @@ import { registerTrialPlayer } from './actor-rig-identity.js';
 import { characterRegistry } from './character-registry.js';
 import { NEW_PLAYER_ENABLED, installStdHumanoid } from './std-humanoid/index.js';
 import { registerPlayerCharacter } from './character-part-sources.js';
+import { installToyPlayer } from './toy/index.js';
+import { heroLook } from './toy/looks.js';
 import { state } from '../core/state.js';
 import { scene } from '../core/engine.js';
 import { BOX, OUT, SPH, basic, canvasTex, mk, outline, toon } from '../render/kit.js';
@@ -21,6 +23,8 @@ function part(geo,mat,x,y,z,parent,out){ return mk(geo,typeof mat==='string'?too
 function outlineU(m,k){ const o=new THREE.Mesh(m.geometry,OUT); o.scale.setScalar(k); m.add(o); return o; }
 function ring(r,tube,col,y,parent,sz){ const m=part(new THREE.TorusGeometry(r,tube,6,28),col,0,y,0,parent); m.rotation.x=Math.PI/2; m.scale.y=sz||1; m.castShadow=false; return m; }
 const PACK=[];
+/** 主角目前的公仔造型（換衣間會改它）：outfit、top、bottom、hair、bag */
+const heroStyle={outfit:'tee'};
 const model=createHumanoid(playerHumanoidProfile(HC),{parent:scene,part,outlineU,BOX,SPH,afterBottom:({body:rig})=>{
 // 換泳衣時要藏起來的東西（領口、胸前白線、書包）
 PACK.push(ring(0.1,0.018,HC.white,0.68,rig,0.9));
@@ -195,4 +199,7 @@ registerPlayerCharacter({model,appearance:{hair:HAIR,body:EARS,top:PACK.slice(0,
 // 新主角預覽：網址加 ?newplayer 才啟用（見 std-humanoid/README.md）；游泳裝與雄鷹沒有新造型，切回舊模型
 if(NEW_PLAYER_ENABLED&&typeof document!=='undefined') installStdHumanoid({rig,joints:H,active:()=>!state.isEagle&&state.outfit!=='swim',airborne:()=>!state.grounded});
 
-export { hc as headCenter, limbParts, H, HC, animateHero, becomeEagle, outlineU, part, player, rig, setOutfit, shadowBlob };
+// 公仔風主角（預設）：裝在同樣的關節上，舊網格留著但不畫；網址加 ?oldactors 換回原本的方塊人
+const toyHero=installToyPlayer({player,rig,joints:H,head:hc,look:()=>heroLook({...heroStyle,...(state.isEagle?{outfit:'eagle',hat:false}:state.outfit==='swim'?{outfit:'swim'}:{})})});
+
+export { toyHero, heroStyle, hc as headCenter, limbParts, H, HC, animateHero, becomeEagle, outlineU, part, player, rig, setOutfit, shadowBlob };

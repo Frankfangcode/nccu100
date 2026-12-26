@@ -1,0 +1,9 @@
+/** node preview/shot.mjs 輸出.png '清單 JSON' 欄數 寬 高 '視角 JSON' */
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const ROOT = path.resolve(new URL('../../..', import.meta.url).pathname), { chromium } = createRequire(ROOT + '/')('playwright'), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.bin': 'application/octet-stream' };
+const srv = http.createServer((q, s) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0);
+const [out, list, cols = 6, w = 300, h = 380, view = '{}'] = process.argv.slice(2), b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await b.newPage({ viewport: { width: w * cols, height: 800 } });
+pg.on('pageerror', e => console.log('錯誤', e.message)); pg.on('console', m => { if (['error', 'warning'].includes(m.type())) console.log(m.text().slice(0, 600)); });
+await pg.goto(`http://localhost:${srv.address().port}/tools/toy-actors/preview/index.html`); await pg.waitForFunction('window.ready', null, { timeout: 60000 });
+const tri = await pg.evaluate(([l, c, w, h, v]) => window.shoot(l, c, w, h, v), [JSON.parse(list), +cols, +w, +h, JSON.parse(view)]);
+const url = await pg.evaluate(() => document.querySelector('canvas').toDataURL('image/png')); fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); console.log(out, '三角形', tri); await b.close(); srv.close();

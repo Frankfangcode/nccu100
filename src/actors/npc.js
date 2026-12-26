@@ -8,6 +8,7 @@ import { npcHumanoidProfile } from './humanoid-profiles.js';
 import { registerTrialNpc } from './actor-rig-identity.js';
 import { registerNpcCharacter, readyNpcCharacter } from './character-part-sources.js';
 import { installCampusStudent } from './std-humanoid/index.js';
+import { installToyNpc } from './toy/index.js';
 import { state } from '../core/state.js';
 import { MOBILE, scene } from '../core/engine.js';
 import { AU } from '../systems/audio.js';
@@ -101,6 +102,7 @@ function addNPC(o){
   if(o.bubble){ n.sp.material.depthTest=false; n.sp.renderOrder=10; }   // 警告泡泡不被樹擋住
   n.spot={x:o.home.x,z:o.home.z,r:2.4,label:'交談',ok:()=>!state.driving&&!state.holdPang&&n.fear<=0&&n.state!=='chase'&&n.state!=='chaseCar'&&(o.room||null)===(state.room||null),
     fn:()=>{ const d=pickDialog(o.dialog); openDialog(o.title||o.tag||'同學',d.lines,()=>runAction(d.then)); }};
+  installToyNpc(n,o);   // 公仔風造型：裝在同樣的關節上，舊網格留著但不畫（actors/toy）
   registerTrialNpc(n,b.limbParts,b.appearance);
   registerNpcCharacter(n,b.appearance);
   n.spot.room=o.room||null; spots.push(n.spot); NPCS.push(n); return n;

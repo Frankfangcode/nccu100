@@ -1,6 +1,6 @@
 /** Loaded after all real actors/custom costumes and the legacy save restoration. */
 import {NPCS} from '../../actors/npc.js';
-import {player,rig,H,headCenter} from '../../actors/player.js';
+import {player,rig,H,headCenter,heroStyle} from '../../actors/player.js';
 import {createWardrobeActor} from '../../actors/wardrobe-factory.js';
 import {appearanceOwnership,ownAppearanceAdapter} from '../../actors/appearance-ownership.js';
 import {createGameWardrobeStore} from '../../actors/wardrobe-config.js';
@@ -9,6 +9,8 @@ import {mountGameWardrobePanel} from './panel.js';
 import {createWardrobePreview} from './preview.js';
 import {renderer} from '../../core/engine.js';
 import {NEW_PLAYER_ENABLED,stdActorFor} from '../../actors/std-humanoid/index.js';
+import {TOY_ENABLED,refreshToyFor} from '../../actors/toy/index.js';
+import {createToyCloset} from '../../actors/toy/wardrobe.js';
 import {STD_CATALOG,STD_SLOT_NAMES,STD_SLOT_FRAMES,createStdLookStore,validateStdLook,lookFromConfig} from '../../actors/std-humanoid/wardrobe.js';
 import {state} from '../../core/state.js';
 import {resetHeldInput} from '../../core/input.js';
@@ -25,9 +27,14 @@ const controller=createGameWardrobeController({store,createAdapter:input=>ownApp
 });
 const errors=controller.restore();
 // 換衣間的角色預覽；建立失敗（例如沒有 WebGL）就只用文字格子
-let preview=null;try{preview=createWardrobePreview({renderer,resolveActor});}catch(error){console.warn('[wardrobe preview]',error);}
+let preview=null;try{preview=createWardrobePreview({renderer,resolveActor:id=>{const actor=resolveActor(id);if(actor)refreshToyFor(actor.root);return actor;}});}catch(error){console.warn('[wardrobe preview]',error);}
 // 網址帶 ?newplayer 時主角是標準人形：換衣間的主角改成換它的顏色與配件，並載回上次保存的造型
 const closets=[];
+// 公仔主角：衣服、顏色、帽子、背心、手持物都在同一個衣櫃
+if(TOY_ENABLED){
+ const closet=createToyCloset({storage,controller,store,heroStyle});closets.push(closet);
+ try{closet.restore();}catch(error){errors.push(`主角造型未載入：${error.message}`);}
+}
 if(NEW_PLAYER_ENABLED&&stdActorFor(rig)){
  const actor=stdActorFor(rig),looks=createStdLookStore(storage);
  closets.push({id:'player',name:'主角',catalog:STD_CATALOG,slotNames:STD_SLOT_NAMES,frames:STD_SLOT_FRAMES,

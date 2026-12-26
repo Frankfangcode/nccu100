@@ -1,0 +1,75 @@
+/**
+ * 公仔角色共用的一個材質：全部角色都用它，差別只在頂點資料。
+ *   color：sRGB 顏色，第四個值是烘焙好的轉角暗部
+ *   aKind：材質種類（零件檔的 kinds），決定暗部顏色、光澤、布料紋路
+ * 光照沿用場景的太陽與天空光，只把卡通色階換成柔和的漸層，暗部往同色系走，不變灰。
+ */
+import * as THREE from 'three';
+
+const PARS = `
+varying float vKind; varying vec3 vRest; varying vec3 vRestN;
+vec3 tSh; float tGloss;
+vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
+  float w = smoothstep( -.7, .92, dot( normal, lightDirection ) );
+  return mix( tSh, vec3( 1. ), w ) * .97;
+}
+float tFade( vec2 q ) { vec2 w = fwidth( q ); return 1. - smoothstep( .22, .6, max( w.x, w.y ) ); }
+`;
+const SURFACE = `
+{
+  int kd = int( vKind + .5 );
+  float ao = vColor.a; vec3 aoT = vec3( .44, .42, .56 );
+  tSh = vec3( .36, .38, .52 ); tGloss = 0.;
+  vec2 q = abs( vRestN.x ) > abs( vRestN.z ) ? vRest.zy : vRest.xy;
+  if ( kd == 1 ) { tSh = vec3( .66, .46, .43 ); aoT = vec3( .82, .52, .45 ); }
+  else if ( kd == 2 || kd == 10 ) { tSh = vec3( .44, .36, .38 ); aoT = vec3( .52, .42, .42 ); tGloss = kd == 2 ? .08 : 0.; }
+  else if ( kd == 3 ) { vec2 k = q / vec2( .011, .0085 ); float f = tFade( k ); k.x += .5 * step( .5, fract( k.y * .5 ) ); diffuseColor.rgb *= 1. + f * .10 * ( cos( k.x * 6.2832 ) * .5 + cos( k.y * 6.2832 ) * .5 ); }
+  else if ( kd == 4 ) { vec2 k = q / vec2( .0095, 1. ); diffuseColor.rgb *= 1. + tFade( k ) * .16 * cos( k.x * 6.2832 ); }
+  else if ( kd == 5 ) { vec2 k = vec2( q.x + q.y, q.x - q.y ) / .0075; diffuseColor.rgb *= 1. + tFade( k ) * .07 * cos( k.x * 6.2832 ); }
+  else if ( kd == 6 ) tGloss = .22;
+  else if ( kd == 7 ) tGloss = .9;
+  else if ( kd == 9 ) tGloss = .7;
+  diffuseColor.rgb *= mix( aoT, vec3( 1. ), smoothstep( .0, .92, ao ) );
+}
+`;
+const LIT = `
+{
+  float ndv = saturate( dot( normal, normalize( vViewPosition ) ) );
+  outgoingLight += diffuseColor.rgb * pow( 1. - ndv, 3. ) * .34 * ( normal.y * .5 + .6 );
+  #if NUM_DIR_LIGHTS > 0
+  if ( tGloss > 0. ) { vec3 h = normalize( directionalLights[ 0 ].direction + normalize( vViewPosition ) ); outgoingLight += directionalLights[ 0 ].color * tGloss * ( .5 * pow( saturate( dot( normal, h ) ), 90. ) + .10 * pow( saturate( dot( normal, h ) ), 14. ) ); }
+  #endif
+  if ( int( vKind + .5 ) == 8 ) outgoingLight = max( outgoingLight, vec3( .92 ) );
+}
+#include <output_fragment>`;
+
+/* 只接收建築、樹的影子：取樣點往太陽推一公尺多，不會被自己的頭和手擋到（自己的暗部已經烘焙在頂點裡） */
+const SHADOW = `#include <shadowmap_vertex>
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) { vDirectionalShadowCoord[ i ].z -= 1.25 * length( vec3( directionalShadowMatrix[ i ][ 0 ][ 2 ], directionalShadowMatrix[ i ][ 1 ][ 2 ], directionalShadowMatrix[ i ][ 2 ][ 2 ] ) ); }
+  #pragma unroll_loop_end
+#endif`;
+
+/* 站在樹蔭或建築陰影裡：角色保留四成日光，臉才看得清楚（地面和建築的陰影不變） */
+const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getShadow( directionalShadowMap[ i ]', '.42 + .58 * getShadow( directionalShadowMap[ i ]');
+
+let shared = null;
+export function toyMaterial() {
+  if (shared) return shared;
+  const m = shared = new THREE.MeshToonMaterial({ vertexColors: true });
+  m.name = 'toy';
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aKind; varying float vKind; varying vec3 vRest; varying vec3 vRestN;')
+      .replace('#include <shadowmap_vertex>', SHADOW)
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = vColor.rgb * ( vColor.rgb * ( vColor.rgb * .305306011 + .682171111 ) + .012522878 ); vKind = aKind; vRest = position; vRestN = normal;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <gradientmap_pars_fragment>', PARS)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + SURFACE)
+      .replace('#include <lights_fragment_begin>', LIGHTS)
+      .replace('#include <output_fragment>', LIT);
+  };
+  m.customProgramCacheKey = () => 'toy-actor-2';
+  return m;
+}

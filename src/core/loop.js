@@ -176,6 +176,7 @@ function loop(){
   qualityTick(frame.measurementDt);
   const s=ROOMS.activeScene();
   performanceMonitor.beginRender(renderer);
+  late.toyTick?.(frame.simulationDt);   // 公仔角色：手肘、膝蓋、表情，跟著剛擺好的關節（actors/toy）
   late.actorPartsRefresh?.(); // 動作完成後同步已裝配原生部件，沒有設定時是空集合
   // LOOK_RO 戶外的鏡頭離主角至少八公尺：畫這一幀時把近平面拉遠，深度精度提高約三倍，疊在一起的地面不會閃爍；畫完還原，室內鏡頭不受影響
   const near0=camera.near, farView=LOOK_RO&&s===scene&&!state.driving&&state.camD>4;
