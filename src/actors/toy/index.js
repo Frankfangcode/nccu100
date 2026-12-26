@@ -117,7 +117,7 @@ export function installToySwimmer({ id, root, hide, cap, trunks, room = null }) 
 /** 表情鍵 1 到 6（愛心、音符、驚嘆號、汗、星星、睡覺）：臉跟著變，站著不動時加一點動作 */
 const MOOD = ['happy', 'happy', 'panic', 'panic', 'happy', 'closed'], MOOD_SEC = 3.4, mood = { i: 0, t: 0, wrapped: false };
 function wrapEmote() { if (mood.wrapped || !late.roEmote) return; mood.wrapped = true; const show = late.roEmote; late.roEmote = i => { show(i); mood.i = i % 6; mood.t = MOOD_SEC; }; }
-function emotePose(J, rig) {
+function emotePose(J, rig) {   // 疊加在這一幀剛擺好的姿勢上；主角的動作暫停時（開著換衣間、看攤位海報、開車）不能呼叫，否則會一直往上加
   const k = Math.min(1, (MOOD_SEC - mood.t) * 6, mood.t * 4), t = state.time, i = mood.i, z = (l, r) => { J.shL.rotation.z = -l; J.shR.rotation.z = r; };
   if (i === 0 || i === 4) { const a = 0.15 + k * (2.3 + 0.18 * Math.sin(t * 9)); z(a, a); rig.position.y += k * Math.abs(Math.sin(t * 7)) * 0.07; }
   else if (i === 1) { const s = Math.sin(t * 6); rig.rotation.z += k * 0.1 * s; J.head.rotation.z += k * 0.1 * s; z(0.15 + k * (0.55 + 0.35 * s), 0.15 + k * (0.55 - 0.35 * s)); }
@@ -133,7 +133,7 @@ export function installToyPlayer({ player, rig, joints: J, head, look }) {
   I.pose = dt => {
     wrapEmote(); mood.t -= dt; if (!state.grounded && state.vy > 1 && !state.isEagle) smile = 0.9; smile -= dt;
     I.toy.setFace(mood.t > 0 ? MOOD[mood.i] : smile > 0 || state.roSitting ? 'happy' : 'normal');
-    if (mood.t > 0 && I.speed < 0.3 && state.grounded && !state.swimming && !state.roSitting && !state.busy && !state.holdPang && !state.holdNaiwa && !state.holdUmbrella) emotePose(J, rig);
+    if (mood.t > 0 && !state.bzBoothBrowsing && !state.driving && I.speed < 0.3 && state.grounded && !state.swimming && !state.roSitting && !state.busy && !state.holdPang && !state.holdNaiwa && !state.holdUmbrella) emotePose(J, rig);
     const lap = state.swimming && (I.speed > 0.4 || state.racing); if (lap) crawl(J, head, rig, state.time * 6); else if (wasLap) rig.rotation.y = 0; wasLap = lap;
     const fly = state.isEagle && !state.grounded, air = !state.grounded && !state.swimming;
     if (fly) { const up = state.vy > 0, f = Math.sin(state.time * (up ? 14 : 5)) * (up ? 0.62 : 0.14); J.shL.rotation.set(0.12, 0, -1.5 - f); J.shR.rotation.set(0.12, 0, 1.5 + f); J.hipL.rotation.x = 0.55; J.hipR.rotation.x = 0.42; rig.rotation.x = up ? 0.35 : 0.62; }
