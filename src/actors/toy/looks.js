@@ -26,6 +26,8 @@ const PEOPLE = {
 };
 /** 戴帽子或假髮的活動服裝：頭髮改成貼頭的，不會穿出來 */
 const HATS = new Set(['bz26-D03', 'bz26-D08', 'bz26-D10', 'bz26-D31', 'bz26-C06']);
+/** 平帽簷的帽子：帽簷底下的高度（遊戲公尺）。頭髮高過帽簷的部分壓平，不會從帽簷穿出來 */
+const PRESS = { 'bz26-D08': 0.99 + 0.132, 'bz26-D10': 0.99 + 0.194 };
 const COSTUME_HAIR = { 'bz26-D04': 'side1', 'bz26-D24': 'long1', 'bz26-D25': 'long2', 'bz26-D26': 'updo', 'bz26-D27': 'updo', 'bz26-D29': 'updo' };
 const mixHex = (a, b, t) => { const p = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, q = p(b); return '#' + p(a).map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 
@@ -50,7 +52,7 @@ export function toyLook(id, o = {}, { costume = false, room = null, hat = false,
   if (o.pin) parts.push('extra.pin');
   if (o.mole) parts.push('extra.mole');
   const T = o.top || '#5a7fb0', hairC = lift(o.hair || '#2a2220'), bag = o.bag || '#f2c94c';
-  return { parts, palette: {
+  return { parts, press: PRESS[id], palette: {
     SKIN: skin, HAIR: hairC, TOP: T, TOP2: top === 'hood' || top === 'crew' ? shade(T, lum(T) > 0.85 ? 0.9 : 0.82) : shade(T, 0.84), PANTS: o.pants || '#2f3446', SHOE: shoe, SOLE: lum(shoe) < 0.4 ? '#f4f3ee' : o.shoe ? '#dcdcd6' : casual[1],
     SHIRT: '#fbfaf6', TIE: o.tie || '#6b3f8f', BAG: bag, BAG2: shade(bag, 0.8), BROW: o.brow || (lum(hairC) > 0.7 ? shade(hairC, 0.72) : lum(skin) < 0.4 ? '#150c08' : hairC), GLASS: o.glasses || '#2a2c4a', CAP: o.cap || '#5f6b4a', SOCK: '#fdfdfa', TRIM: casual[1],
   } };
@@ -63,7 +65,7 @@ export function stripLook(look, gone) {
   if (gone.accessory) parts = parts.filter(p => !/^(glasses\.|extra\.(bag|watch|flyer)$)/.test(p));
   if (gone.headwear) parts = parts.map(p => (p === 'head.cop' || p === 'head.oldcap' ? 'head.flat' : p));
   if (gone.hair) parts = parts.map(p => (/^head\./.test(p) && p !== 'head.cop' && p !== 'head.oldcap' ? 'head.bald' : p));
-  return { ...look, parts };
+  return { ...look, parts, press: gone.headwear ? undefined : look.press };
 }
 
 /* ---------- 主角的衣櫃 ---------- */

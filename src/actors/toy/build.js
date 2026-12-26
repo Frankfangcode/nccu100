@@ -11,12 +11,12 @@ const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n 
 export function shade(hex, k) { const c = rgb(hex).map(v => k <= 1 ? v * k : v + (255 - v) * (k - 1)); return '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''); }
 
 /**
- * @param {{ parts: string[], palette: Record<string,string>, headScale?: number }} look
+ * @param {{ parts: string[], palette: Record<string,string>, headScale?: number, press?: number }} look press：帽簷的高度，頭和頭髮高過它的部分壓平，藏進帽子裡
  * @param {number} lod
  * @param {Array<{ pos: Float32Array, nor: Float32Array, idx: ArrayLike<number>, color: number[], bone: number, kind: number, ao?: Float32Array }>} [extras] 遊戲裡另外掛上去的道具
  */
 export function buildToyGeometry(look, lod, extras = []) {
-  const lib = toyLib(), list = look.parts.map(n => toyPart(n, lod)).filter(Boolean);
+  const lib = toyLib(), list = look.parts.map(n => toyPart(n, lod)).filter(Boolean), hat = look.press ? toyPart(look.parts.find(n => n.startsWith('head.')), lod) : null;
   let V = 0, I = 0;
   for (const p of list) { V += p.v; I += p.i; }
   for (const e of extras) { V += e.pos.length / 3; I += e.idx.length; }
@@ -29,6 +29,7 @@ export function buildToyGeometry(look, lod, extras = []) {
       const o = v + i, head = H.has(p.b0[i]), P = pal[p.slot[i]];
       pos[o * 3] = head ? p.pos[i * 3] * hs : p.pos[i * 3];
       pos[o * 3 + 1] = head ? 0.99 + (p.pos[i * 3 + 1] - 0.99) * hs : p.pos[i * 3 + 1];
+      if (p === hat && pos[o * 3 + 1] > look.press) pos[o * 3 + 1] = look.press + (pos[o * 3 + 1] - look.press) * 0.04;
       pos[o * 3 + 2] = head ? p.pos[i * 3 + 2] * hs : p.pos[i * 3 + 2];
       for (let k = 0; k < 3; k++) {
         nor[o * 4 + k] = p.nor[i * 3 + k];

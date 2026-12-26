@@ -70,6 +70,7 @@ let shared = null;
 export function toyMaterial() {
   if (shared) return shared;
   const m = shared = new THREE.MeshToonMaterial({ vertexColors: true });
+  m.shadowSide = THREE.FrontSide;   // 影子用朝太陽那一面算：three.js 預設用背面，矮的角色（小穿的肚子）離地太近，影子會不見
   m.name = 'toy';
   m.onBeforeCompile = s => {
     s.vertexShader = twoBones(s.vertexShader)

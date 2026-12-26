@@ -48,6 +48,9 @@ function shadeAt(x, y, z, nx, ny, nz) {
   return Math.max(0.25, 1 - o);
 }
 
+/** 帽子放大一點：公仔的頭加上頭髮比舊模型寬，原尺寸的帽簷會被頭髮蓋住 */
+const GROW = [[/land-hardhat-(dome|brim|ridge)/, 1.1], [/ethnology-hat-(crown|band)/, 1.06]];
+
 const isOutline = m => m.isMeshBasicMaterial && m.side === THREE.BackSide;
 export const absorbable = o => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material) && o.material.isMeshToonMaterial && !o.material.map && !o.material.transparent && o.material.opacity === 1;
 export const hideOnly = o => o.isMesh && !Array.isArray(o.material) && isOutline(o.material);
@@ -64,9 +67,10 @@ export function absorb(nodes, anchors, lod = 0) {
     if (!a) continue;
     M.decompose(P, Q, S); const g = remodel(o.geometry, S, lod); if (!g) continue;
     M.makeRotationFromQuaternion(Q).setPosition(P); NM.setFromMatrix4(M);
-    const n = g.pos.length / 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), ao = new Float32Array(n), bone = a.lower ? new Uint8Array(n) : a.bone, hex = o.material.color.getHex();
+    const n = g.pos.length / 3, big = GROW.find(q => q[0].test(o.name))?.[1] || 1, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), ao = new Float32Array(n), bone = a.lower ? new Uint8Array(n) : a.bone, hex = o.material.color.getHex();
     for (let i = 0; i < n; i++) {
       V.fromArray(g.pos, i * 3).applyMatrix4(M); if (a.lower) bone[i] = V.y < a.lower.y ? a.lower.bone : a.bone;
+      if (big !== 1) { V.x *= big; V.z *= big; }
       const x = V.x + a.rest[0], y = V.y + a.rest[1], z = V.z + a.rest[2]; pos.set([x, y, z], i * 3); V.fromArray(g.nor, i * 3).applyMatrix3(NM).normalize(); nor.set([V.x, V.y, V.z], i * 3); ao[i] = shadeAt(x, y, z, V.x, V.y, V.z);
     }
     out.push({ pos, nor, idx: g.idx, ao, bone, kind: 0, color: [hex >> 16 & 255, hex >> 8 & 255, hex & 255] });
