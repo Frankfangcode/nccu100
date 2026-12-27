@@ -6,13 +6,16 @@ import * as THREE from 'three';
 import { toyLib } from './parts.js';
 import { addToyLine, toyDepthMaterial, toyMaterial } from './material.js';
 import { buildToyGeometry } from './build.js';
+import { ToySkeleton } from './bones.js';
 
 /** 兩種體型的關節位置（遊戲公尺，未乘角色縮放），跟 humanoid-profiles.js 一致 */
 export const BODIES = {
   npc: { shoulder: [0.21, 0.65], hip: [0.085, 0.33], elbow: -0.092, headScale: 0.95 },
   player: { shoulder: [0.19, 0.63], hip: [0.085, 0.32], elbow: -0.086, headScale: 1 },
 };
-const KNEE = -0.127, HEAD_Y = 0.99, FACE = { eyes: [0, -0.054, 0.27], mouth: [0, -0.13, 0.28], brows: [0, 0.008, 0.29], hair: [0, 0.2, 0] };
+/** 膝蓋在髖關節底下多少（公尺） */
+export const KNEE = -0.127;
+const HEAD_Y = 0.99, FACE = { eyes: [0, -0.054, 0.27], mouth: [0, -0.13, 0.28], brows: [0, 0.008, 0.29], hair: [0, 0.2, 0] };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const TMP = new THREE.Vector3();
 
@@ -39,7 +42,7 @@ export class ToyActor {
     for (const [n, f] of [['eyes', 'eyes'], ['eyes2', 'eyes'], ['mouth', 'mouth'], ['mouth2', 'mouth'], ['brows', 'brows'], ['hair', 'hair']]) { const p = FACE[f].map(v => v * k); b[n] = bone(b.head, ...p, [p[0], HEAD_Y + p[1], p[2]]); }
     this.b = b;
     const list = toyLib().bones.map(n => b[n] || b.body), inv = list.map(o => new THREE.Matrix4().makeTranslation(...o.userData.rest.map(v => -v)));
-    this.skeleton = new THREE.Skeleton(list, inv);
+    this.skeleton = new ToySkeleton(list, inv);
     this.mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), toyMaterial());
     this.mesh.name = 'toy'; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.userData.keepShadow = true; this.mesh.customDepthMaterial = toyDepthMaterial();
     this.mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.72, 0), 1.25);
@@ -56,10 +59,13 @@ export class ToyActor {
   /** 另外掛上去的道具：傳一個 lod => 幾何清單 的函式，合成時才算 */
   setExtras(make) { this.extras = make; this.dirty(); }
   dirty() { for (const g of this.geo) g?.dispose(); this.geo = [null, null]; this.lod = -1; }
-  /** 換精細度。budget.n 限制同一幀最多合成幾個角色，避免一次卡住。回傳是否已經有東西可畫。 */
+  /** 丟掉某個精細度的幾何省記憶體（正在用的不能丟） */
+  drop(lod) { if (this.lod === lod) return; this.geo[lod]?.dispose(); this.geo[lod] = null; }
+  build(lod) { this.geo[lod] = buildToyGeometry(this.look, lod, this.extras(lod)); }
+  /** 換精細度。budget 限制同一幀花多少時間合成角色，避免一次卡住。回傳是否已經有東西可畫。 */
   useLod(lod, budget) {
     if (this.lod === lod) return true;
-    if (!this.geo[lod]) { if (budget && budget.n <= 0) return this.lod >= 0; if (budget) budget.n--; this.geo[lod] = buildToyGeometry(this.look, lod, this.extras(lod)); }
+    if (!this.geo[lod]) { if (budget && !budget.ok()) return this.lod >= 0; budget?.spend(); this.build(lod); }
     this.mesh.geometry = this.geo[lod]; this.line.geometry = this.geo[lod]; this.lod = lod; return true;
   }
   /** normal、happy、panic、closed */
@@ -67,16 +73,16 @@ export class ToyActor {
 
   /**
    * 每一幀，在舊動畫與各系統都擺好姿勢之後呼叫。
-   * speed 移動速度（公尺／秒）、air 騰空、swim 游泳、knee 膝蓋至少彎多少（騎馬、坐椅子）
+   * speed 移動速度（公尺／秒）、air 騰空、swim 游泳、knee 膝蓋至少彎多少（騎馬、坐椅子）、fold 兩腿往外跨開時小腿垂下來多少（騎馬）、y 身體的高度（頭髮跟著上下晃；沒給就自己查）
    */
-  update(dt, { speed = 0, air = false, swim = false, near = true, talking = false, knee = 0 } = {}) {
+  update(dt, { speed = 0, air = false, swim = false, near = true, talking = false, knee = 0, fold = 0, y = null } = {}) {
     const { b, joints: J } = this; this.t += dt;
     const k = 1 - Math.exp(-dt * 16), move = soft(0.3, 3, speed), floor = this.rig.position.y < -0.15;   // 身體放得這麼低就是坐在地上，腿往前伸直
     /* 膝蓋：腿往前擺的時候彎起來，往後蹬的時候伸直；坐下（兩腿都抬高）時小腿垂下來 */
     ['L', 'R'].forEach((s, i) => {
       const a = J['hip' + s].rotation.x, va = dt > 0 ? (a - this.prev[i]) / dt : 0; this.prev[i] = a;
       const sit = floor ? 0.1 : Math.max(knee, a < -1.05 ? clamp((-a - 1.05) * 4, 0, 1) * 1.15 : 0), step = move * clamp(-va / (5 + speed * 1.5), 0, 1) * 0.95 + Math.max(0, a) * 0.55 * (swim ? 1.3 : 1) + (air ? 0.5 : 0);
-      this.bend[i] += (Math.max(sit, step) - this.bend[i]) * k; b['shin' + s].rotation.x = this.bend[i];
+      this.bend[i] += (Math.max(sit, step) - this.bend[i]) * k; b['shin' + s].rotation.set(this.bend[i], 0, i ? -fold : fold);
       /* 手肘：平常微彎，跑起來彎多一點；手舉高的時候伸直 */
       const r = J['sh' + s].rotation, raised = soft(0.7, 1.8, Math.abs(r.z)), e = swim ? 0.2 + 0.75 * Math.max(0, Math.sin(r.x)) : (0.16 + move * 0.5 + 0.35 * Math.max(0, -r.x) * move) * (1 - raised) + 0.22 * raised;
       this.arm[i] += (e - this.arm[i]) * k; b['fore' + s].rotation.x = -this.arm[i] * (1 - raised); b['fore' + s].rotation.z = (i ? 1 : -1) * this.arm[i] * raised * 0.8;
@@ -90,8 +96,8 @@ export class ToyActor {
     const open = panic ? 1.35 : happy ? 1 : this.talk > 0.28 ? this.talk : 0; b.mouth.scale.setScalar(open ? Z : 1); b.mouth2.scale.set(open ? (panic ? 0.85 : 0.75 + open * 0.25) : Z, open || Z, open ? 1 : Z);
     b.brows.position.y = FACE.brows[1] * this.look.headScale + (panic ? 0.028 : happy ? 0.008 : 0);
     /* 頭髮與瀏海：跟著頭的加速度晃一下 */
-    this.rig.getWorldPosition(TMP); const S = this.sway, step = Math.min(dt, 0.033);
-    const jy = S.has ? clamp((TMP.y - S.y) / Math.max(dt, 0.004), -6, 6) : 0; S.y = TMP.y; S.has = true;
+    if (y === null) y = this.rig.getWorldPosition(TMP).y; const S = this.sway, step = Math.min(dt, 0.033);
+    const jy = S.has ? clamp((y - S.y) / Math.max(dt, 0.004), -6, 6) : 0; S.y = y; S.has = true;
     const tx = -move * 0.16 + jy * 0.05 + Math.sin(this.t * 1.7) * 0.025, tz = Math.sin(this.t * 1.1 + 1) * 0.03;
     S.vx += ((tx - S.x) * 130 - S.vx * 11) * step; S.vz += ((tz - S.z) * 130 - S.vz * 11) * step; S.x += S.vx * step; S.z += S.vz * step;
     b.hair.rotation.set(clamp(S.x, -0.5, 0.5), 0, clamp(S.z, -0.4, 0.4));

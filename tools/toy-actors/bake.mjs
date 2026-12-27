@@ -1,10 +1,10 @@
-/** 烘焙公仔角色：node bake.mjs。輸出 src/actors/toy/toy.bin（gzip）：每個零件兩種精細度，含轉角暗部、顏色槽、骨頭權重。
+/** 烘焙公仔角色：node bake.mjs。輸出 src/actors/toy/toy-far.bin（遠看版，一開始就載）與 toy-near.bin（近看版，靠近才載），都是 gzip，含轉角暗部、顏色槽、骨頭權重。
  *  FAST=1 用比較少的取樣，調造型時用。 */
 import fs from 'node:fs'; import zlib from 'node:zlib'; import * as THREE from 'three'; import { MeshBVH } from 'three-mesh-bvh'; import { MeshoptSimplifier as S, MeshoptEncoder as EN } from 'meshoptimizer';
 import { HEADS, ball } from './src/heads.js'; import { BOTTOMS, EXTRAS, FACES, GLASSES, TOPS, own } from './src/bodies.js'; import { PLAYER } from './src/player.js'; import { CREATURES } from './src/creatures.js'; import { meshify, mirror, rng, sstep } from './src/kit.js';
 export const K = 1.85, Y0 = 0.034, SLOTS = ['FIX', 'SKIN', 'HAIR', 'TOP', 'TOP2', 'PANTS', 'SHOE', 'SOLE', 'SHIRT', 'TIE', 'BAG', 'BAG2', 'BROW', 'GLASS', 'CAP', 'SOCK', 'TRIM', 'VEST'], KINDS = ['', 'skin', 'hair', 'knit', 'rib', 'twill', 'gloss', 'eye', 'glow', 'metal', 'buzz'];
 export const BONES = ['body', 'head', 'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR', 'eyes', 'eyes2', 'mouth', 'mouth2', 'brows', 'hair', 'tail1', 'tail2', 'tail3', 'tail4', 'tail5'], B = Object.fromEntries(BONES.map((b, i) => [b, i]));
-const FAST = !!process.env.FAST, OUT = new URL('../../src/actors/toy/toy.bin', import.meta.url), want = process.argv.slice(2);
+const FAST = !!process.env.FAST, OUT = ['near', 'far'].map(n => new URL(`../../src/actors/toy/toy-${n}.bin`, import.meta.url)), want = process.argv.slice(2);
 await S.ready; await EN.ready; S.useExperimentalFeatures = true;
 const dirs = (() => { const R = rng(5), N = FAST ? 14 : 48, a = []; for (let i = 0; i < N; i++) { const u = (i + R()) / N, r = Math.sqrt(u), t = i * 2.399963; a.push([r * Math.cos(t), r * Math.sin(t), Math.sqrt(1 - u)]); } return a; })(), ray = new THREE.Ray();
 function bvhOf(list, feet) { const pos = [], idx = []; for (const m of list) { const o = pos.length / 3; for (const v of m.pos) pos.push(v); for (const i of m.idx) idx.push(i + o); } if (feet !== null) { const o = pos.length / 3; pos.push(-9, feet, -9, 9, feet, -9, 9, feet, 9, -9, feet, 9); idx.push(o, o + 2, o + 1, o, o + 3, o + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); return new MeshBVH(g, { maxLeafTris: 8 }); }
@@ -48,13 +48,16 @@ function build(name, pieces, group) {
   /* 依三角形順序重排頂點：相鄰的數字比較接近，壓縮後檔案小很多 */
   return lods.map(o => { const n = o.pos.length / 3, idx = new Uint32Array(o.idx), [map, m] = EN.reorderMesh(idx, true, true), r = { idx: Array.from(idx) }; for (const [k, w] of [['pos', 3], ['nor', 3], ['slot', 1], ['kind', 1], ['tint', 3], ['ao', 1], ['b0', 1], ['b1', 1], ['bw', 1]]) { const a = new Array(m * w); for (let i = 0; i < n; i++) if (map[i] < m) for (let j = 0; j < w; j++) a[map[i] * w + j] = o[k][i * w + j]; r[k] = a; } return r; });
 }
-const G = { head: HEADS, face: FACES, glasses: GLASSES, top: TOPS, bottom: BOTTOMS, extra: EXTRAS, player: PLAYER, creature: CREATURES }, bufs = [], dir = {}; let at = 0, T = [0, 0];
-const put = (a, st = 1) => { const w = a.BYTES_PER_ELEMENT, U = w === 1 ? Uint8Array : Uint16Array, u = new U(a.buffer, a.byteOffset, a.length), d = new U(a.length); for (let i = 0; i < d.length; i++) d[i] = i < st ? u[i] : u[i] - u[i - st]; const r = new Uint8Array(d.buffer), b = Buffer.alloc(r.length); for (let k = 0; k < w; k++) for (let i = 0; i < d.length; i++) b[k * d.length + i] = r[i * w + k]; const o = at; bufs.push(b); at += b.length; return o; };
+const G = { head: HEADS, face: FACES, glasses: GLASSES, top: TOPS, bottom: BOTTOMS, extra: EXTRAS, player: PLAYER, creature: CREATURES }, file = [0, 1].map(() => ({ bufs: [], dir: {}, at: 0 })), T = [0, 0];
+const put = (F, a, st = 1) => { const w = a.BYTES_PER_ELEMENT, U = w === 1 ? Uint8Array : Uint16Array, u = new U(a.buffer, a.byteOffset, a.length), d = new U(a.length); for (let i = 0; i < d.length; i++) d[i] = i < st ? u[i] : u[i] - u[i - st]; const r = new Uint8Array(d.buffer), b = Buffer.alloc(r.length); for (let k = 0; k < w; k++) for (let i = 0; i < d.length; i++) b[k * d.length + i] = r[i * w + k]; const o = F.at; F.bufs.push(b); F.at += b.length; return o; };
 const u8 = (a, k = 255) => Uint8Array.from(a, x => Math.max(0, Math.min(255, Math.round(x * k)))), q16 = a => Uint16Array.from(a, (x, i) => Math.round((x + (i % 3 === 1 ? 0 : 1)) / 2 * 65535));
 for (const [group, set] of Object.entries(G)) for (const [n, f] of Object.entries(set)) {
   const key = group === 'player' ? n : `${group}.${n}`; if (want.length && !want.some(w => key.includes(w))) continue; const t0 = Date.now(), L = build(key, f(), group);
-  dir[key] = L.map(o => ({ v: o.pos.length / 3, i: o.idx.length, pos: put(q16(o.pos), 3), nor: put(Int8Array.from(o.nor, x => Math.max(-127, Math.min(127, Math.round(x * 127)))), 3), slot: put(u8(o.slot, 1)), kind: put(u8(o.kind, 1)), tint: put(u8(o.tint, 200), 3), ao: put(u8(o.ao)), b0: put(u8(o.b0, 1)), b1: put(u8(o.b1, 1)), bw: put(u8(o.bw)), idx: put(Uint16Array.from(o.idx), 3) }));
+  L.forEach((o, l) => { const F = file[l], p = (x, st) => put(F, x, st); if (!o.idx.length) { if (l) F.dir[key] = { v: 0, i: 0 }; return; }   // 只有近看版的小零件，遠看版也要登記名字
+    F.dir[key] = { v: o.pos.length / 3, i: o.idx.length, pos: p(q16(o.pos), 3), nor: p(Int8Array.from(o.nor, x => Math.max(-127, Math.min(127, Math.round(x * 127)))), 3), slot: p(u8(o.slot, 1)), kind: p(u8(o.kind, 1)), tint: p(u8(o.tint, 200), 3), ao: p(u8(o.ao)), b0: p(u8(o.b0, 1)), b1: p(u8(o.b1, 1)), bw: p(u8(o.bw)), idx: p(Uint16Array.from(o.idx), 3) }; });
   T[0] += L[0].idx.length / 3; T[1] += L[1].idx.length / 3; console.log(key.padEnd(16), '面數', L[0].idx.length / 3, L[1].idx.length / 3, '頂點', L[0].pos.length / 3, L[1].pos.length / 3, Date.now() - t0, 'ms');
 }
-const js = Buffer.from(JSON.stringify({ slots: SLOTS, kinds: KINDS, bones: BONES, parts: dir })), pad = Buffer.alloc((4 - (js.length + 4) % 4) % 4, 32), len = Buffer.alloc(4); len.writeUInt32LE(js.length + pad.length);
-const z = zlib.gzipSync(Buffer.concat([len, js, pad, ...bufs]), { level: 9 }); fs.mkdirSync(new URL('.', OUT), { recursive: true }); fs.writeFileSync(OUT, z); console.log('總面數', T, '檔案', (z.length / 1024).toFixed(0), 'KB');
+file.forEach(({ dir, bufs }, l) => {
+  const js = Buffer.from(JSON.stringify(l ? { slots: SLOTS, kinds: KINDS, bones: BONES, parts: dir } : { parts: dir })), pad = Buffer.alloc((4 - (js.length + 4) % 4) % 4, 32), len = Buffer.alloc(4); len.writeUInt32LE(js.length + pad.length);
+  const z = zlib.gzipSync(Buffer.concat([len, js, pad, ...bufs]), { level: 9 }); fs.mkdirSync(new URL('.', OUT[l]), { recursive: true }); fs.writeFileSync(OUT[l], z); console.log(l ? '遠看版' : '近看版', '面數', T[l], '檔案', (z.length / 1024).toFixed(0), 'KB');
+});

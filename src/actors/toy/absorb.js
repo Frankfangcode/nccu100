@@ -48,7 +48,7 @@ function shadeAt(x, y, z, nx, ny, nz) {
   return Math.max(0.25, 1 - o);
 }
 
-/** 帽子放大一點：公仔的頭加上頭髮比舊模型寬，原尺寸的帽簷會被頭髮蓋住 */
+/** 帽子放大一點：公仔的頭加上頭髮比舊模型寬，原尺寸的帽簷會被頭髮蓋住。其他零件可以自己設 userData.toyGrow（例如老校長的馬靴，要包在褲管外面） */
 const GROW = [[/land-hardhat-(dome|brim|ridge)/, 1.1], [/ethnology-hat-(crown|band)/, 1.06]];
 
 const isOutline = m => m.isMeshBasicMaterial && m.side === THREE.BackSide;
@@ -67,7 +67,7 @@ export function absorb(nodes, anchors, lod = 0) {
     if (!a) continue;
     M.decompose(P, Q, S); const g = remodel(o.geometry, S, lod); if (!g) continue;
     M.makeRotationFromQuaternion(Q).setPosition(P); NM.setFromMatrix4(M);
-    const n = g.pos.length / 3, big = GROW.find(q => q[0].test(o.name))?.[1] || 1, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), ao = new Float32Array(n), bone = a.lower ? new Uint8Array(n) : a.bone, hex = o.material.color.getHex();
+    const n = g.pos.length / 3, big = o.userData.toyGrow || GROW.find(q => q[0].test(o.name))?.[1] || 1, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), ao = new Float32Array(n), bone = a.lower ? new Uint8Array(n) : a.bone, hex = o.material.color.getHex();
     for (let i = 0; i < n; i++) {
       V.fromArray(g.pos, i * 3).applyMatrix4(M); if (a.lower) bone[i] = V.y < a.lower.y ? a.lower.bone : a.bone;
       if (big !== 1) { V.x *= big; V.z *= big; }

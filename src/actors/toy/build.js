@@ -11,7 +11,7 @@ const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n 
 export function shade(hex, k) { const c = rgb(hex).map(v => k <= 1 ? v * k : v + (255 - v) * (k - 1)); return '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''); }
 
 /**
- * @param {{ parts: string[], palette: Record<string,string>, headScale?: number, press?: number }} look press：帽簷的高度，頭和頭髮高過它的部分壓平，藏進帽子裡
+ * @param {{ parts: string[], palette: Record<string,string>, headScale?: number, press?: number, tuck?: number }} look press：帽簷的高度，頭和頭髮高過它的部分壓平，藏進帽子裡；tuck：靴筒口的高度，褲管低於它的部分收窄，藏進靴子裡
  * @param {number} lod
  * @param {Array<{ pos: Float32Array, nor: Float32Array, idx: ArrayLike<number>, color: number[], bone: number, kind: number, ao?: Float32Array, line?: boolean }>} [extras] 遊戲裡另外掛上去的道具
  * 骨頭權重只用前兩格，第三格拿來放描邊粗細（0 不描、255 描滿），給 material.js 的描邊外殼看
@@ -24,6 +24,7 @@ export function buildToyGeometry(look, lod, extras = []) {
   const pos = new Float32Array(V * 3), nor = new Int8Array(V * 4), col = new Uint8Array(V * 4), kind = new Float32Array(V), si = new Uint8Array(V * 4), sw = new Uint8Array(V * 4), idx = V > 65535 ? new Uint32Array(I) : new Uint16Array(I);
   const pal = lib.slots.map(s => (s === 'FIX' ? null : rgb(look.palette[s] || '#ff00ff').map(v => LIN[v])));
   const hs = look.headScale || 1, H = new Set(['head', 'eyes', 'eyes2', 'mouth', 'mouth2', 'brows', 'hair'].map(b => lib.bones.indexOf(b)));
+  const pants = look.tuck ? lib.slots.indexOf('PANTS') : -1;
   let v = 0, t = 0;
   for (const p of list) {
     for (let i = 0; i < p.v; i++) {
@@ -32,6 +33,7 @@ export function buildToyGeometry(look, lod, extras = []) {
       pos[o * 3 + 1] = head ? 0.99 + (p.pos[i * 3 + 1] - 0.99) * hs : p.pos[i * 3 + 1];
       if (p === hat && pos[o * 3 + 1] > look.press) pos[o * 3 + 1] = look.press + (pos[o * 3 + 1] - look.press) * 0.04;
       pos[o * 3 + 2] = head ? p.pos[i * 3 + 2] * hs : p.pos[i * 3 + 2];
+      if (p.slot[i] === pants && pos[o * 3 + 1] < look.tuck) { const n = 1 - 0.34 * Math.min(1, (look.tuck - pos[o * 3 + 1]) / 0.02), c = Math.sign(pos[o * 3]) * 0.085; pos[o * 3] = c + (pos[o * 3] - c) * n; pos[o * 3 + 2] *= n; }
       for (let k = 0; k < 3; k++) {
         nor[o * 4 + k] = p.nor[i * 3 + k];
         const w = p.tint[i * 3 + k] / 200;
