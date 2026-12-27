@@ -3,10 +3,10 @@
 <script type="module">
 /* 調造型用的預覽：燈光數值跟遊戲戶外一致。window.shoot(清單, 欄數) 會畫成一張圖 */
 import * as THREE from 'three';
-import { loadToyParts } from '/src/actors/toy/parts.js'; import { ToyActor, BODIES } from '/src/actors/toy/actor.js'; import { toyLook, heroLook } from '/src/actors/toy/looks.js'; import { ToyCreature, CREATURES } from '/src/actors/toy/creature.js';
+import { loadToyDetail, loadToyParts } from '/src/actors/toy/parts.js'; import { ToyActor, BODIES } from '/src/actors/toy/actor.js'; import { toyLook, heroLook } from '/src/actors/toy/looks.js'; import { ToyCreature, CREATURES } from '/src/actors/toy/creature.js';
 THREE.ColorManagement.legacyMode = false; THREE.ShaderLib.toon.fragmentShader = THREE.ShaderLib.toon.fragmentShader.replace('#include <output_fragment>', '#include <output_fragment>');
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.outputEncoding = THREE.sRGBEncoding; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement);
-const q = new URLSearchParams(location.search); await loadToyParts('/src/actors/toy/toy.bin');
+const q = new URLSearchParams(location.search); await loadToyParts('/src/actors/toy/toy-far.bin'); await loadToyDetail('/src/actors/toy/toy-near.bin');
 function beast(o) {
   const D = CREATURES[o.creature], g = new THREE.Group(), base = new THREE.Group(), B = D.base || [0, 0, 0], J = {}; base.position.set(...B); g.add(base);
   for (const [n, r] of Object.entries(D.rest)) { const p = n.startsWith('tail') && n !== 'tail1' ? 'tail' + (n.slice(4) - 1) : null, q = p ? D.rest[p] : B, j = J[n] = new THREE.Group(); j.position.set(...r.map((v, i) => v - q[i])); (p ? J[p] : base).add(j); if (n.startsWith('tail') && o.creature === 'pangolin') { j.rotation.x = -0.16; j.rotation.y = 0.1; } }

@@ -22,7 +22,7 @@ const PEOPLE = {
   principal: { hair: 'side1', face: 'a' }, dean: { hair: 'bowl', face: 'c' }, chiang: { hair: 'side1', face: 'a' }, koko: { hair: 'bob', face: 'b' }, fang: { hair: 'short3', face: 'a' }, cop: { hair: 'cop', face: 'c' },
   'warn-track': { hair: 'short2', face: 'c', top: 'hood' }, 'warn-lion': { hair: 'long2', face: 'b', top: 'crew' }, 'pool-counter': { hair: 'bob', face: 'b', top: 'shirt' }, wen: { hair: 'short3', face: 'a', top: 'bare', bottom: 'trunks' }, lifeguard: { hair: 'short2', face: 'c', top: 'tee', bottom: 'shorts' },
   wenz: { hair: 'side1', face: 'a' }, 'biz-liang': { hair: 'long1', face: 'b', top: 'shirt' }, 'biz-huang': { hair: 'short1', face: 'a', top: 'crew' }, 'gym-kofi': { hair: 'curly' }, 'gym-andre': { hair: 'curly' }, 'gym-mei': { hair: 'long2', face: 'b' }, 'gym-staff': { hair: 'short1', top: 'shirtS', bottom: 'pants' }, 'gym-boyu': { hair: 'bowl' }, 'gym-tall': { hair: 'short3', bottom: 'pants' },
-  'old-principal': { hair: 'oldcap', face: 'a', top: 'shirt', bottom: 'pants' },
+  'old-principal': { hair: 'oldcap', face: 'a', top: 'shirt', bottom: 'pants', sole: '#1d1d1f', tuck: 0.235 },
 };
 /** 戴帽子或假髮的活動服裝：頭髮改成貼頭的，不會穿出來 */
 const HATS = new Set(['bz26-D03', 'bz26-D08', 'bz26-D10', 'bz26-D31', 'bz26-C06']);
@@ -52,8 +52,8 @@ export function toyLook(id, o = {}, { costume = false, room = null, hat = false,
   if (o.pin) parts.push('extra.pin');
   if (o.mole) parts.push('extra.mole');
   const T = o.top || '#5a7fb0', hairC = lift(o.hair || '#2a2220'), bag = o.bag || '#f2c94c';
-  return { parts, press: PRESS[id], palette: {
-    SKIN: skin, HAIR: hairC, TOP: T, TOP2: top === 'hood' || top === 'crew' ? shade(T, lum(T) > 0.85 ? 0.9 : 0.82) : shade(T, 0.84), PANTS: o.pants || '#2f3446', SHOE: shoe, SOLE: lum(shoe) < 0.4 ? '#f4f3ee' : o.shoe ? '#dcdcd6' : casual[1],
+  return { parts, press: PRESS[id], tuck: P.tuck, palette: {
+    SKIN: skin, HAIR: hairC, TOP: T, TOP2: top === 'hood' || top === 'crew' ? shade(T, lum(T) > 0.85 ? 0.9 : 0.82) : shade(T, 0.84), PANTS: o.pants || '#2f3446', SHOE: shoe, SOLE: P.sole || (lum(shoe) < 0.4 ? '#f4f3ee' : o.shoe ? '#dcdcd6' : casual[1]),
     SHIRT: '#fbfaf6', TIE: o.tie || '#6b3f8f', BAG: bag, BAG2: shade(bag, 0.8), BROW: o.brow || (lum(hairC) > 0.7 ? shade(hairC, 0.72) : lum(skin) < 0.4 ? '#150c08' : hairC), GLASS: o.glasses || '#2a2c4a', CAP: o.cap || '#5f6b4a', SOCK: '#fdfdfa', TRIM: casual[1],
   } };
 }
