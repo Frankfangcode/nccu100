@@ -18,7 +18,7 @@ export function mountHotpotDining({state,pos,vel,spots,player,rig,H,limbParts,ca
   if(!meal.begin(finish))finish();
  }};spots.push(spot);
  const update=()=>{if(!eating)return;player.position.copy(pos);player.rotation.y=HOTPOT_SEAT.face;meal.updatePose();rig.position.y=-.03;
-  for(const side of ['L','R']){const hip=H['hip'+side],parts=limbParts?.['leg'+side];hip.rotation.set(0,0,0);if(parts){parts.leg.position.set(0,-.055,.055);parts.leg.rotation.x=-.8;parts.shoe.position.z=.17;if(parts.sole)parts.sole.position.z=.17;}}
+  for(const side of ['L','R']){const hip=H['hip'+side],parts=limbParts?.['leg'+side];hip.rotation.set(state.toyActors?-1.42:0,0,0);if(parts){parts.leg.position.set(0,-.055,.055);parts.leg.rotation.x=-.8;parts.shoe.position.z=.17;if(parts.sole)parts.sole.position.z=.17;}}
  };
  function before(...args){previous?.apply(this,args);if(!eating||args[2]!==camera)return;update();camera.position.copy(view.position);camera.lookAt(view.target);camera.updateMatrixWorld();}
  scene.onBeforeRender=before;
