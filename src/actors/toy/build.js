@@ -11,6 +11,12 @@ const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n 
 export function shade(hex, k) { const c = rgb(hex).map(v => k <= 1 ? v * k : v + (255 - v) * (k - 1)); return '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''); }
 
 /**
+ * 還沒組好之前先放的空模型。顏色要先說好是四格：開始畫面的暖機（render/warmup.js）會照它編譯材質，
+ * 沒說的話，暖機比組裝早跑到時會編出一個用不到、還會印錯誤訊息的版本。
+ */
+export function emptyToyGeometry() { const g = new THREE.BufferGeometry(); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(0), 4, true)); return g; }
+
+/**
  * @param {{ parts: string[], palette: Record<string,string>, headScale?: number, press?: number, tuck?: number }} look press：帽簷的高度，頭和頭髮高過它的部分壓平，藏進帽子裡；tuck：靴筒口的高度，褲管低於它的部分收窄，藏進靴子裡
  * @param {number} lod
  * @param {Array<{ pos: Float32Array, nor: Float32Array, idx: ArrayLike<number>, color: number[], bone: number, kind: number, ao?: Float32Array }>} [extras] 遊戲裡另外掛上去的道具
