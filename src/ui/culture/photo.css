@@ -1,0 +1,17 @@
+/* 小照片：先是空白相紙，洗好才像拍立得一樣慢慢顯影。大小和外框由放的地方決定 */
+.cu-photo{position:relative;display:block;width:100%;aspect-ratio:var(--ratio,4/3);overflow:hidden;background:#EFE8D8}
+.cu-photo::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.75),rgba(214,204,182,.55))}
+.cu-photo canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;object-fit:cover;opacity:0}
+.cu-photo.on canvas{opacity:1;animation:cuDevelop 1.3s ease-out both}
+.cu-photo.on.again canvas{animation:none}
+@keyframes cuDevelop{0%{opacity:0;filter:brightness(1.7) saturate(.1) sepia(.5)}45%{opacity:1;filter:brightness(1.35) saturate(.45) sepia(.3)}100%{opacity:1;filter:none}}
+.cu-photo small{position:absolute;right:0;top:0;padding:1px 7px 2px;border-radius:0 0 0 8px;background:rgba(251,248,240,.92);color:var(--j-ink,#2A2C4A);font-size:12px;font-weight:700;line-height:1.35;opacity:0;transition:opacity .4s .6s}
+.cu-photo.on small{opacity:1}
+.cu-photo.on.again small{transition:none}
+.cu-photo em{position:absolute;inset:0;display:grid;place-items:center;padding:6px;text-align:center;font-size:12px;font-style:normal;font-weight:700;line-height:1.5;color:var(--j-soft,#545775)}
+.cu-photo.clear{background:none;overflow:visible}
+.cu-photo.clear::before{display:none}
+.cu-photo.clear canvas{object-fit:contain}
+.cu-photo.clear.on canvas{animation:none;transition:opacity .2s}
+.cu-photo.clear em{display:none}
+@media (prefers-reduced-motion:reduce){.cu-photo.on canvas{animation:none}.cu-photo small{transition:none}}

@@ -18,16 +18,18 @@
 #quest .tag{display:block;font:900 11px var(--sans);letter-spacing:.1em;color:#7A5A12}
 #quest .q{display:block;font-size:15px;font-weight:900;line-height:1.4}
 #quest .h{display:block;font-size:12px;font-weight:500;line-height:1.45;color:var(--j-soft)}
+#quest .d{display:block;margin-top:2px;font-size:14px;font-weight:900;line-height:1.45;color:var(--j-blue);font-variant-numeric:tabular-nums;word-break:keep-all;text-wrap:balance}
 #mapHint{position:absolute;right:0;top:calc(100% + 10px);background:var(--j-blue);color:#fff;font:900 14px var(--sans);border:2px solid var(--j-ink);border-radius:12px;padding:10px 16px;min-height:46px;white-space:nowrap;pointer-events:auto;touch-action:manipulation;z-index:1}
 body.title #hudSide,body.title #hudSide *{pointer-events:none}
-@media (max-width:520px){#quest{width:min(250px,calc(100vw - 32px - 96px - 12px))}}
+/* --goal-bottom：帶路時目標卡的底（手帳的 measureGoal），沒接任務是 0，位置就跟原本一樣 */
+@media (max-width:520px){#quest{width:min(250px,calc(100vw - 32px - 96px - 12px))}#banner{top:max(19%,calc(var(--goal-bottom,0px) + 10px))}}
 @media (pointer:coarse){
   body.talk #hudSide{opacity:0;visibility:hidden}
   /* 直拿手機：目標卡放在小地圖右邊，不往下壓到路 */
   #quest{width:min(250px,calc(100vw - 32px - 88px - 12px))}
 }
 @media (pointer:coarse) and (orientation:portrait){
-  #toast{top:calc(env(safe-area-inset-top,0px) + 176px)}
+  #toast{top:max(calc(env(safe-area-inset-top,0px) + 176px),calc(var(--goal-bottom,0px) + 10px))}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
   /* #hud 整體縮成 .78，圓鈕放大一點，實際仍有 44 px 以上 */
@@ -36,10 +38,10 @@ body.title #hudSide,body.title #hudSide *{pointer-events:none}
   #hud{justify-content:flex-start}
   #hudSide{position:relative;right:auto;flex:1;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}
   #quest{width:330px;margin-left:8px}
-  #quest .q{font-size:17px}#quest .h{font-size:15px}#quest .tag{font-size:14px}
+  #quest .q{font-size:17px}#quest .h{font-size:15px}#quest .d{font-size:17px}#quest .tag{font-size:14px}
   #mapHint{top:68px;font-size:17px;min-height:58px}
   /* 地區名稱橫幅讓到目標卡下面 */
-  #banner{top:22%}
+  #banner{top:max(22%,calc(var(--goal-bottom,0px) + 10px))}
 }
 
 /* ---------- 手帳 ---------- */
@@ -86,6 +88,52 @@ body.title #hudSide,body.title #hudSide *{pointer-events:none}
 .j-art svg{width:44px;height:44px;display:block;margin:0 auto 4px;opacity:.5}
 .got .j-art svg{opacity:1}
 .j-seal{position:absolute;right:-5px;top:-9px;width:34px;height:34px;display:grid;place-items:center;border:2px solid #C23B2E;border-radius:50%;background:#FFF7E0;color:#C23B2E;font:900 10px "Noto Serif TC","Songti TC",serif;transform:rotate(-14deg)}
+/* 百年記憶：章節列右邊的小按鈕、圖鑑 */
+.j-side{flex:none;min-width:56px;min-height:44px;padding:4px 10px;border:2px solid var(--j-ink);border-radius:10px;background:var(--j-card);color:var(--j-ink);font-size:14px;font-weight:900}
+.j-card.main>.j-label+h3~.j-row:first-of-type{border-top:1.5px solid #DDD5C2}
+.j-card.main>.j-btn+.j-row{margin-top:12px}
+/* 支線：一條一張小卡，印章是名字的第一個字（還沒接是問號、完成蓋紅章） */
+.j-lines summary{display:flex;align-items:center;gap:12px;min-height:44px;margin:-8px 0 0;cursor:pointer;list-style:none;font-size:16px}
+.j-lines summary::-webkit-details-marker{display:none}
+.j-lines summary::after{content:"";width:9px;height:9px;margin:0 6px 4px 0;border:solid var(--j-ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.j-lines:not([open]) summary{margin-bottom:-8px}
+.j-lines[open] summary::after{margin-bottom:-4px;transform:rotate(225deg)}
+.j-lines summary b{font-weight:900}
+.j-lines summary span{margin-left:auto;font-size:13px;font-weight:700;color:var(--j-soft)}
+.j-lines summary:focus-visible{outline:3px solid #59a8ff;outline-offset:2px;border-radius:8px}
+.j-line{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:10px 0;border-top:1.5px solid #DDD5C2}
+.j-line.on{margin:4px -8px;padding:10px 6px;border:2px solid var(--j-blue);border-radius:12px;background:#EEF2FB}
+.j-line.on+.j-line{border-top:0}
+.j-mark{display:grid;place-items:center;width:40px;height:40px;border:2px dashed #A9A28F;border-radius:50%;color:#5F5E68;font:900 19px "Noto Serif TC","Songti TC",serif}
+.j-line.active .j-mark,.j-line.loading .j-mark{border:2px solid var(--j-blue);background:#fff;color:var(--j-blue)}
+.j-line.done .j-mark{border:2.5px solid #C23B2E;background:#FFF7E0;color:#C23B2E;transform:rotate(-10deg)}
+.j-line-text{min-width:0}
+.j-line-text b{display:block;font-size:15px;font-weight:900;line-height:1.4}
+.j-line-text small{display:block;font-size:13px;line-height:1.5;color:var(--j-soft)}
+.j-line.done .j-line-text small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.j-line.new .j-line-text b{letter-spacing:.1em;color:#5F5E68}
+.j-part{display:block;font-size:12px;font-weight:700;color:var(--j-blue)}
+.j-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.j-dots i{width:9px;height:9px;border:1.5px solid #8F8A7C;border-radius:50%}
+.j-dots i.done{border-color:var(--j-gold);background:var(--j-gold)}
+.j-dots i.now{border-color:var(--j-blue);background:#fff;box-shadow:0 0 0 2px var(--j-blue)}
+.j-line>em{font-style:normal;font-size:13px;font-weight:900;color:var(--j-blue)}
+.j-side:disabled{opacity:.55}
+.j-line-more{grid-column:1/-1}
+.j-line-more p{margin:8px 0 0 54px}
+.j-line-more .j-btn{margin-top:8px}
+.j-atlas h5{grid-column:1/-1;margin:4px 0 -4px;font-size:14px;font-weight:900}
+.j-atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 10px;margin:10px 0 2px}
+.j-plate{position:relative;min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border:2px dashed #A9A28F;border-radius:12px;background:none;color:#5F5E68;font-size:12px;font-weight:700;line-height:1.35}
+.j-plate.got{border:2px solid var(--j-gold);background:#FFF7E0;color:var(--j-ink)}
+.j-plate-art{display:grid;place-items:center;width:100%;height:52px;font:900 26px "Noto Serif TC","Songti TC",serif}
+.j-plate-art svg{display:block;max-width:100%;width:auto;height:52px;border-radius:6px}
+.j-plate-art.pic{height:auto;padding:0 2px}
+.j-plate-art.pic>*{border:2px solid #fff;border-radius:4px;box-shadow:0 1px 3px rgba(42,44,74,.35)}
+.j-plate-art.pic small{display:none}
+.j-plate-big{display:block;margin:8px 0}
+.j-plate-big>*{width:min(100%,340px);border:5px solid #fff;border-radius:6px;box-shadow:0 2px 6px rgba(42,44,74,.3)}
+.j-source{display:flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:var(--j-blue);text-decoration:underline;text-underline-offset:3px}
 /* 原系統的按鈕與道具牌：統一成手帳裡的一列 */
 .j-slot{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .j-slot>*{margin:0;width:100%!important;max-width:none!important;height:auto!important;min-height:46px;box-shadow:none!important;border:2px solid var(--j-ink)!important;border-radius:12px!important;background:var(--j-card)!important;color:var(--j-ink)!important;font:700 15px var(--sans)!important;padding:8px 14px!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;white-space:normal;text-align:left;pointer-events:auto}

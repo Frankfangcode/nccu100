@@ -1,0 +1,1 @@
+{ "id": "sport", "order": 1, "title": "雄鷹傳說", "prefix": "culture_sport_", "rumor": "體育館的合照區，今天是空的", "start": { "room": null, "x": 100.5, "z": -147, "name": "體育館門口" } }

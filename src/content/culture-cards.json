@@ -1,0 +1,246 @@
+{
+  "_說明": "百年圖鑑七張卡。reveal、deep 是條件（旗標名，或 story:水晶 id），任一成立即可。tag 是「史實」的卡，每一句都要在 sources 或 stories.json 找得到；來源說「大約」「據說」的，這裡也要寫出來。卡片的圖是 3D 場景拍的小照片（src/ui/culture/photo.js）：寫 photo「場景#取景」，主線七張寫在 culture-play-exhibit.json 的 cardPhotos。",
+  "cards": [
+    {
+      "id": "BLD-001",
+      "category": "建築",
+      "title": "校名碑",
+      "tag": "史實",
+      "rumor": "聽說學校現在的名字，寫在一塊很高的紅石頭上。",
+      "reveal": [
+        "story:name-stone",
+        "culture_m00_stone"
+      ],
+      "deep": [
+        "culture_m00_complete"
+      ],
+      "found": [
+        "紅色花崗岩，頂端是校徽。",
+        "往下六個金字：國立政治大學。"
+      ],
+      "deepText": [
+        "門牌是指南路二段 64 號，很多人的政大生活從這裡開始。",
+        "1977 年以前，校門側面掛的是一塊木頭校牌。"
+      ],
+      "sources": [
+        {
+          "title": "政大校牌漂流 47 載重回達賢 復校 70 特展復刻昔日時光",
+          "publisher": "政大校友服務網",
+          "date": "2024-06-20",
+          "url": "https://www.alumni.nccu.edu.tw/news/view/873"
+        }
+      ],
+      "related": [
+        {
+          "id": "HIS-001",
+          "why": "都寫著學校的名字，一塊是石頭，一塊是木頭。"
+        }
+      ]
+    },
+    {
+      "id": "BLD-002",
+      "category": "建築",
+      "title": "四維堂",
+      "tag": "史實",
+      "rumor": "聽說校長背後的舞台上方，寫著四個很重要的字。",
+      "reveal": [
+        "story:siwei-hall"
+      ],
+      "deep": [
+        "culture_m04_complete"
+      ],
+      "found": [
+        "舞台上方寫著「親愛精誠」，是政大的校訓。"
+      ],
+      "deepText": [
+        "老照片裡，這裡曾經整排坐滿埋頭應考的考生。",
+        "你找校牌的這一路，就是從它門口開始的。"
+      ],
+      "sources": [],
+      "related": [
+        {
+          "id": "BLD-001",
+          "why": "從校門沿著四維道一直走，走到底就是四維堂。"
+        }
+      ]
+    },
+    {
+      "id": "LOC-001",
+      "category": "地景",
+      "title": "醉夢溪",
+      "tag": "史實",
+      "rumor": "聽說有一條溪，以前會淹進學校裡。",
+      "reveal": [
+        "story:zuimeng-creek",
+        "culture_m02_creek"
+      ],
+      "deep": [
+        "culture_m02_bridge"
+      ],
+      "found": [
+        "早年景美溪一漲水，醉夢溪的水排不出去，就倒灌進校園。"
+      ],
+      "deepText": [
+        "1980 年代河道截彎取直，淹水少了，溪也換了模樣。",
+        "彎彎的舊河道，後來填平成綠地。"
+      ],
+      "sources": [
+        {
+          "title": "【校史趣譚】那些年，政大消失的風景：紅樓、思賢橋",
+          "publisher": "政大校友服務網",
+          "date": "2024-03-05",
+          "url": "https://www.alumni.nccu.edu.tw/news/view/825"
+        }
+      ],
+      "related": [
+        {
+          "id": "BLD-004",
+          "why": "有溪才有橋。溪改了道，橋後來也拆了。"
+        }
+      ]
+    },
+    {
+      "id": "BLD-003",
+      "category": "建築",
+      "title": "八角亭",
+      "tag": "史實",
+      "rumor": "聽說有一座亭子，名字說八個角，看起來只有四個。",
+      "reveal": [
+        "culture_m01_observed"
+      ],
+      "deep": [
+        "culture_m01_compared"
+      ],
+      "found": [
+        "外表是方的，八個面藏在頭頂。",
+        "傳聞：名字就是這樣抬頭看來的。"
+      ],
+      "deepText": [
+        "1965 年的庭園工程設計圖裡有它，1970 年的畢業紀念冊也拍到了它。",
+        "庭園在 1984 年改成網球場，亭子留了下來。"
+      ],
+      "sources": [
+        {
+          "title": "【校史趣譚】八角亭身世之謎",
+          "publisher": "政大校友服務網",
+          "date": "2024-09-19",
+          "url": "https://www.alumni.nccu.edu.tw/news/view/892"
+        }
+      ],
+      "related": [
+        {
+          "id": "BLD-004",
+          "why": "1980 年代，庭園和橋都不見了，亭子還在。"
+        }
+      ]
+    },
+    {
+      "id": "BLD-004",
+      "category": "建築",
+      "title": "思賢橋",
+      "tag": "史實",
+      "rumor": "聽說有一座橋不見了，林伯散步還是會繞過去。",
+      "reveal": [
+        "culture_m02_bridge"
+      ],
+      "deep": [
+        "culture_m02_complete"
+      ],
+      "found": [
+        "1973 年初動工，同年 10 月完工，跨過把校區隔開的溪。"
+      ],
+      "deepText": [
+        "河道截彎取直之後，橋在 1988 年暑假拆除。",
+        "位置大約在今天四維道東側、新法學院館旁邊。"
+      ],
+      "sources": [
+        {
+          "title": "【校史趣譚】那些年，政大消失的風景：紅樓、思賢橋",
+          "publisher": "政大校友服務網",
+          "date": "2024-03-05",
+          "url": "https://www.alumni.nccu.edu.tw/news/view/825"
+        }
+      ],
+      "related": [
+        {
+          "id": "LOC-001",
+          "why": "橋是為了過溪才蓋的。"
+        }
+      ]
+    },
+    {
+      "id": "HIS-001",
+      "category": "記憶",
+      "title": "木校牌",
+      "tag": "史實",
+      "rumor": "聽說學校弄丟過自己的名字。",
+      "reveal": [
+        "culture_m02_plaque"
+      ],
+      "deep": [
+        "culture_m04_complete"
+      ],
+      "found": [
+        "原本掛在校門側面，1977 年 9 月被大水沖走。",
+        "中文系校友葉慶賢拾獲，保管了 47 年，2024 年親自歸還。"
+      ],
+      "deepText": [
+        "校牌高 178 公分，2024 年在達賢圖書館 2 樓展出過。",
+        "它沒有一直漂。是有人把它留了下來。"
+      ],
+      "sources": [
+        {
+          "title": "政大校牌漂流 47 載重回達賢 復校 70 特展復刻昔日時光",
+          "publisher": "政大校友服務網",
+          "date": "2024-06-20",
+          "url": "https://www.alumni.nccu.edu.tw/news/view/873"
+        }
+      ],
+      "related": [
+        {
+          "id": "BLD-001",
+          "why": "現在的校名，寫在石頭上。"
+        },
+        {
+          "id": "LOC-001",
+          "why": "早年溪水一漲，就會倒灌進校園。"
+        }
+      ]
+    },
+    {
+      "id": "HIS-002",
+      "category": "記憶",
+      "title": "精神堡壘",
+      "tag": "史實",
+      "rumor": "聽說山上有兩座拱，靠在一起像一雙手。",
+      "reveal": [
+        "culture_m03_memorial"
+      ],
+      "deep": [
+        "culture_m03_evidence"
+      ],
+      "found": [
+        "雙拱造型，像一雙伸向天空的手。",
+        "紀念 1949 年在川西犧牲的政大學長。"
+      ],
+      "deepText": [
+        "1982 年決議興建，同年有了第一屆政大節。1983 年 12 月 19 日落成。",
+        "高 5.5 公尺，外貼花崗岩，中間立著大理石碑。"
+      ],
+      "sources": [
+        {
+          "title": "精神堡壘與政大節",
+          "publisher": "政大校友服務網",
+          "date": "2022-12-20",
+          "url": "https://www.alumni.nccu.edu.tw/news/view/597"
+        }
+      ],
+      "related": [
+        {
+          "id": "HIS-001",
+          "why": "一塊由校友送回來，一座由校友會出錢蓋起來。"
+        }
+      ]
+    }
+  ]
+}

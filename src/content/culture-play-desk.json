@@ -1,0 +1,166 @@
+{
+  "_說明": "桌上的玩法：證據板（evidence）、舊地圖（mappin）、年代軸（timeline）、寄語（message）。正確答案寫在 answer；find 是要自己找到的小地方。寄語回傳的 msg 是 options 的索引，百年展也會讀，順序不要改。格式說明見各玩法模組開頭（src/ui/culture/evidence.js、mappin.js、timeline.js、message.js）。史實只用百年主線已經查證過的，其他是虛構。",
+  "activities": {
+    "garden-evidence": {
+      "type": "evidence",
+      "kicker": "第一章　消失的校園",
+      "title": "哪兩張能當證據",
+      "claim": ["亭子以前是", "庭園的一部分"],
+      "hint": "三張都先點開，看仔細。",
+      "pickHint": "挑兩張能當證據的，點一下選起來。",
+      "answer": ["blueprint", "yearbook"],
+      "items": [
+        {
+          "id": "blueprint",
+          "doc": "blueprint",
+          "name": "庭園設計圖",
+          "ask": "亭子從正上方看，會是什麼形狀？找到它，點一下。",
+          "miss": "這裡只有線條。看看角落。",
+          "note": "1965 年的工程圖，亭子也在上面",
+          "spots": [
+            { "id": "pavilion", "find": true, "tag": "八角亭", "look": "角落的方框，裡面打叉", "say": "就是它。方框裡打叉，是從正上方看的亭頂。", "at": [74.4, 63.7, 17.8, 23.7] },
+            { "id": "fountain", "tag": "噴水池", "look": "中間，一圈一圈的圓", "say": "這是中央噴水池，圓的。亭子是方的喔。", "at": [35.8, 35.6, 23.3, 31.1] },
+            { "id": "hall", "tag": "今天的風雩樓", "look": "上方，寫著學生活動中心的長方形", "say": "當年的學生活動中心，就是今天的風雩樓。", "at": [26.1, 5.6, 42.8, 17.8] },
+            { "id": "bed", "tag": "花圃", "look": "彎彎的形狀，裡面有小圓點", "say": "這裡種花。看得出來，這是一座庭園。", "at": [[8.3, 24.1, 22.2, 20], [8.3, 58.1, 22.2, 18.5], [61.7, 24.1, 22.2, 20], [55, 66.7, 16.7, 17.8]] },
+            { "id": "title", "tag": "1965 年", "look": "左下角的文字框", "say": "圖是 1965 年 10 月畫的。亭子也在圖上，再找找。", "at": [5, 77.4, 47.2, 17.8] }
+          ]
+        },
+        {
+          "id": "voice",
+          "name": "朋友的語音",
+          "ask": "聽一遍。哪個詞聽起來沒把握？點它。",
+          "note": "有人記得，可是說的是「好像」",
+          "after": "沒記錯！圖上真的有噴水池",
+          "spots": [
+            { "id": "who", "text": "我學長的學長說，", "say": "隔了兩個人才傳到你這裡。還有一個詞更明顯。" },
+            { "id": "when", "text": "以前", "say": "以前是哪一年？他沒說。再找一個更沒把握的。" },
+            { "id": "maybe", "text": "好像", "find": true, "say": "「好像」。他自己也不太確定。" },
+            { "id": "what", "text": "有噴水池。", "say": "噴水池，先記著，等一下會用到。" }
+          ]
+        },
+        {
+          "id": "yearbook",
+          "doc": "yearbook",
+          "name": "畢業紀念冊",
+          "ask": "找兩樣東西：八角亭，還有年份。",
+          "miss": "看看照片後面，還有這一頁的角落。",
+          "note": "1970 年的紀念冊，拍到了亭子",
+          "spots": [
+            { "id": "pavilion", "find": true, "tag": "八角亭", "look": "照片右後方，有平屋頂和柱子的東西", "say": "亭子躲在大家後面。它那時候就在了。", "at": [36, 22, 29.2, 27.7] },
+            { "id": "year", "find": true, "tag": "年份", "look": "頁角的橢圓框", "say": "1970 年的紀念冊。所以最晚 1970 年，亭子就在了。", "at": [77.5, 77, 18.3, 19.3] },
+            { "id": "people", "tag": "畢業生", "look": "照片前面的三個人", "say": "學長姐笑得很開心。中間那位，帽子歪了。", "at": [11.9, 40, 24, 30] },
+            { "id": "names", "tag": "簽名", "look": "右邊的手寫字", "say": "滿滿的簽名，一個字都看不懂。", "at": [70.6, 15.6, 23.3, 42.2] }
+          ]
+        }
+      ],
+      "wrong": {
+        "voice": "「好像」還不能當證據。有人記得很重要，可是還要有當時留下的東西。"
+      },
+      "done": "圖上畫了，照片也拍到了。亭子真的是庭園的一部分。",
+      "stamp": "證據成立",
+      "doneLabel": "拿給阿楠看"
+    },
+    "bridge-map": {
+      "type": "mappin",
+      "kicker": "第二章　河中間的學校",
+      "title": "橋在哪裡",
+      "hint": "往左拉，回到 1974 年，看河怎麼彎。",
+      "askHint": "橋要過河，也要接得上路。大概在哪個問號？",
+      "years": [
+        { "id": "1974", "label": "1974", "say": "河彎進校園，把山下校區切成兩塊。", "after": "1973 年 10 月，橋蓋好了。大家從這裡走到對岸。", "pop": "old-creek#bridge" },
+        { "id": "1988", "label": "1988", "say": "河拉直了，舊河道填平成綠地。", "after": "1988 年暑假，橋拆了。底下已經沒有河。", "pop": "old-creek#gone" },
+        { "id": "now", "label": "今天", "say": "校區連在一起，走路就到井塘樓。", "after": "路還在，只是不用過橋了。" }
+      ],
+      "answer": "siwei-east",
+      "zones": [
+        { "id": "gate", "name": "正門", "say": "那邊沒有河，橋要過什麼？" },
+        { "id": "track", "name": "操場", "say": "圖上的河沒有彎到這邊。再看一次 1974 年。" },
+        { "id": "siwei-east", "name": "四維道東側，法學院旁邊" },
+        { "id": "jingtang", "name": "井塘樓", "say": "到這裡已經是對岸了。橋要在過河的地方。" },
+        { "id": "creek", "name": "今天的溪邊", "say": "這段河是後來才拉直的。1974 年的圖上，水不走這裡。" }
+      ],
+      "done": "就是這一帶！思賢橋在這裡過河。",
+      "doneHint": "再拉一次年份，看橋後來怎麼了。",
+      "sign": "思賢橋",
+      "doneLabel": "跟林伯說"
+    },
+    "plaque-timeline": {
+      "type": "timeline",
+      "kicker": "第二章　河中間的學校",
+      "title": "校牌去了哪裡",
+      "hint": "從最早排到最晚。點兩張，就會交換。",
+      "hintKeys": "從最早排到最晚。點兩張會交換，也可以用拖的，或用方向鍵移動。",
+      "answer": ["bridge-new", "flood", "straighten", "bridge-gone", "homecoming"],
+      "start": ["bridge-gone", "homecoming", "flood", "bridge-new", "straighten"],
+      "cards": {
+        "bridge-new": { "photo": "old-creek#bridge-new", "title": "新橋完工", "clue": "溪把校區切成兩塊。有橋就走得到對岸。", "year": "1973", "nudge": "要先有橋，後來才拆得掉。" },
+        "flood": { "photo": "plaque#flood", "title": "大水", "clue": "校門的木校牌沖走了。溪還是彎的，橋也在。", "year": "1977", "nudge": "大水那天，溪是彎的還是直的？卡片上有寫。" },
+        "straighten": { "photo": "old-creek#straight", "title": "河拉直了", "clue": "舊河道填平了。橋還在，底下沒有水。", "year": "1980 年代", "nudge": "水先搬走，橋才變成多餘的。" },
+        "bridge-gone": { "photo": "old-creek#gone", "title": "拆橋", "clue": "橋下早就沒有河。趁著暑假，把它拆了。", "year": "1988", "nudge": "橋下還有水的時候，誰會拆橋？" },
+        "homecoming": { "photo": "plaque#home", "title": "校牌回家", "clue": "有人把校牌送回學校。那座橋，早就不在了。", "year": "2024", "nudge": "要先不見，才有回家這件事。" }
+      },
+      "wrong": "再想一下。",
+      "gap": {
+        "from": 1977,
+        "to": 2024,
+        "ready": "最後一張離得好遠。中間這一段，一張卡片都沒有。",
+        "go": "走過去",
+        "hint": "按住，往前走。",
+        "hintKeys": "按住按鈕，或按住 → 鍵，往前走。",
+        "walk": "往前走",
+        "marks": [{ "at": 1984, "text": "1984" }, { "at": 1988, "text": "1988" }, { "at": 2024, "text": "2024" }],
+        "lines": [
+          { "at": 1977, "text": "有人撿到校牌，收了起來。" },
+          { "at": 1984, "text": "校園裡的庭園，改成了網球場。他收著。" },
+          { "at": 1988, "text": "橋拆了。他還收著。" },
+          { "at": 1995, "text": "這一段，卡片上什麼都沒有。" },
+          { "at": 2006, "text": "他還收著。" },
+          { "at": 2016, "text": "還收著。" }
+        ],
+        "arrive": "第 47 年，他親自送回來。"
+      },
+      "done": "1977 年不見，2024 年回家。有人收了 47 年。",
+      "stamp": "平安回家",
+      "doneLabel": "還給林伯"
+    },
+    "memorial-timeline": {
+      "type": "timeline",
+      "tone": "quiet",
+      "kicker": "第三章　伸向天空的手",
+      "title": "記得的順序",
+      "hint": "從最早排到最晚。點兩張，就會交換。",
+      "hintKeys": "從最早排到最晚。點兩張會交換，也可以用拖的，或用方向鍵移動。",
+      "answer": ["sacrifice", "decide", "first-day", "finished"],
+      "start": ["first-day", "finished", "sacrifice", "decide"],
+      "cards": {
+        "sacrifice": { "photo": "empty-seat#card", "title": "川西", "clue": "投筆從戎的學長，沒有回來。", "year": "1949", "nudge": "後面三件事，都是為了記得這一件。" },
+        "decide": { "paper": { "head": "決議", "lines": ["同意興建"], "foot": "通過" }, "title": "決議興建", "clue": "校友會出資，學校提供土地，決定蓋精神堡壘。", "year": "1982", "nudge": "要先決定，才會動工。" },
+        "first-day": { "photo": "siwei#first-day", "title": "第一屆政大節", "clue": "年底，大家先來紀念。精神堡壘還沒蓋好。", "year": "1982", "day": "12／20", "nudge": "這是那一年的年底，精神堡壘還沒蓋好。" },
+        "finished": { "photo": "memorial#card", "title": "落成", "clue": "立在百年樓廣場前。隔天，又是政大節。", "year": "1983", "day": "12／19", "nudge": "隔天「又」是政大節，所以前面已經有過一次。" }
+      },
+      "wrong": "再想一下。",
+      "done": "四張都在對的地方了。",
+      "doneLabel": "告訴若竹"
+    },
+    "message": {
+      "type": "message",
+      "kicker": "第三章　伸向天空的手",
+      "title": "寫給下一屆",
+      "hint": "挑一張，寄給還沒見過面的人。",
+      "to": "給下一屆的你",
+      "address": "指南路二段 64 號",
+      "options": [
+        { "photo": "pavilion#card", "text": "心情不好，就去八角亭坐坐。記得抬頭。" },
+        { "photo": "creek-now#card", "text": "溪以前也是彎的。慢慢走，沒關係。" },
+        { "photo": "plaque#card", "text": "撿到東西先收好。說不定有一天，全校都在找它。" },
+        { "photo": "siwei#card", "text": "我們沒見過面，但都走過四維道。" }
+      ],
+      "steps": [
+        { "go": "就寄這張" },
+        { "say": "翻過來了。還差一張郵票。", "go": "貼上郵票" },
+        { "say": "蓋好郵戳了。貼到牆上，等下一屆來看。", "go": "貼到牆上" },
+        { "say": "貼好了。這面牆上，有一張是你的。", "go": "好了" }
+      ]
+    }
+  }
+}

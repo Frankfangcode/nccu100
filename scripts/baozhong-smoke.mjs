@@ -209,8 +209,9 @@ try {
   await finishDialog();
   // 學程帳篷只靠 0.5 秒計時收合；會場與拱門先關掉時，暫收的植栽碰撞可能還沒加回去。
   await page.waitForFunction(() => !window.__bz26.counts().active && !window.__bz26arch.arch.active && !window.__bz26radio?.active && !window.__bz26programs?.active);
-  const leftCounts = await page.evaluate(() => window.__bz26.counts());
-  assert.equal(leftCounts.colliders, initial.colliders);
+  // 活動中任務道具先收起來，離開會場才放回去（systems/culture/sets.js），不算會場留下的碰撞
+  const leftCounts = await page.evaluate(() => ({ ...window.__bz26.counts(), quest: window.__game.colliders.filter(c => c.owner === 'culture').length }));
+  assert.equal(leftCounts.colliders - leftCounts.quest, initial.colliders);
   assert.equal(leftCounts.passportButtons, 0);
   assert.equal(await page.evaluate(() => window.__bz26.activitySign.group.visible || window.__game.spots.includes(window.__bz26.activitySign.spot)), false);
   assert.equal(await page.evaluate(() => window.__bz26.flags().has('bz26_st_D26')), true);

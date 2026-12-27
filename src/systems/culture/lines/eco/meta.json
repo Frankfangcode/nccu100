@@ -1,0 +1,1 @@
+{ "id": "eco", "order": 5, "title": "指南山守護者", "prefix": "culture_eco_", "rumor": "溪邊有一叢草，好像在記筆記", "start": { "room": null, "x": 40, "z": -161.5, "name": "醉夢溪邊" } }

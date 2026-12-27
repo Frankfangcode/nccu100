@@ -1,0 +1,61 @@
+/* 拼圖：上面（寬的畫面在左邊）是相框，下面是散在桌上的碎片。每一塊都是 4:3，所以拼起來也是 4:3，所以 cols 和 rows 要一樣多。 */
+.desk-as{--h:720px}
+.as-box{--w:min(calc(100% - 26px),calc((min(100vh,var(--h)) - 262px)*.7));display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px;flex:1;min-height:0}
+.as-frame{position:relative;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);width:var(--w);aspect-ratio:4/3;flex:none;border:3px solid var(--j-ink);border-radius:6px;background:#D9CDB4;box-shadow:0 0 0 9px var(--j-card),0 0 0 11.5px var(--j-ink),0 15px 0 4px rgba(42,44,74,.2);margin:12px}
+.as-cell{position:relative;min-width:0;min-height:0}
+.as-slot{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none}
+.as-slot::before{content:"";position:absolute;inset:3px;border:2px dashed rgba(42,44,74,.38);border-radius:5px;transition:background-color .15s}
+.carry .as-slot::before{border-color:var(--j-blue);background:rgba(255,255,255,.35)}
+.as-slot.over::before{border-style:solid;border-color:var(--j-blue);background:#FFF1C9}
+.as-slot.nope::before{animation:asNope .5s}
+@keyframes asNope{30%{background:#F3B6A8;border-color:#A8372B}}
+.as-ghost{position:absolute!important;inset:0;width:100%;height:100%;opacity:0!important;pointer-events:none;transition:opacity .4s}
+.peek .as-ghost{opacity:.26!important}
+.done .as-ghost.top{z-index:3;opacity:1!important}
+/* 大小是照畫面算好的，不會需要捲動；撕邊和歪掉的碎片可以凸出去 */
+.desk.desk-as .cu-main{overflow:visible}
+/* 碎片：畫布比格子大一圈，撕邊才凸得出去 */
+.as-tray{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:12px 18px;width:min(100%,calc(var(--w)*.86));flex:none;transition:opacity .3s}
+.as-home{position:relative;aspect-ratio:4/3;min-height:44px}
+.as-home:empty::before{content:"";position:absolute;inset:24%;border-radius:50%;background:rgba(42,44,74,.09)}
+.as-part{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;transform:rotate(var(--tilt));transition:transform .18s;z-index:1}
+.desk .as-part{touch-action:none}
+.as-part canvas{position:absolute;left:-10%;top:-10%;width:120%;height:120%;transform:rotate(var(--turn,0deg));transition:transform .24s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 3px 0 rgba(42,44,74,.3))}
+.as-home .as-part.upright canvas{scale:.76}   /* 橫的轉成直的會超出那一格，散在桌上時縮一點 */
+.as-chip{position:absolute;right:-7px;top:-9px;display:none;place-items:center;width:28px;height:28px;border:2px solid var(--j-ink);border-radius:50%;background:#FFD779}
+.as-chip svg{width:16px;height:16px}
+.as-part.askew .as-chip{display:grid}
+.as-part.held{z-index:4;transform:translateY(-6px) scale(1.08)}
+.as-part.held canvas{filter:drop-shadow(0 0 3px var(--j-gold)) drop-shadow(0 0 2px var(--j-gold)) drop-shadow(0 8px 0 rgba(42,44,74,.22))}
+.as-part.drag{z-index:6;transition:none;transform:scale(1.1)}
+.as-part.dev canvas{animation:asDev .8s}
+@keyframes asDev{from{opacity:.25}}
+.as-part.bump{animation:asBump .4s}
+@keyframes asBump{25%{transform:translateX(-8px) rotate(-5deg)}60%{transform:translateX(7px) rotate(4deg)}}
+.as-cell .as-part{transform:none}
+.as-cell .as-part.askew canvas{animation:asWait .8s infinite alternate ease-in-out}
+@keyframes asWait{to{opacity:.7}}
+.as-part.in{cursor:default}
+.as-part.in canvas{filter:none}
+.as-part.in.click{animation:asClick .32s cubic-bezier(.2,1.5,.4,1)}
+@keyframes asClick{0%{transform:scale(1.14)}}
+.as-box.done .as-tray{opacity:0}
+.as-box.done .as-frame{animation:asDone .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes asDone{40%{transform:scale(1.04) rotate(-1deg)}}
+@media (max-width:699px){.as-box.done .as-tray{display:none}.as-box.done{--w:calc(100% - 26px)}}
+@media (min-width:700px){
+  .desk-as{--h:560px}
+  .as-box{--w:min(56%,calc((min(100vh,var(--h)) - 232px)*1.33));flex-direction:row;justify-content:space-evenly;gap:26px}
+  .as-tray{width:min(36%,calc((min(100vh,var(--h)) - 232px)*1.1))}
+}
+@media (min-width:1000px) and (min-height:640px){.desk-as{--h:660px}}
+@media (orientation:landscape) and (max-height:520px){
+  .desk.desk-as .cu-card{display:grid;grid-template-columns:minmax(0,1fr) 196px;grid-template-rows:auto auto minmax(0,1fr) auto}
+  .desk.desk-as .cu-main{grid-area:1/1/5/2;padding:8px 4px 8px 10px}
+  .desk.desk-as .cu-head{grid-area:1/2;padding:8px 8px 0 12px}.desk.desk-as .cu-words{display:block}
+  .desk.desk-as .cu-card .cu-hint{grid-area:2/2;margin:0;padding:4px 12px}
+  .desk.desk-as .cu-said{grid-area:3/2;padding:4px 12px;font-size:15px}
+  .desk.desk-as .cu-foot{grid-area:4/2;flex-direction:column;padding:4px 12px 10px}
+  .as-box{--w:min(50%,calc((100vh - 76px)*1.33));gap:8px}
+  .as-tray{width:min(39%,calc((100vh - 76px)*1.02));gap:10px 12px}
+}

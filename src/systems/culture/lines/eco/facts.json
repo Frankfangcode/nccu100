@@ -1,0 +1,23 @@
+{
+  "_說明": "指南山守護者用到的史實。查核過的網址 → 發表日期；years 是文字裡出現的年份。每一句對到哪個來源，看 README.md。",
+  "sources": {
+    "https://www.nccu.edu.tw/p/404-1000-16024.php?Lang=zh-tw": "2024-02-05",
+    "https://www.nccu.edu.tw/p/405-1000-22224%2Cc87.php?Lang=zh-tw": "2026-03-26",
+    "https://www.nccu.edu.tw/p/404-1000-16619.php?Lang=zh-tw": "2024-04-26",
+    "https://sdgs.nccu.edu.tw/wp-content/uploads/2025/10/電子版-全書v1009.1.pdf": "2025-10",
+    "https://www.forest.gov.tw/MagazineFile/5528": "2008-06",
+    "https://www.forest.gov.tw/MagazineFile/6976": "2021-12",
+    "https://www.forest.gov.tw/file/203349": "2026-01-30",
+    "https://taieol.tw/pages/75630/articles": "2013-04-30",
+    "https://conservation.forest.gov.tw/File.aspx?fno=65513": "2013-06",
+    "https://www.moa.gov.tw/ws.php?id=2501743": "2014-09-18"
+  },
+  "years": [
+    2023,
+    2024,
+    2025
+  ],
+  "measures": [
+    "51.78 公頃"
+  ]
+}

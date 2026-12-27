@@ -1,0 +1,52 @@
+/* 分類：桌上一張卡，下面兩三個籃子。 */
+.desk-bn{--h:680px}
+.desk.desk-bn .cu-main{justify-content:space-between;gap:8px;overflow:hidden}
+.bn-table{position:relative;flex:1;display:grid;place-items:center;min-height:0;z-index:2}
+.bn-table>*{grid-area:1/1}
+.bn-count{align-self:start;justify-self:end;z-index:1;padding:2px 12px;border:2px solid var(--j-ink);border-radius:999px;background:var(--j-card);font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.bn-card,.bn-pile{width:min(74%,300px)}
+.bn-card{position:relative;display:flex;flex-direction:column;gap:8px;max-height:100%;padding:12px;border:3px solid var(--j-ink);border-radius:14px;background:var(--j-card);box-shadow:0 4px 0 rgba(42,44,74,.28);text-align:center;cursor:grab;touch-action:none}
+.bn-card:not(.pic){min-height:150px;justify-content:center}
+.bn-card :is(.cu-photo,.desk-paper){flex:0 1 auto;min-height:70px;border:2px solid var(--j-ink);border-radius:8px;overflow:hidden;pointer-events:none}
+.bn-words b{display:block;font:900 22px/1.4 "Noto Serif TC","Songti TC",serif}
+.bn-words p{margin:3px 0 0;font-size:15px;font-weight:700;line-height:1.5;color:var(--j-soft)}
+.bn-card.drag{cursor:grabbing;z-index:5;box-shadow:0 12px 0 rgba(42,44,74,.18)}
+.bn-card.fly{z-index:5}
+.bn-card.deal{animation:bnDeal .36s cubic-bezier(.2,1.35,.4,1)}
+@keyframes bnDeal{from{transform:translateY(-34px) rotate(-7deg) scale(.92);opacity:0}}
+.bn-card.plop{animation:bnPlop .3s}
+@keyframes bnPlop{30%{transform:scale(1.06,.92)}}
+/* 後面還有幾張 */
+.bn-pile{position:relative;height:150px}
+.bn-pile::before,.bn-pile::after{content:"";position:absolute;inset:0;border:3px solid var(--j-ink);border-radius:14px;background:#E6DFCD;transform:rotate(4deg)}
+.bn-pile::after{transform:rotate(-3deg)}
+.bn-pile[data-left="1"]::before,.bn-pile[data-left="0"]::before,.bn-pile[data-left="0"]::after{display:none}
+.bn-row{position:relative;flex:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,176px));justify-content:center;gap:12px;padding-top:26px}
+.bn-bin{position:relative;height:118px;padding:0;border:0;background:none;border-radius:12px;transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
+.bn-bin .cu-pic{position:absolute;left:0;right:0}
+.bn-bin .cu-pic svg{height:100%}
+.bn-back{top:-16px;height:40px}
+.bn-front{top:4px;bottom:0;z-index:2}
+.bn-in{position:absolute;left:16%;right:12%;top:-20px;height:44px;z-index:1}
+.bn-slip{position:absolute;left:calc((var(--k) - 1)*11%);top:calc(8px - var(--k)*2px);width:52%;height:40px;border:2px solid var(--j-ink);border-radius:5px;background:var(--j-card);transform:rotate(calc((var(--k) - 2.5)*5deg));animation:bnSlip .26s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bnSlip{from{transform:translateY(-16px)}}
+.bn-tag{position:absolute;z-index:3;left:50%;top:46%;max-width:96%;padding:4px 10px;border:2px solid var(--j-ink);border-radius:8px;background:var(--j-card);font-size:16px;font-weight:900;line-height:1.35;white-space:nowrap;transform:translateX(-50%) rotate(-1.5deg)}
+.bn-bin.over{transform:translateY(-6px) scale(1.06)}
+.bn-bin.hop{animation:bnHop .4s}
+@keyframes bnHop{25%{transform:scale(1.08,.86)}55%{transform:translateY(-9px) scale(.95,1.07)}80%{transform:scale(1.03,.97)}}
+/* 分完之後 */
+.bn-list{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;align-items:start}
+.bn-col{display:grid;gap:7px;padding:10px 8px 12px;border:2.5px solid var(--j-ink);border-radius:14px;background:var(--c)}
+.bn-col h3{margin:0 0 2px;font-size:15.5px;white-space:nowrap;font-weight:900;text-align:center}
+.bn-col span{padding:7px 6px;border:2px solid var(--j-ink);border-radius:8px;background:var(--j-card);font-size:14px;font-weight:700;line-height:1.4;text-align:center;text-wrap:balance}
+@media (max-width:380px){.bn-bin{height:102px}.bn-tag{font-size:14px;padding:3px 7px}.bn-card,.bn-pile{width:min(66%,240px)}.bn-words b{font-size:18px}.bn-words p{font-size:14px}}
+@media (min-width:700px){.desk-bn{--h:600px}.bn-row{gap:34px}.bn-list{gap:18px}.bn-col span{font-size:16px}}
+@media (min-width:1000px) and (min-height:640px){.desk-bn{--h:640px}.bn-card,.bn-pile{width:330px}.bn-row{grid-template-columns:repeat(var(--n),200px)}.bn-tag{font-size:19px}}
+@media (orientation:landscape) and (max-height:520px){
+  .desk.desk-bn .cu-main{flex-direction:row;align-items:stretch;gap:16px;overflow:visible}
+  .bn-table{flex:1 1 50%}
+  .bn-card.pic{flex-direction:row;align-items:center;width:min(100%,380px);text-align:left}
+  .bn-card.pic :is(.cu-photo,.desk-paper){flex:0 0 48%}
+  .bn-row{flex:1 1 50%;align-self:center;gap:12px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .bn-words b{font-size:17px}.bn-words p{font-size:13.5px}.bn-tag{font-size:14px;padding:3px 7px}
+}

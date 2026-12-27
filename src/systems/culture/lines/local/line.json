@@ -1,0 +1,946 @@
+{
+ "chapters": [
+  {
+   "id": "local",
+   "side": true,
+   "kicker": "支線",
+   "title": "木柵時光旅行",
+   "requires": [],
+   "summary": "阿茶有一張舊舊的茶葉運送單，路線斷在「渡船頭」。可是今天的地圖上，沒有這個地方。",
+   "steps": [
+    {
+     "id": "asked",
+     "flag": "culture_local_asked",
+     "part": "消失的渡船頭",
+     "kind": "talk",
+     "place": "local-acha",
+     "goal": "去找茶攤的阿茶",
+     "hint": "指南路往道南橋走，綠白條紋的棚子",
+     "lines": [
+      "來來來，喝杯茶！……啊，這杯不行，我又泡太濃了。",
+      "我叫阿茶，地方文化志工，在這裡跟大家講木柵的故事。",
+      "你看這張舊舊的茶葉運送單。茶園、山路、渡船頭、市集。",
+      "我拿著地圖找了三天，就是找不到「渡船頭」。",
+      "（單子上那一格，剛好被一圈茶漬蓋住了。）",
+      "你腳程快，幫我去河邊看看，好不好？"
+     ],
+     "choices": {
+      "options": [
+       "好，我去看看",
+       "等一下再說"
+      ],
+      "accept": 0,
+      "decline": [
+       "不急，我再泡一壺。",
+       "這次會淡一點。大概。"
+      ]
+     },
+     "after": [
+      "找渡船頭，要學船夫想事情。",
+      "水要慢，岸要低，對面還要有人想過來。",
+      "河濱步道就在前面。三樣都找到，大概就是那裡了。"
+     ]
+    },
+    {
+     "id": "clues",
+     "flag": "culture_local_clues",
+     "part": "消失的渡船頭",
+     "kind": "find",
+     "label": "看一看",
+     "goal": "學船夫看河",
+     "hint": "走上河濱步道，找三個地方",
+     "need": 3,
+     "found": "懂了一件船夫的事",
+     "items": [
+      {
+       "id": "leaf",
+       "place": "local-leaf",
+       "label": "看水",
+       "speaker": "河邊",
+       "lines": [
+        "（一片大葉子漂在水上，慢慢轉圈，一點也不急。）",
+        "（它在這裡轉了好久，好像不想走。）"
+       ],
+       "after": [
+        "（水慢的地方，船才停得住。）"
+       ]
+      },
+      {
+       "id": "egret",
+       "place": "local-egret",
+       "label": "看白鷺鷥",
+       "speaker": "河邊",
+       "lines": [
+        "（兩隻白鷺鷥站在河裡，水只到牠們的小腿。）",
+        "（其中一隻看了你一眼，繼續發呆。）"
+       ],
+       "after": [
+        "（岸低、水淺，人才走得到船邊。）"
+       ]
+      },
+      {
+       "id": "bridge",
+       "place": "local-bridge-view",
+       "label": "看橋",
+       "speaker": "河邊",
+       "lines": [
+        "（前面是道南橋。平常要過河，走過去就好。）",
+        "（今天剛好封起來。以前沒有橋的人，心情大概就像這樣。）"
+       ],
+       "after": [
+        "（對面有人想過來，才需要一條船。）"
+       ]
+      }
+     ],
+     "after": [
+      "（水慢、岸低、對面有人。）",
+      "（三樣都有的地方，就在步道中間那一段。）"
+     ],
+     "remind": [
+      "三個地方都在河濱步道旁邊，走慢一點就看得到。",
+      "你去看河，我顧攤子。我會少放一點茶葉。"
+     ]
+    },
+    {
+     "id": "ferry",
+     "flag": "culture_local_ferry",
+     "part": "消失的渡船頭",
+     "kind": "activity",
+     "activity": "local-ferry",
+     "place": "local-ferry-view",
+     "label": "拿起相機",
+     "speaker": "景美溪邊",
+     "goal": "用時光相機看河岸",
+     "hint": "河濱步道中間，靠水的那一側",
+     "intro": [
+      "（水慢，岸低，對面看得到房子。）",
+      "（你把相機舉起來，對準河面。）"
+     ],
+     "outro": [
+      "（滑回今天，船就不見了。）",
+      "（可是等船的人，好像還在那裡聊天。）",
+      "（這裡大概就是單子上的「渡船頭」。只能說大概，河會改變的。）"
+     ],
+     "remind": [
+      "在河濱步道中間，靠水的那一側。",
+      "船夫要找地方停船，你要找地方站。"
+     ]
+    },
+    {
+     "id": "route",
+     "flag": "culture_local_route",
+     "part": "一包茶進城",
+     "kind": "activity",
+     "activity": "local-route",
+     "place": "local-ferry-view",
+     "label": "攤開單子",
+     "speaker": "茶葉運送單",
+     "goal": "把運送單補完",
+     "hint": "就在河邊，把四格排好",
+     "intro": [
+      "（你把運送單攤在膝蓋上。）",
+      "（現在每一格長什麼樣子，都想得出來了。）"
+     ],
+     "outro": [
+      "（四格都接起來了。單子背面，還有一行字。）",
+      "（「有兩籃茶放在堤防上。我挑到一半，腰說不要。」）",
+      "（「可以的話，幫我挑回來。阿茶。」）"
+     ],
+     "remind": [
+      "單子要在河邊看，才想得起來喔。"
+     ]
+    },
+    {
+     "id": "carry",
+     "flag": "culture_local_carry",
+     "part": "一包茶進城",
+     "kind": "activity",
+     "activity": "local-carry",
+     "place": "local-levee",
+     "label": "挑起來",
+     "speaker": "堤防上",
+     "goal": "把茶挑回茶攤",
+     "hint": "河堤步道上，有一支扁擔",
+     "intro": [
+      "（一支扁擔，兩籃茶。旁邊壓著一張紙條。）",
+      "（「路會晃，人不要慌。」）",
+      "（你把扁擔放上肩膀，眼前的路，變成以前的樣子。）"
+     ],
+     "outro": [
+      "（你張開眼睛，又回到堤防上。）",
+      "（兩籃茶還在，肩膀有一點痠。）",
+      "（以前的人，每一包茶都是這樣走進城裡的吧。）"
+     ],
+     "remind": [
+      "扁擔在河堤步道上面，紅色那條路。",
+      "挑的時候慢慢來，雞會跟著你走。不要問我為什麼知道。"
+     ]
+    },
+    {
+     "id": "make",
+     "flag": "culture_local_make",
+     "part": "一杯茶",
+     "kind": "activity",
+     "activity": "local-make",
+     "place": "local-acha",
+     "label": "做茶",
+     "goal": "跟阿茶一起做茶",
+     "hint": "茶挑到了，回指南路的茶攤",
+     "intro": [
+      "你真的挑回來了！我的腰替我謝謝你。",
+      "路線補完了，可是這些還只是葉子，不是茶。",
+      "來，六個動作。做錯也沒關係，只是味道會很有個性。"
+     ],
+     "outro": [
+      "這是你做的茶，全世界只有這一份。",
+      "好，第一泡。你要泡給誰喝？",
+      "（你看了看她手上的空杯子。）"
+     ]
+    },
+    {
+     "id": "pour",
+     "flag": "culture_local_pour",
+     "part": "一杯茶",
+     "kind": "activity",
+     "activity": "local-pour",
+     "place": "local-acha",
+     "label": "泡茶",
+     "goal": "泡第一杯茶",
+     "hint": "想好要給誰喝了嗎",
+     "intro": [
+      "……我？",
+      "我在這裡，都是泡給別人喝。",
+      "還沒有人泡給我過。"
+     ],
+     "outro": [
+      "……再一杯。",
+      "我決定了。這個味道，要好好收起來。"
+     ]
+    },
+    {
+     "id": "tin",
+     "flag": "culture_local_tin",
+     "part": "一杯茶",
+     "kind": "activity",
+     "activity": "local-tin",
+     "place": "local-acha",
+     "label": "選茶罐",
+     "goal": "幫你的茶挑一個罐子",
+     "hint": "阿茶畫了四種圖案",
+     "intro": [
+      "這麼特別的茶，要有自己的罐子。",
+      "我畫了四種圖案。你挑一個，就放在攤子最前面。"
+     ],
+     "outro": [
+      "放好了！以後每個來喝茶的人，都會先看到它。"
+     ],
+     "outroLook": [
+      193.8,
+      2.1,
+      15.4,
+      191.9,
+      1.2,
+      12
+     ]
+    },
+    {
+     "id": "done",
+     "flag": "culture_local_done",
+     "part": "一杯茶",
+     "kind": "talk",
+     "place": "local-acha",
+     "goal": "聽阿茶把話說完",
+     "hint": "運送單的最後，還有一格",
+     "closing": true,
+     "lines": [
+      "運送單最後面，我加了一格。",
+      "茶園、山路、渡船頭、市集。然後，是你。",
+      "船沒有了，可是這條路，今天又有人走了一次。",
+      "以後有人問我渡船頭在哪裡，我就說，去河邊，學船夫看河。",
+      "這個給你，木柵旅人。",
+      "下次來，換我泡給你。……我會泡淡一點。"
+     ]
+    }
+   ],
+   "closing": {
+    "stamp": "木柵旅人",
+    "facts": [
+     "景美溪以前有渡船。早期的渡船頭，在今天的渡賢橋附近，船會開到對岸的打鐵寮。",
+     "後來渡船頭被大水沖壞，搬到今天的道南橋附近。指南路二段 96 巷，老人家還叫它「渡船巷」。",
+     "1935 年，指南宮出錢蓋了第一座道南橋，讓上山的香客好走。後來改成拱橋，再改成水泥橋。",
+     "《文山區志》記載，木柵的茶農張迺妙去過福建安溪，把鐵觀音茶苗帶回來種。",
+     "包種茶和鐵觀音，前面都是曬、搖、炒、揉。鐵觀音還要包在布裡反覆揉，用小火慢慢烘。"
+    ],
+    "photos": [
+     "local-ferry#boat",
+     "local-ferry#main",
+     "local-bridge#card",
+     "local-tea#farm",
+     "local-tea#card"
+    ],
+    "photo": "local-ferry#card",
+    "fiction": "阿茶是虛構的。茶攤、運送單、送茶的路線、那幾隻雞都是編的。渡口、茶園、市集是示意圖，做茶的步驟也簡化過。",
+    "sources": [
+     {
+      "title": "河濱公園沿革和 29 個河濱公園介紹：道南河濱公園",
+      "publisher": "臺北市政府工務局水利工程處",
+      "date": "2021-03-26",
+      "url": "https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=68495F0579AC8882&sms=3A0FD6D3764BFBA7"
+     },
+     {
+      "title": "文山區志 卷四 經濟篇",
+      "publisher": "臺北市文山區公所",
+      "date": "",
+      "url": "https://www-ws.gov.taipei/Download.ashx?u=LzAwMS9VcGxvYWQvcHVibGljL01NTy8vV1NETy9ib29rNC5wZGY%3D&n=Ym9vazQucGRm"
+     },
+     {
+      "title": "鐵觀音茶的製程與品質特性",
+      "publisher": "茶業改良場（國家文化記憶庫）",
+      "date": "2006-12",
+      "url": "https://tcmb.culture.tw/zh-tw/detail?id=343865&indexCode=Culture_Object"
+     },
+     {
+      "title": "各種台灣茶葉發酵及烘焙程度",
+      "publisher": "農業部農業知識入口網",
+      "date": "2008-10-30",
+      "url": "https://kmweb.moa.gov.tw/knowledge_view.php?id=2422"
+     }
+    ]
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "culture-local-acha",
+   "place": "local-acha",
+   "name": "阿茶",
+   "tag": "阿茶．地方文化志工",
+   "title": "地方文化志工．阿茶",
+   "chapters": [
+    "local"
+   ],
+   "look": {
+    "top": "#4F8A63",
+    "pants": "#6B5A48",
+    "hair": "#3A2C28",
+    "hairStyle": "long",
+    "glasses": "#8A5A3C",
+    "bag": "#C69B3C"
+   },
+   "shout": [
+    "喝茶喔！這杯比較淡！",
+    "有人看到渡船頭嗎？"
+   ],
+   "idle": [
+    [
+     "有人說我的茶太濃，喝完三天睡不著。",
+     "我說不客氣，期中考加油。"
+    ],
+    [
+     "往山裡走，就是種茶的貓空。",
+     "一樣的葉子，每個人做起來都不一樣。"
+    ],
+    [
+     "地圖要看兩張，今天的跟以前的。",
+     "中間不一樣的地方，就是故事。"
+    ]
+   ],
+   "doneIdle": [
+    [
+     "今天有三個人問我那罐茶是誰做的。",
+     "我說，一個很會挑扁擔的人。"
+    ],
+    [
+     "剛剛有個小朋友問我，為什麼是「渡船巷」，沒有船。",
+     "我講了二十分鐘。他只問了一次。"
+    ],
+    [
+     "我今天泡的這杯，真的有比較淡。",
+     "……好啦，只淡一點點。"
+    ]
+   ]
+  }
+ ],
+ "places": {
+  "local-acha": {
+   "room": null,
+   "x": 189.9,
+   "y": 0,
+   "z": 12.7,
+   "r": 2.4,
+   "name": "道南橋前的茶攤",
+   "face": 0,
+   "checked": true
+  },
+  "local-leaf": {
+   "room": null,
+   "x": 201.4,
+   "y": 0,
+   "z": -13,
+   "r": 1.8,
+   "name": "河濱步道",
+   "look": [
+    200.6,
+    2.6,
+    -9.4,
+    207,
+    -0.4,
+    -14.6
+   ],
+   "checked": true
+  },
+  "local-egret": {
+   "room": null,
+   "x": 196.6,
+   "y": 0,
+   "z": -49.4,
+   "r": 1.8,
+   "name": "河濱步道",
+   "look": [
+    195.6,
+    2.3,
+    -45.6,
+    203.4,
+    0,
+    -50.4
+   ],
+   "checked": true
+  },
+  "local-bridge-view": {
+   "room": null,
+   "x": 200.4,
+   "y": 0,
+   "z": -1.6,
+   "r": 1.8,
+   "name": "河濱步道",
+   "look": [
+    199.4,
+    3.4,
+    -7.4,
+    213,
+    0.6,
+    17
+   ],
+   "checked": true
+  },
+  "local-ferry-view": {
+   "room": null,
+   "x": 197.6,
+   "y": 0,
+   "z": -33.6,
+   "r": 2.2,
+   "name": "景美溪邊",
+   "view": [
+    197.5,
+    2.6,
+    -36,
+    223,
+    0.2,
+    -82
+   ],
+   "checked": true
+  },
+  "local-levee": {
+   "room": null,
+   "x": 185.5,
+   "y": 2,
+   "z": -12,
+   "r": 2,
+   "name": "河堤步道",
+   "look": [
+    183.6,
+    4.1,
+    -7.2,
+    186.7,
+    2.35,
+    -10.9
+   ],
+   "checked": true
+  }
+ },
+ "cards": [
+  {
+   "id": "LOCAL-01",
+   "category": "地景",
+   "title": "渡船頭",
+   "tag": "史實",
+   "photo": "local-ferry#card",
+   "rumor": "聽說景美溪邊，以前有人撐船載大家過河。",
+   "reveal": [
+    "culture_local_ferry"
+   ],
+   "deep": [
+    "culture_local_done"
+   ],
+   "found": [
+    "還沒有橋的時候，過景美溪要搭渡船。",
+    "早期的渡船頭，在今天的渡賢橋附近，位置只知道大概。"
+   ],
+   "deepText": [
+    "渡船頭被大水沖壞之後，搬到今天的道南橋附近。",
+    "指南路二段 96 巷，老人家還叫它「渡船巷」。",
+    "「木柵」這個名字，跟早期漢人來開墾時圍的木柵欄有關。",
+    "在那之前，這片土地就有原住民族生活。"
+   ],
+   "sources": [
+    {
+     "title": "河濱公園沿革和 29 個河濱公園介紹：道南河濱公園",
+     "publisher": "臺北市政府工務局水利工程處",
+     "date": "2021-03-26",
+     "url": "https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=68495F0579AC8882&sms=3A0FD6D3764BFBA7"
+    }
+   ],
+   "related": [
+    {
+     "id": "LOCAL-02",
+     "why": "有了橋，渡船才慢慢休息。"
+    },
+    {
+     "id": "BLD-004",
+     "why": "一座橋不見了，一個渡口也不見了。"
+    }
+   ]
+  },
+  {
+   "id": "LOCAL-02",
+   "category": "建築",
+   "title": "道南橋",
+   "tag": "史實",
+   "photo": "local-bridge#card",
+   "rumor": "聽說有一座橋，是為了讓香客上山才蓋的。",
+   "reveal": [
+    "culture_local_clues_bridge"
+   ],
+   "deep": [
+    "culture_local_done"
+   ],
+   "found": [
+    "1935 年，指南宮出錢蓋了第一座道南橋。",
+    "上山拜拜的人，不用再等船。"
+   ],
+   "deepText": [
+    "後來改成拱橋，再改成現在的水泥橋。",
+    "1984 年 8 月，道南橋拓建完成通車。",
+    "橋旁邊，還有給人和腳踏車走的木棧道。"
+   ],
+   "sources": [
+    {
+     "title": "河濱公園沿革和 29 個河濱公園介紹：道南河濱公園",
+     "publisher": "臺北市政府工務局水利工程處",
+     "date": "2021-03-26",
+     "url": "https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=68495F0579AC8882&sms=3A0FD6D3764BFBA7"
+    },
+    {
+     "title": "臺北市文山區公所：大事記",
+     "publisher": "臺北市文山區公所",
+     "date": "2026-12-14",
+     "url": "https://wsdo.gov.taipei/cp.aspx?n=3D33E9D6085135B8"
+    }
+   ],
+   "related": [
+    {
+     "id": "LOCAL-01",
+     "why": "橋的一頭，就是以前的渡船頭。"
+    }
+   ]
+  },
+  {
+   "id": "LOCAL-03",
+   "category": "生活",
+   "title": "鐵觀音",
+   "tag": "史實",
+   "photo": "local-tea#card",
+   "rumor": "聽說有一種茶，要包在布裡揉很多次。",
+   "reveal": [
+    "culture_local_make"
+   ],
+   "deep": [
+    "culture_local_done"
+   ],
+   "found": [
+    "曬、搖、炒、揉，再包進布裡，揉成緊緊一粒。",
+    "最後用小火慢慢烘，香味才會變濃。"
+   ],
+   "deepText": [
+    "《文山區志》記載，茶農張迺妙把茶苗從福建安溪帶回木柵。",
+    "文山包種茶是一條一條的，喝起來有花香。",
+    "名字怎麼來，《文山區志》寫了兩種傳說。傳說就是傳說。"
+   ],
+   "sources": [
+    {
+     "title": "鐵觀音茶的製程與品質特性",
+     "publisher": "茶業改良場（國家文化記憶庫）",
+     "date": "2006-12",
+     "url": "https://tcmb.culture.tw/zh-tw/detail?id=343865&indexCode=Culture_Object"
+    },
+    {
+     "title": "台灣特色茶製造法及特色（6）鐵觀音茶",
+     "publisher": "茶業改良場（國家文化記憶庫）",
+     "date": "2006",
+     "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Object&id=226593"
+    },
+    {
+     "title": "國產農漁畜產品教材：茶",
+     "publisher": "農業部茶及飲料作物改良場",
+     "date": "2024-09",
+     "url": "https://fae.moa.gov.tw/redirect_files.php?id=40383"
+    },
+    {
+     "title": "文山區志 卷四 經濟篇",
+     "publisher": "臺北市文山區公所",
+     "date": "",
+     "url": "https://www-ws.gov.taipei/Download.ashx?u=LzAwMS9VcGxvYWQvcHVibGljL01NTy8vV1NETy9ib29rNC5wZGY%3D&n=Ym9vazQucGRm"
+    }
+   ],
+   "related": [
+    {
+     "id": "LOCAL-01",
+     "why": "遊戲裡，這包茶就是從渡船頭過河的。"
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "local-ferry": {
+   "type": "frame",
+   "kicker": "時光相機",
+   "title": "景美溪",
+   "hint": "把河面移進虛線框。",
+   "past": "local-ferry",
+   "aim": {
+    "hint": "拖曳畫面，讓河面流進虛線裡。",
+    "ready": "對準了，按快門！",
+    "miss": [
+     "拍到一棟大樓。再靠近虛線一點。",
+     "拍到一隻鳥。再靠近虛線一點。",
+     "拍到自己的影子。慢慢來。"
+    ],
+    "points": [
+     [
+      223,
+      0.2,
+      -82
+     ]
+    ],
+    "into": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "k": 430,
+    "from": [
+     -0.45,
+     0.2
+    ],
+    "outline": [
+     [
+      [
+       199.69,
+       0,
+       -58.1
+      ],
+      [
+       198.98,
+       0,
+       -68.87
+      ],
+      [
+       198.28,
+       0,
+       -79.84
+      ],
+      [
+       197.75,
+       0,
+       -91.01
+      ],
+      [
+       197.61,
+       0,
+       -102.36
+      ]
+     ],
+     [
+      [
+       224.45,
+       0,
+       -59.64
+      ],
+      [
+       223.73,
+       0,
+       -70.56
+      ],
+      [
+       223.03,
+       0,
+       -81.28
+      ],
+      [
+       222.54,
+       0,
+       -91.82
+      ],
+      [
+       222.41,
+       0,
+       -102.2
+      ]
+     ]
+    ]
+   },
+   "slide": {
+    "hint": "按住把手往左滑，回到以前。",
+    "done": "有船！還有人在排隊。",
+    "after": "拖曳畫面，看看渡口的四周。"
+   },
+   "done": "找到渡船頭了。",
+   "doneLabel": "收起相機"
+  },
+  "local-route": {
+   "type": "timeline",
+   "kicker": "木柵時光旅行",
+   "title": "一包茶怎麼進城",
+   "hint": "從山上排到城裡。點兩張，就會交換。",
+   "answer": [
+    "farm",
+    "path",
+    "ferry",
+    "market"
+   ],
+   "start": [
+    "ferry",
+    "market",
+    "farm",
+    "path"
+   ],
+   "cards": {
+    "farm": {
+     "title": "茶園",
+     "clue": "葉子剛剛離開茶樹。",
+     "year": "第 1 站",
+     "photo": "local-tea#farm",
+     "nudge": "最前面那一站，茶還長在樹上。"
+    },
+    "path": {
+     "title": "山路",
+     "clue": "用挑的，一階一階往下走。",
+     "year": "第 2 站",
+     "photo": "local-tea#path",
+     "nudge": "採好了，要先從山上挑下來。"
+    },
+    "ferry": {
+     "title": "渡船頭",
+     "clue": "前面是河，沒有橋。",
+     "year": "第 3 站",
+     "photo": "local-ferry#boat",
+     "nudge": "走到河邊，才需要船。"
+    },
+    "market": {
+     "title": "市集",
+     "clue": "有人在喊：喝茶喔！",
+     "year": "第 4 站",
+     "photo": "local-tea#market",
+     "nudge": "有人來買，就是最後一站。"
+    }
+   },
+   "done": "四格都接起來了。",
+   "doneLabel": "翻到背面"
+  },
+  "local-carry": {
+   "type": "local-carry",
+   "kicker": "木柵時光旅行",
+   "title": "路會晃，人不慌",
+   "hint": "往左歪就按右邊，往右歪就按左邊。",
+   "start": "扁擔有一點晃。先走走看。",
+   "go": "出發",
+   "legs": [
+    {
+     "at": 0,
+     "name": "山路",
+     "say": "下山囉。一階一階來。"
+    },
+    {
+     "at": 0.38,
+     "name": "渡船",
+     "say": "上船了。這次是船在晃。"
+    },
+    {
+     "at": 0.66,
+     "name": "老街",
+     "say": "到街上了。人好多，借過借過。"
+    }
+   ],
+   "spill": [
+    "掉了幾片茶葉。……一隻雞跟上來了。",
+    "又掉了一點。雞叫了牠的朋友。",
+    "好了，現在是一支隊伍。"
+   ],
+   "after": [
+    "一片都沒有掉。雞很失望。",
+    "有一隻雞，陪你走完全程。",
+    "兩隻雞，走在你後面，很有規矩。",
+    "你帶著一整隊的雞，走進市集。"
+   ],
+   "easy": "不會晃，按「走一段」就好。",
+   "step": "走一段",
+   "done": "茶，送到了。",
+   "doneLabel": "放下扁擔"
+  },
+  "local-make": {
+   "type": "local-hands",
+   "scene": "local-table",
+   "view": "make",
+   "kicker": "木柵時光旅行",
+   "title": "六個動作做茶",
+   "hint": "照著畫面上的箭頭動一動。",
+   "doneLabel": "裝起來",
+   "stages": [
+    {
+     "id": "sun",
+     "name": "曬",
+     "title": "日光萎凋",
+     "hint": "用手指把葉子撥開，讓它們曬太陽。",
+     "verb": "撥開",
+     "say": "剛採的葉子很有精神，先讓它們躺平。",
+     "after": "軟下來了。像週一早上的我。"
+    },
+    {
+     "id": "shake",
+     "name": "搖",
+     "title": "室內萎凋、攪拌",
+     "hint": "左右輕輕搖，葉子的邊邊會變紅。",
+     "verb": "搖一搖",
+     "say": "搬進屋子裡，搖一搖，讓它休息，再搖一搖。",
+     "after": "聞到了嗎？花香就是這時候來的。",
+     "hard": "太用力了，有一片飛到我頭上。"
+    },
+    {
+     "id": "fire",
+     "name": "炒",
+     "title": "炒菁",
+     "hint": "往上滑，把葉子翻起來。覺得好了就起鍋。",
+     "verb": "翻一下",
+     "stop": "起鍋",
+     "say": "用熱讓它停下來。什麼時候起鍋，你決定。",
+     "early": "還很綠耶。沒關係，很有精神。",
+     "right": "剛剛好！香氣停在最香的地方。",
+     "late": "……有一點地瓜的味道。我喜歡。"
+    },
+    {
+     "id": "roll",
+     "name": "揉",
+     "title": "揉捻",
+     "hint": "在茶葉上畫圈圈，把它揉捲。",
+     "verb": "揉一圈",
+     "say": "趁熱揉，葉子就會自己捲起來。",
+     "after": "到這裡直接烘乾，一條一條的，就像文山包種茶。"
+    },
+    {
+     "id": "ball",
+     "name": "包",
+     "title": "初乾、包布團揉",
+     "hint": "一下一下按，把茶葉包成緊緊的球。",
+     "verb": "按下去",
+     "say": "我們要做鐵觀音。先烘半乾，再用布包起來揉。",
+     "after": "打開看，變成一粒一粒的了！"
+    },
+    {
+     "id": "bake",
+     "name": "烘",
+     "title": "再乾、慢慢烘",
+     "hint": "按住，讓小火慢慢烘。放開就停。",
+     "verb": "按住烘",
+     "stop": "可以了",
+     "say": "最後一步。小火、慢慢來，香氣會自己變濃。",
+     "early": "很清爽，像剛下過雨。",
+     "right": "就是這個香！隔壁的人都走過來了。",
+     "late": "很濃。……跟我泡的一樣濃。"
+    }
+   ],
+   "names": {
+    "early": "清爽的",
+    "right": "剛剛好的",
+    "late": "很有個性的"
+   },
+   "done": "你做好了一份茶。"
+  },
+  "local-pour": {
+   "type": "local-hands",
+   "scene": "local-table",
+   "view": "pour",
+   "kicker": "木柵時光旅行",
+   "title": "泡給阿茶喝",
+   "hint": "按住倒茶，到線就放開。",
+   "doneLabel": "再倒一杯",
+   "stages": [
+    {
+     "id": "pour",
+     "name": "倒",
+     "title": "倒茶",
+     "hint": "按住，慢慢倒。倒到杯子上的線就放開。",
+     "verb": "按住倒",
+     "say": "她把杯子放得好正，坐得好直。",
+     "few": "再一點點。她很有耐心。",
+     "right": "剛剛好，一滴都沒有灑。",
+     "over": "滿出來了。她說，茶盤就是為了這個。"
+    },
+    {
+     "id": "drink",
+     "name": "喝",
+     "title": "請喝茶",
+     "hint": "把杯子推過去給她。",
+     "verb": "請喝茶",
+     "say": "（她兩隻手捧著杯子，先聞了一下。）",
+     "taste": {
+      "early": "「有山上的味道。早上那種。」",
+      "right": "「……這個味道，我想記住。」",
+      "late": "「哇，這個有脾氣。跟我阿嬤一樣。」"
+     }
+    }
+   ],
+   "done": "原來被泡茶，是這種感覺。"
+  },
+  "local-tin": {
+   "type": "choose",
+   "kicker": "木柵時光旅行",
+   "title": "挑一個茶罐",
+   "hint": "挑一個圖案，裝你做的茶。",
+   "stamp": "我的茶罐",
+   "go": "就是這一罐",
+   "options": [
+    {
+     "id": "boat",
+     "title": "渡船",
+     "text": "慢慢划，會到的",
+     "photo": "local-tins#boat",
+     "after": "下次過河，記得以前這裡有船。"
+    },
+    {
+     "id": "egret",
+     "title": "白鷺鷥",
+     "text": "站著發呆也很好",
+     "photo": "local-tins#egret",
+     "after": "牠一定以為這罐裝的是魚。"
+    },
+    {
+     "id": "leaf",
+     "title": "一心兩葉",
+     "text": "最嫩的那一小枝",
+     "photo": "local-tins#leaf",
+     "after": "每一杯茶，都是從這麼小開始的。"
+    },
+    {
+     "id": "hen",
+     "title": "跟隊的雞",
+     "text": "走到哪，跟到哪",
+     "photo": "local-tins#hen",
+     "after": "牠跟了你一路，應該要有名字。"
+    }
+   ],
+   "done": "貼上去了。",
+   "doneLabel": "放上攤子"
+  }
+ }
+}

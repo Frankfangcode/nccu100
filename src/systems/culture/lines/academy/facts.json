@@ -1,0 +1,20 @@
+{
+ "_說明": "學院探索用到的史實。查核過的網址 → 發表日期；years 是文字裡出現的年份。每一句對到哪個來源，看 README.md。",
+ "sources": {
+  "https://arxiv.org/abs/cond-mat/9805158": "1997-07",
+  "https://landeconomics.nccu.edu.tw/PageDoc?fid=4476": "",
+  "https://psy.nccu.edu.tw/PageDoc?fid=2877": "",
+  "https://www.lib.nccu.edu.tw/p/404-1000-567.php?Lang=zh-tw": ""
+ },
+ "years": [
+  1997,
+  2015
+ ],
+ "measures": [
+  "0 公尺",
+  "27 公尺",
+  "66 公尺",
+  "93 公尺",
+  "37 公尺"
+ ]
+}

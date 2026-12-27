@@ -1,0 +1,31 @@
+/* 紙箱小山：外框和機身借時光相機的（camera.css），這裡只有三個辦法的按鈕 */
+.eco-md .cu-hint{min-height:22px}
+.eco-md.mute .cu-hint{min-height:74px}
+.eco-md .cu-foot{display:flex;justify-content:center;align-items:center;min-height:66px;padding:9px 12px;margin-top:8px}
+.eco-md .cu-foot .cu-btn{min-width:min(230px,60vw);min-height:48px}
+.md-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.md-chip{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:76px;padding:6px 4px 7px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);box-shadow:0 3px 0 rgba(42,44,74,.32);color:var(--ink);font:inherit}
+.md-chip[hidden]{display:none}
+.eco-md[data-phase=done] .md-tray{grid-template-columns:minmax(0,180px);justify-content:center}
+.md-chip:only-child,.md-chip:disabled{opacity:1}
+.md-chip svg{width:38px;height:38px}
+.md-chip b{font-size:14px;font-weight:900;line-height:18px;white-space:nowrap}
+.md-chip.on{background:#FFE9AE;border-width:3px;padding:5px 3px 6px;transform:translateY(-3px);box-shadow:0 6px 0 rgba(42,44,74,.3)}
+.md-chip.seen::after{content:"看過了";position:absolute;right:-3px;top:-8px;padding:0 6px;border:2px solid var(--ink);border-radius:9px;background:#74AD55;color:#fff;font-size:11px;font-weight:900;line-height:16px}
+.md-chip:focus-visible{outline:3px solid #2D4F9E;outline-offset:2px}
+.eco-md .cam-frame .cu-stamp{right:14px;top:14px}
+@media (orientation:landscape){
+  .md-tray{margin-top:10px}
+  .eco-md .cu-foot{min-height:70px!important;padding:10px}
+  .eco-md .cu-foot .cu-btn{min-width:0;width:100%}
+  .eco-md.mute .cu-hint{min-height:0}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .md-chip{min-height:58px;padding:3px 2px 4px}
+  .md-chip svg{width:26px;height:26px}
+  .md-chip b{font-size:12px;line-height:15px}
+  .md-chip.on{padding:2px 1px 3px}
+  .eco-md .cu-foot{min-height:58px!important;padding:6px;margin-top:6px}
+}
+@media (min-width:1000px) and (min-height:521px){.md-chip{min-height:96px}.md-chip svg{width:48px;height:48px}.md-chip b{font-size:16px;line-height:22px}}
+@media (prefers-reduced-motion:reduce){.md-chip.on{transform:none}}

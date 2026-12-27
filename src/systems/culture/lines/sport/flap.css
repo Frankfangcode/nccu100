@@ -1,0 +1,41 @@
+/* 一起拍翅膀：上面一條標題，下面一顆大按鈕，中間留給 3D 的雄鷹 */
+body.cu-flapping>:not(#stage):not(#culture-sheet):not(script):not([role="alert"]){visibility:hidden!important}
+.cu-flap .cu-card{position:absolute!important;inset:0;display:block;pointer-events:none}
+.cu-flap button{pointer-events:auto}
+.cu-flap .fl-top{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);width:min(560px,calc(100% - 20px));transform:translateX(-50%);background:var(--j-paper,#ECE6D8);border:3px solid var(--j-ink,#2A2C4A);border-radius:18px;box-shadow:0 5px 0 rgba(42,44,74,.3)}
+.cu-flap .cu-head{padding:9px 10px 0 18px}
+.cu-flap .cu-hint{padding:0 18px 10px}
+.cu-flap .cu-main{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 226px);padding:0;overflow:visible}
+.cu-flap .cu-said{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 180px);transform:translateX(-50%);min-height:0;padding:5px 18px;border-radius:999px;background:rgba(255,253,246,.96);border:2.5px solid var(--j-ink,#2A2C4A);white-space:nowrap;max-width:calc(100% - 16px);font-size:16px}
+.cu-flap .cu-said:empty{display:none}
+.cu-flap .cu-said.pop{animation:flSay .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes flSay{from{transform:translate(-50%,8px);opacity:0}}
+.cu-flap .cu-foot{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);transform:translateX(-50%);padding:0}
+.fl-pips{display:flex;justify-content:center;gap:6px;transition:opacity .3s}
+.fl-pips.gone{opacity:0}
+.fl-pips i{width:34px;height:34px;padding:4px;border-radius:50%;background:rgba(255,253,246,.8);border:2px solid rgba(42,44,74,.45);box-sizing:border-box}
+.fl-pips i svg{display:block;width:100%;height:100%;opacity:.18}
+.fl-pips i.on{background:#FFD779;border:2px solid #2A2C4A;animation:flPip .32s cubic-bezier(.2,1.8,.4,1)}
+.fl-pips i.on svg{opacity:1}
+@keyframes flPip{from{transform:scale(.3)}}
+.fl-pad{position:relative;display:grid;place-items:center;min-width:132px;height:132px}
+.fl-ring{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px;box-sizing:border-box;border:6px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #2A2C4A,inset 0 0 0 3px #2A2C4A;pointer-events:none}
+.fl-pad.now .fl-ring{border-color:#FFD779}
+.cu-btn.fl-big{flex:none;flex-direction:column;gap:0;width:112px;height:112px;padding:6px;border-width:3px;border-radius:50%;font-size:21px;line-height:1.1;box-shadow:0 6px 0 rgba(42,44,74,.4);transition:width .2s,border-radius .2s}
+.cu-btn.fl-big svg{width:58px;height:54px;flex:none;margin-bottom:-4px}
+.fl-pad.now .fl-big{background:#FFD779;transform:scale(1.07)}
+.cu-btn.fl-big.wide{width:auto;min-width:176px;height:64px;padding:8px 26px;border-radius:32px}
+.cu-btn.fl-big.wide svg{display:none}
+.fl-pad.call .fl-ring{display:none}
+.fl-pad.call .fl-big{animation:flCall 1.1s ease-in-out infinite}
+.fl-pad .fl-big:disabled{visibility:hidden}
+@keyframes flCall{50%{box-shadow:0 6px 0 rgba(42,44,74,.4),0 0 0 9px rgba(255,215,121,.75)}}
+/* 橫拿的手機：按鈕放右下角，雄鷹在左邊 */
+@media (orientation:landscape) and (max-height:520px){
+  .cu-flap .fl-top{left:calc(env(safe-area-inset-left,0px) + 12px);width:min(400px,54%);transform:none}
+  .cu-flap .cu-foot{left:auto;right:calc(env(safe-area-inset-right,0px) + 54px);bottom:calc(env(safe-area-inset-bottom,0px) + 44px);transform:none}
+  .cu-flap .cu-main{left:auto;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 16px);bottom:auto;width:auto}
+  .cu-flap .cu-said{left:calc(env(safe-area-inset-left,0px) + 20px);right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:none}
+  @keyframes flSay{from{opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){.cu-flap *{animation:none!important;transition:none!important}}

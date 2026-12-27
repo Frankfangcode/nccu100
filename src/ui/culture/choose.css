@@ -1,0 +1,30 @@
+/* 選一個：攤在桌上的幾張卡。 */
+.desk-ch{--h:660px}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;padding:6px 6px 8px}
+.ch-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:110px;padding:8px;border:2.5px solid var(--j-ink);border-radius:12px;background:var(--j-card);box-shadow:0 4px 0 rgba(42,44,74,.28);text-align:center;transform:rotate(var(--tilt));transition:transform .18s cubic-bezier(.2,1.6,.4,1),box-shadow .18s}
+.ch-card :is(.cu-photo,.desk-paper){width:100%;border:2px solid var(--j-ink);border-radius:7px;overflow:hidden;pointer-events:none}
+.ch-words{display:grid;align-content:center;gap:3px;flex:1;padding:7px 2px 3px}
+.ch-words b{font:900 17px/1.4 "Noto Serif TC","Songti TC",serif}
+.ch-words small{font-size:13.5px;font-weight:700;line-height:1.45;color:var(--j-soft)}
+.ch-card em{position:absolute;right:-5px;top:-9px;padding:1px 8px;border:2px solid var(--j-ink);border-radius:7px;background:#FFF1C9;font-size:12px;font-style:normal;font-weight:900}
+.ch-card.on{z-index:2;transform:translateY(-6px) scale(1.03);box-shadow:0 0 0 4px var(--j-blue),0 10px 0 2px rgba(42,44,74,.22)}
+.ch-grid.one{display:flex;justify-content:center}
+.one .ch-card{width:min(86%,340px);transform:rotate(-1.4deg);box-shadow:0 6px 0 rgba(42,44,74,.28)}
+.one .ch-words b{font-size:22px}
+.one .ch-words small{font-size:15.5px}
+.one .cu-stamp{left:-14px;top:-16px;z-index:2;background:rgba(255,247,224,.94)}
+/* 只有字的卡：大一點，像一張一張的牌 */
+.ch-card:not(.pic){min-height:128px;padding:12px 8px}
+.ch-card:not(.pic) .ch-words{gap:7px}
+.ch-card:not(.pic) b{font-size:20px}
+/* 三張：直的畫面一張一排，圖在左邊 */
+@media (max-width:699px){
+  .ch-grid.n3:not(.one){grid-template-columns:1fr;gap:13px}
+  .n3:not(.one) .ch-card{min-height:96px}
+  .n3:not(.one) .ch-card.pic{flex-direction:row;align-items:center;gap:10px;text-align:left}
+  .n3:not(.one) .ch-card :is(.cu-photo,.desk-paper){flex:0 0 42%;width:auto}
+}
+@media (max-width:380px){.ch-card:not(.pic) b{font-size:18px}.ch-words b{font-size:15.5px}.ch-words small{font-size:12.5px}.ch-grid{gap:13px 11px}.one .ch-words b{font-size:20px}}
+@media (min-width:700px){.desk-ch{--h:520px}.ch-card:not(.pic){min-height:170px}.ch-grid{grid-template-columns:repeat(var(--n),minmax(0,250px));justify-content:center;gap:20px}}
+@media (min-width:1000px) and (min-height:640px){.desk-ch{--h:580px}.ch-card:not(.pic){min-height:230px}.ch-card:not(.pic) b{font-size:26px}.ch-words b{font-size:21px}.ch-words small{font-size:16px}.ch-grid{grid-template-columns:repeat(var(--n),minmax(0,280px));gap:26px}}
+@media (orientation:landscape) and (max-height:520px){.ch-words b{font-size:15px}.ch-words small{font-size:12.5px}.ch-card :is(.cu-photo,.desk-paper){max-height:118px;aspect-ratio:16/9!important}.one .ch-card{width:min(60%,430px);flex-direction:row;align-items:center;gap:12px}.one .ch-card .cu-photo{flex:0 0 52%}}

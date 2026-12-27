@@ -1,0 +1,61 @@
+{
+  "_說明": "百年展與結案卷宗。欄位說明在 src/ui/culture/exhibit.js 與 casefile.js 的開頭。",
+  "activities": {
+    "exhibit": {
+      "type": "exhibit",
+      "title": "失落的百年記憶",
+      "stamp": "百年記錄者",
+      "covers": [
+        { "art": "look", "photos": ["pavilion#lookup"], "name": "抬頭", "line": "八個面，放七段記憶，剩一面留給你。", "wall": "#2D4F9E" },
+        { "art": "hundred", "photos": ["plaque#card", "pavilion#card", "old-creek#top"], "name": "一百", "line": "一塊校牌、一座亭子、一條溪，站在一起剛好一百。", "wall": "#2A7F75" },
+        { "art": "hold", "photos": ["plaque#home"], "name": "接住", "line": "有人一直沒放手，我們才接得到。", "wall": "#A94B3A" }
+      ],
+      "notes": [
+        "我去找東西，結果一直遇到記得的人。",
+        "原來以前的人，也在這裡趕過下一堂課。",
+        "八角亭有幾個角？我現在可以講十分鐘。",
+        "謝謝你看到最後，咖啡請留在外面。"
+      ],
+      "talk": {
+        "hang": "有幾張歪了。點歪掉的那張，我來量。",
+        "fixed": ["正了。你看，氣泡在中間。", "這張剛剛歪 8 公釐。現在沒有了。", "呼吸順多了。"],
+        "late": "等一下。封面還歪 2 公釐。",
+        "straight": "這張是正的，不要動它。",
+        "level": "一次全正？你要不要來當志工？",
+        "all": "全部都正。可以開燈了。",
+        "open": "（大家很小聲地鼓掌）"
+      },
+      "default": { "cards": ["BLD-003", "HIS-001", "BLD-004"], "cover": 2, "note": 0 }
+    }
+  },
+  "cardPhotos": {
+    "BLD-001": "name-stone#card", "BLD-002": "siwei#card", "LOC-001": "creek-now#card", "BLD-003": "pavilion#card",
+    "BLD-004": "old-creek#bridge", "HIS-001": "plaque#card", "HIS-002": "memorial#card"
+  },
+  "casefile": {
+    "tone": { "m03": "quiet", "m04": "grand" },
+    "photo": { "m00": "doc:coffee", "m01": "pavilion#card", "m02": "old-creek#card", "m03": "hands#card", "m04": "plaque#home" },
+    "pictures": [
+      ["親自歸還", "plaque#home"],
+      ["大水.*沖走", "plaque#flood"],
+      ["校名碑", "name-stone#card"],
+      ["設計圖", "doc:blueprint"],
+      ["畢業紀念冊", "doc:yearbook"],
+      ["網球場", "pavilion#tennis"],
+      ["抬頭", "pavilion#lookup"],
+      ["噴水池", "old-garden#fountain"],
+      ["校區圖", "doc:maps"],
+      ["橋.*完工", "old-creek#bridge-new"],
+      ["橋.*拆除", "old-creek#gone"],
+      ["截彎取直", "old-creek#straight"],
+      ["四維道|井塘樓", "old-creek#top"],
+      ["犧牲", "memorial#flowers"],
+      ["決議興建", "doc:decide"],
+      ["5.5 公尺", "memorial#arch"],
+      ["落成", "memorial#card"],
+      ["展覽已經結束", "plaque#home"],
+      ["都是真的", ["pavilion#card", "old-creek#bridge", "plaque#card", "memorial#card"]],
+      ["校牌", "plaque#card"]
+    ]
+  }
+}

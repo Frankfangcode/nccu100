@@ -1,0 +1,38 @@
+/* 岔路口實驗：上面一條標題，下面一張紀錄紙，中間留給真的草地 */
+body.cu-lab-on>:not(#stage):not(#culture-sheet):not(script):not([role="alert"]){visibility:hidden!important}
+.cu-lab .cu-card{position:absolute!important;inset:0;display:block;pointer-events:none}
+.cu-lab button{pointer-events:auto}
+.cu-lab .lb-top{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);width:min(560px,calc(100% - 20px));transform:translateX(-50%);background:var(--j-paper,#ECE6D8);border:3px solid var(--j-ink,#2A2C4A);border-radius:18px;box-shadow:0 5px 0 rgba(42,44,74,.3)}
+.cu-lab .cu-head{padding:9px 10px 9px 18px}
+.cu-lab .lb-sheet{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(560px,calc(100% - 20px));box-sizing:border-box;transform:translateX(-50%);padding:12px 14px 14px;background:var(--j-paper,#ECE6D8);border:3px solid var(--j-ink,#2A2C4A);border-radius:18px;box-shadow:0 5px 0 rgba(42,44,74,.3);pointer-events:auto}
+.cu-lab .cu-hint{padding:0;min-height:0;text-align:center;font-size:16px;font-weight:900;line-height:24px;color:var(--j-ink,#2A2C4A)}
+.cu-lab .cu-main{padding:0;margin:8px 0 0;overflow:visible}
+.cu-lab .cu-said{min-height:46px;margin:6px 0 0;padding:0;display:grid;place-items:center;text-align:center;font-size:16px;font-weight:700;line-height:23px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.cu-lab .cu-foot{padding:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:50px}
+.cu-lab .cu-foot .cu-btn{flex:1 1 0;min-width:92px;min-height:48px;padding:6px 8px;font-size:17px}
+.cu-lab .cu-foot .cu-btn.gold{flex-basis:100%}
+.lb-rows{display:grid;gap:6px}
+.lb-row{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:#FFFDF6;border:2px solid rgba(42,44,74,.35)}
+.lb-row b{font-size:16px;font-weight:900;white-space:nowrap}
+.lb-row b::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid #2A2C4A;border-radius:3px;background:#C8AA76;vertical-align:-1px}
+.lb-row.paved b::before{background:#E6E5E0;border-radius:50%}
+.lb-row strong{font-size:24px;font-weight:900;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.lb-pips{display:flex;gap:4px}
+.lb-pips i{flex:1 1 0;max-width:26px;height:20px;box-sizing:border-box;border:2px solid rgba(42,44,74,.28);border-radius:6px}
+.lb-pips i.on{background:#F2B93B;border-color:#2A2C4A;animation:lbPip .3s cubic-bezier(.2,1.8,.4,1)}
+.lb-row.paved .lb-pips i.on{background:#8FB4CF}
+@keyframes lbPip{from{transform:scale(.3)}}
+/* 做過的實驗：一張一張小紙條，字比顏色清楚 */
+.lb-log{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 82px);width:min(560px,calc(100% - 20px));transform:translateX(-50%);display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.lb-log span{padding:3px 11px 4px;background:#FFE27A;border:2px solid #2A2C4A;border-radius:6px;font-size:14px;font-weight:900;color:#2A2C4A;box-shadow:0 2px 0 rgba(42,44,74,.3);rotate:-1deg;animation:lbPip .3s cubic-bezier(.2,1.5,.4,1)}
+.lb-log span:nth-child(even){rotate:1.2deg}
+.lb-rain{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:repeating-linear-gradient(102deg,transparent 0 21px,rgba(214,232,244,.5) 21px 22.5px,transparent 22.5px 47px);background-size:100% 220px;-webkit-mask-image:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 60px);mask-image:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 60px)}
+.lb-rain.on{opacity:1;animation:lbRain .5s linear infinite}
+@keyframes lbRain{to{background-position:-46px 220px}}
+@media (orientation:landscape) and (max-height:520px){
+  .cu-lab .lb-top{left:calc(env(safe-area-inset-left,0px) + 12px);width:min(330px,42%);transform:none}
+  .cu-lab .lb-sheet{left:auto;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;width:min(370px,46%);max-height:calc(100% - 20px);overflow:auto;transform:none}
+  .lb-log{left:calc(env(safe-area-inset-left,0px) + 12px);width:min(330px,42%);transform:none;justify-content:flex-start}
+}
+@media (max-width:380px){.lb-row{grid-template-columns:84px minmax(0,1fr) 34px;gap:6px;padding:4px 8px}.cu-lab .cu-foot .cu-btn{font-size:16px;min-width:88px}}
+@media (prefers-reduced-motion:reduce){.cu-lab *{animation:none!important;transition:none!important}}

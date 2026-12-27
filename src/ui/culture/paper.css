@@ -1,0 +1,4 @@
+/* 紙條、公文、菜單。字的大小由放的地方決定 */
+.desk-paper{display:flex;flex-direction:column;gap:3px;padding:9px 11px;background:#FFFDF3 repeating-linear-gradient(#0000 0 21px,#E6DFC9 21px 22px);font:700 13px/22px "Noto Serif TC","Songti TC",serif;text-align:left;color:var(--j-ink)}
+.desk-paper b{font-size:15px;font-weight:900}
+.desk-paper small{margin-top:auto;font-size:12px;text-align:right;color:#A8372B}

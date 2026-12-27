@@ -1,0 +1,1075 @@
+{
+ "chapters": [
+  {
+   "id": "history",
+   "side": true,
+   "kicker": "支線",
+   "title": "從紅紙廊到指南山",
+   "requires": [],
+   "summary": "以真在做一本立體書，講學校搬過的家。最前面幾頁都是空白，她手上只有一把舊鑰匙，和一張寫著「紅紙廊」的紙條。",
+   "steps": [
+    {
+     "id": "asked",
+     "flag": "culture_history_asked",
+     "part": "一把舊鑰匙",
+     "kind": "talk",
+     "place": "history-yizhen",
+     "goal": "問問搬箱子的以真",
+     "hint": "噴水池前的草地，一張長桌子旁邊",
+     "lines": [
+      "同學，借過一下，箱子很重。",
+      "……其實是空的。我上禮拜搬宿舍，搬到有陰影。",
+      "我叫以真，校史志工，在替百年展做一本立體書。",
+      "可是最前面幾頁都是空白。我手上只有這兩樣。",
+      "（一把舊鑰匙，和一張紙條，寫著「紅紙廊」。）",
+      "你要不要陪我，把學校以前的家找回來？"
+     ],
+     "choices": {
+      "options": [
+       "好，從哪裡找",
+       "等一下再說"
+      ],
+      "accept": 0,
+      "decline": [
+       "沒關係，學校搬過那麼多次家，不差這一下。",
+       "我先把箱子折好。"
+      ]
+     },
+     "after": [
+      "太好了。紅紙廊，我本來以為是貼滿紅紙的走廊。",
+      "我找了兩個禮拜，還拿鑰匙試了 43 扇門。",
+      "警衛伯伯現在看到我，都會先跟我揮手。",
+      "先看看附近吧。聽說有幾個名字，是從南京來的。"
+     ]
+    },
+    {
+     "id": "names",
+     "flag": "culture_history_names",
+     "part": "一把舊鑰匙",
+     "kind": "find",
+     "need": 3,
+     "found": "找到一個名字",
+     "label": "看一看",
+     "speaker": "噴水池旁",
+     "goal": "找南京來的名字",
+     "hint": "噴水池兩邊的樓，還有一張海報",
+     "items": [
+      {
+       "id": "zhixi",
+       "place": "history-zhixi",
+       "label": "看門口",
+       "speaker": "志希樓",
+       "lines": [
+        "（門上的字，要從右邊唸過來：志希樓。）",
+        "（「志希」是羅家倫的字。1927 年學校在南京籌備，他是委員。）"
+       ],
+       "after": [
+        "（一個南京的名字，寫在木柵的門上。）"
+       ]
+      },
+      {
+       "id": "guofu",
+       "place": "history-guofu",
+       "label": "看門口",
+       "speaker": "果夫樓",
+       "lines": [
+        "（對面這一棟，叫果夫樓。）",
+        "（陳果夫在南京的時候，當過學校的總務主任。）"
+       ],
+       "after": [
+        "（兩個名字，隔著噴水池面對面。）"
+       ]
+      },
+      {
+       "id": "poster",
+       "place": "history-poster",
+       "label": "看海報",
+       "speaker": "舊海報",
+       "lines": [
+        "（一張社團研習營的海報，營隊的名字就叫「紅紙廊」。）",
+        "（小字寫著：取自學校在南京的舊地址。）"
+       ],
+       "after": [
+        "（等一下。紅紙廊不是走廊，是地址！）"
+       ]
+      }
+     ],
+     "after": [
+      "（紅紙廊在南京。學校第一個自己的家，就在那裡。）",
+      "（快去告訴以真，她可以不用再試門了。）"
+     ],
+     "remind": [
+      "志希樓和果夫樓，就在噴水池的兩邊。",
+      "海報在噴水池後面。歪的那張，不是我貼的。"
+     ]
+    },
+    {
+     "id": "nanjing",
+     "flag": "culture_history_nanjing",
+     "part": "一把舊鑰匙",
+     "kind": "activity",
+     "activity": "history-puzzle",
+     "place": "history-yizhen",
+     "label": "交談",
+     "outroLook": [
+      -8.2,
+      1.85,
+      -17.0,
+      -10,
+      0.74,
+      -15.8
+     ],
+     "goal": "告訴以真紅紙廊在哪",
+     "hint": "她在長桌子旁邊折箱子",
+     "intro": [
+      "是地址？那我對著走廊講的那些話，算什麼。",
+      "等等，這樣就說得通了！箱子裡有一張撕開的畫。",
+      "背面寫著「南京」。是學姊照校史畫的，不是照片。"
+     ],
+     "outro": [
+      "（立體書的第一頁，慢慢站了起來。）",
+      "1927 年，學校在南京開始，當時叫中央黨務學校。",
+      "先借別人的教室，隔年搬進紅紙廊。第一年就搬家，我懂。",
+      "（她拿鑰匙對著小小的校門比了比。差太多了。）",
+      "後面那段路很長，我用粉筆畫在地上了。",
+      "你幫我走一次，好不好？"
+     ]
+    },
+    {
+     "id": "move",
+     "flag": "culture_history_move",
+     "part": "學校搬家",
+     "kind": "find",
+     "order": true,
+     "need": 3,
+     "found": "走到一站",
+     "label": "看一看",
+     "speaker": "粉筆地圖",
+     "outroLook": [
+      -7.5,
+      1.9,
+      -17.95,
+      -10,
+      0.72,
+      -16.68
+     ],
+     "goal": "走一次西遷的路",
+     "hint": "噴水池前的粉筆地圖，從右往左走",
+     "items": [
+      {
+       "id": "lushan",
+       "place": "history-lushan",
+       "label": "看地上",
+       "speaker": "江西　廬山",
+       "lines": [
+        "（粉筆字：1937 年 9 月，戰爭來了，學校搬到廬山。）",
+        "（旁邊畫了一個小人，背著一整塊黑板在爬山。）"
+       ]
+      },
+      {
+       "id": "zhijiang",
+       "place": "history-zhijiang",
+       "label": "看地上",
+       "speaker": "湖南　芷江",
+       "lines": [
+        "（粉筆字：1938 年 1 月，芷江。中間還停過長沙和常德。）",
+        "（小人走累了，腳印越畫越小。黑板還帶在身上。）"
+       ]
+      },
+      {
+       "id": "xiaowen",
+       "place": "history-xiaowen",
+       "label": "看地上",
+       "speaker": "重慶　小溫泉",
+       "lines": [
+        "（粉筆字：1938 年 9 月，重慶，小溫泉。）",
+        "（小人把黑板掛起來了。旁邊寫著：「上課」。）"
+       ]
+      }
+     ],
+     "after": [
+      "（從離開南京，到重新上課，走了一年。）",
+      "（桌上的立體書，又站起來一頁。）"
+     ],
+     "remind": [
+      "粉筆地圖在噴水池前面，踩到沒關係。",
+      "從南京往左走，圈起來的地方都停一下。"
+     ]
+    },
+    {
+     "id": "years",
+     "flag": "culture_history_years",
+     "part": "學校搬家",
+     "kind": "activity",
+     "activity": "history-years",
+     "place": "history-yizhen",
+     "label": "交談",
+     "outroLook": [
+      -7.5,
+      1.9,
+      -18.6,
+      -10,
+      0.72,
+      -17.6
+     ],
+     "goal": "幫以真排好五張卡片",
+     "hint": "她又把箱子打翻了",
+     "intro": [
+      "你走完了？我光是畫，膝蓋就痛了三天。",
+      "後來的事，我寫成五張卡片，然後打翻了。",
+      "你幫我從最早排到最晚。慢慢來。"
+     ],
+     "outro": [
+      "（又站起來一頁。一樣的校門，掛上了新的校名。）",
+      "（再往後翻，有一頁是平的，什麼都沒有。）",
+      "這一頁不是我弄丟的。那五年，學校沒有開門。",
+      "山上有一座碑，記得 1949 年的事。",
+      "你去看看，好嗎？若竹在那裡。"
+     ]
+    },
+    {
+     "id": "quiet",
+     "flag": "culture_history_quiet",
+     "part": "空著的一頁",
+     "kind": "talk",
+     "place": "ruozhu",
+     "outroLook": [
+      -51.3,
+      18.9,
+      28.2,
+      -44,
+      19.1,
+      14.6
+     ],
+     "goal": "上山，到碑前找若竹",
+     "hint": "百年樓前的廣場，兩座拱旁邊",
+     "lines": [
+      "以真請你來的吧。她把那一頁空著，我覺得很好。",
+      "1949 年，學校一路往西，到了年底，停了下來。",
+      "有些同學從軍，沒有再回來。這座碑紀念他們。",
+      "碑是很多年以後，校友和學校一起立的。",
+      "停了五年，學校才在木柵重新開始。",
+      "有人一直記得，門才有機會再打開。"
+     ],
+     "after": [
+      "（她沒有再說話。你也安靜站了一會兒。）"
+     ],
+     "remind": [
+      "若竹在山上，百年樓前面的廣場。",
+      "不急。這一頁，我本來就打算慢慢寫。"
+     ]
+    },
+    {
+     "id": "back",
+     "flag": "culture_history_back",
+     "part": "空著的一頁",
+     "kind": "activity",
+     "activity": "history-carry",
+     "place": "history-yizhen",
+     "label": "交談",
+     "outroLook": [
+      -7.5,
+      1.9,
+      -18.5,
+      -10,
+      0.72,
+      -18.97
+     ],
+     "goal": "下山，回去找以真",
+     "hint": "她還在長桌子那裡等你",
+     "intro": [
+      "謝謝你走這一趟。",
+      "我一直在想，學校搬了那麼多次，到底帶了什麼？",
+      "我列了一張清單。你幫我分，哪些帶得走。"
+     ],
+     "outro": [
+      "房子一棟都沒帶走。可是你看這一籃，滿滿的。",
+      "1954 年，學校就帶著這些，在木柵重新開門。",
+      "（她把舊鑰匙，輕輕放在空白的那一頁。）",
+      "門關著的那幾年，有人把鑰匙留著。我想是這樣。",
+      "學校後來不搬家了，可是校園還是一直在變。",
+      "那幾件事，我放在中正圖書館前面的信封裡。"
+     ]
+    },
+    {
+     "id": "later",
+     "flag": "culture_history_later",
+     "part": "門開著",
+     "kind": "activity",
+     "activity": "history-later",
+     "place": "history-library",
+     "label": "打開信封",
+     "speaker": "以真的信封",
+     "goal": "看圖書館前的信封",
+     "hint": "中正圖書館的台階旁邊，紙箱上面",
+     "intro": [
+      "（信封上寫著：「後來的事，只寫查得到的。」）",
+      "（裡面有三個地方，和三件事。）",
+      "（不用怕，她只是又把順序弄亂了。）"
+     ],
+     "outro": [
+      "（背面各寫了一句，每一句都差不多長。）",
+      "（坐像：學校公告，依照校務會議的決議遷移。）",
+      "（騎馬像：行動的人說，希望社會重視轉型正義。）",
+      "（騎馬像：校方說，尊重言論，但不認同破壞。）",
+      "（站名：學生代表說，那一站離長階梯比較近。）",
+      "（最後一行：「怎麼想，留給看書的人。」）"
+     ],
+     "remind": [
+      "信封在中正圖書館前面，紙箱上面。",
+      "我留了一個箱子在那裡，很好認。又是空的。"
+     ]
+    },
+    {
+     "id": "open",
+     "flag": "culture_history_open",
+     "part": "門開著",
+     "kind": "activity",
+     "activity": "history-theme",
+     "place": "history-yizhen",
+     "closing": true,
+     "label": "交談",
+     "outroLook": [
+      -2.7,
+      2.25,
+      -17.6,
+      -10,
+      1.35,
+      -17.6
+     ],
+     "goal": "回去替立體書開場",
+     "hint": "只剩封面的一句話還空著",
+     "intro": [
+      "那幾句我改了九次，才改到一樣長。",
+      "現在只剩封面了。這本書，要從哪裡講起？",
+      "三個都對。挑一個你最想講的。"
+     ],
+     "outro": [
+      "好，那我們開門囉。",
+      "（她把「準備中」的橫幅，換成「開門了」。）",
+      "鑰匙就留在那一頁。門開著的時候，用不到它。",
+      "（警衛伯伯經過，對她揮手。她也用力揮手。）",
+      "最後面還有一頁，我沒有寫。",
+      "留給下一個，願意把門打開的人。"
+     ]
+    }
+   ],
+   "closing": {
+    "stamp": "百年策展人",
+    "photo": "history-nanjing#home",
+    "photos": [
+     "history-nanjing#card",
+     "history-chongqing#card",
+     "history-muzha#card",
+     null,
+     "history-two#both"
+    ],
+    "facts": [
+     "1927 年 5 月，中央黨務學校在南京創立，先借國立東南大學校舍，1928 年遷入紅紙廊，1929 年改組為中央政治學校。",
+     "1937 年起經江西、湖南西遷，1938 年 9 月落腳重慶小溫泉。戰後遷回南京，1946 年合併，改名國立政治大學。",
+     "1949 年底校務停頓。1954 年在木柵指南山下復校，校舍原本是教育部新蓋的疏散辦公室。",
+     "「志希」是羅家倫的字，「果夫」是陳果夫。1927 年，兩個人都參與了南京的學校。",
+     "圖書館的坐姿銅像 2018 年遷到華興育幼院；後山騎馬銅像 2019 年 2 月遭鋸斷一隻馬腳；2023 年會議通過更改站名。"
+    ],
+    "fiction": "以真、立體書、鑰匙、紙條和百年展都是虛構的，若竹也是。三座小校舍是照文字做的示意模型，海報也是遊戲做的。",
+    "sources": [
+     {
+      "title": "【政大小學堂】百年來校區變遷（上）",
+      "publisher": "政大校友服務網",
+      "date": "2025-11-14",
+      "url": "https://www.alumni.nccu.edu.tw/news/view/1056"
+     },
+     {
+      "title": "政大小學堂：百年政大校區變遷（下）",
+      "publisher": "政大校友服務網",
+      "date": "2025-12-17",
+      "url": "https://www.alumni.nccu.edu.tw/news/view/1067"
+     },
+     {
+      "title": "政大校史",
+      "publisher": "政大記憶網",
+      "date": "",
+      "url": "https://nccuwiki.lib.nccu.edu.tw/index.php/%E6%94%BF%E5%A4%A7%E6%A0%A1%E5%8F%B2"
+     },
+     {
+      "title": "志希樓",
+      "publisher": "政大記憶網",
+      "date": "",
+      "url": "https://nccuwiki.lib.nccu.edu.tw/index.php/%E5%BF%97%E5%B8%8C%E6%A8%93"
+     },
+     {
+      "title": "果夫樓",
+      "publisher": "政大記憶網",
+      "date": "",
+      "url": "https://nccuwiki.lib.nccu.edu.tw/index.php/%E6%9E%9C%E5%A4%AB%E6%A8%93"
+     },
+     {
+      "title": "唸過政大也不一定知道的隱藏版社團：紅紙廊義工團",
+      "publisher": "政大圖書館校史與檔案",
+      "date": "",
+      "url": "https://archive.lib.nccu.edu.tw/p/406-1003-4129,r101.php?Lang=zh-tw"
+     },
+     {
+      "title": "精神堡壘與政大節",
+      "publisher": "政大校友服務網",
+      "date": "2022-12-20",
+      "url": "https://www.alumni.nccu.edu.tw/news/view/597"
+     },
+     {
+      "title": "政大圖書館裡曾經存在的蔣公銅像",
+      "publisher": "政大圖書館校史與檔案",
+      "date": "",
+      "url": "https://archive.lib.nccu.edu.tw/p/406-1003-4128,r101.php?Lang=zh-tw"
+     },
+     {
+      "title": "政大執行校務會議決議 施工完成蔣中正銅像遷移",
+      "publisher": "國立政治大學",
+      "date": "2018-08-10",
+      "url": "https://www.nccu.edu.tw/p/406-1000-3128,r134.php?Lang=zh-tw"
+     },
+     {
+      "title": "政大蔣銅像遭鋸斷馬腳 發起人：威權遺毒",
+      "publisher": "公視新聞網",
+      "date": "2019-02-22",
+      "url": "https://news.pts.org.tw/article/423411"
+     },
+     {
+      "title": "學生鋸政大蔣銅像馬腳 台大籲理性面對歷史",
+      "publisher": "中央社",
+      "date": "2019-02-28",
+      "url": "https://www.cna.com.tw/news/ahel/201902280202.aspx"
+     },
+     {
+      "title": "政大將移除四維堂蔣中正遺像 蔣公銅像公車站更名",
+      "publisher": "中央社",
+      "date": "2023-06-16",
+      "url": "https://www.cna.com.tw/news/acn/202306160071.aspx"
+     }
+    ]
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "culture-yizhen",
+   "place": "history-yizhen",
+   "name": "以真",
+   "tag": "以真．校史志工",
+   "title": "校史志工．以真",
+   "chapters": [
+    "history"
+   ],
+   "look": {
+    "top": "#B5533C",
+    "pants": "#3D4A63",
+    "hair": "#3A2C2A",
+    "hairStyle": "long",
+    "glasses": "#4A3F3A",
+    "watch": true,
+    "flyer": true
+   },
+   "shout": [
+    "箱子借過，箱子借過！",
+    "這把鑰匙有人認得嗎？"
+   ],
+   "idle": [
+    [
+     "搬家最累的不是搬，是發現自己有七箱東西。",
+     "然後第八箱是箱子。"
+    ],
+    [
+     "我這把鑰匙，試過 43 扇門。",
+     "有一扇本來就沒鎖，那次我高興了三秒。"
+    ],
+    [
+     "紅紙廊的「廊」，我現在每次寫都會寫對了。",
+     "以前寫成「紅紙郎」，像一個很喜慶的人。"
+    ]
+   ],
+   "doneIdle": [
+    [
+     "今天有人翻到空白的那一頁，沒有翻過去。",
+     "他停了好久。"
+    ],
+    [
+     "鑰匙還在那一頁。我現在口袋好輕，有點不習慣。"
+    ],
+    [
+     "警衛伯伯來看立體書了。",
+     "他說 43 扇門裡面，有 6 扇是他的休息室。"
+    ]
+   ]
+  }
+ ],
+ "places": {
+  "history-yizhen": {
+   "room": null,
+   "x": -8.3,
+   "y": 0,
+   "z": -15.2,
+   "face": 1.1,
+   "r": 2.4,
+   "name": "噴水池前的長桌子"
+  },
+  "history-zhixi": {
+   "room": null,
+   "x": -14,
+   "y": 0,
+   "z": -32,
+   "r": 2.2,
+   "name": "志希樓門口",
+   "look": [
+    -9.5,
+    2.4,
+    -32,
+    -22,
+    4.2,
+    -32
+   ]
+  },
+  "history-guofu": {
+   "room": null,
+   "x": 14,
+   "y": 0,
+   "z": -32,
+   "r": 2.2,
+   "name": "果夫樓門口",
+   "look": [
+    9.5,
+    2.4,
+    -32,
+    22,
+    4.2,
+    -32
+   ]
+  },
+  "history-poster": {
+   "room": null,
+   "x": -7.1,
+   "y": 0,
+   "z": -42.2,
+   "r": 1.8,
+   "name": "噴水池後面的舊海報",
+   "look": [
+    -6.2,
+    1.75,
+    -41.8,
+    -8.9,
+    1.15,
+    -42.6
+   ]
+  },
+  "history-lushan": {
+   "room": null,
+   "x": 2.6,
+   "y": 0,
+   "z": -18.1,
+   "r": 1.3,
+   "name": "粉筆地圖．廬山",
+   "look": [
+    2.6,
+    2.9,
+    -15.1,
+    2.6,
+    0,
+    -18.7
+   ]
+  },
+  "history-zhijiang": {
+   "room": null,
+   "x": -1.6,
+   "y": 0,
+   "z": -16.6,
+   "r": 1.3,
+   "name": "粉筆地圖．芷江",
+   "look": [
+    -1.6,
+    2.9,
+    -13.3,
+    -1.6,
+    0,
+    -17.2
+   ]
+  },
+  "history-xiaowen": {
+   "room": null,
+   "x": -4.4,
+   "y": 0,
+   "z": -18.3,
+   "r": 1.3,
+   "name": "粉筆地圖．小溫泉",
+   "look": [
+    -4.4,
+    2.9,
+    -15.3,
+    -4.4,
+    0,
+    -18.9
+   ]
+  },
+  "history-library": {
+   "room": null,
+   "x": -33,
+   "y": 0,
+   "z": -77.6,
+   "r": 2.2,
+   "name": "中正圖書館前",
+   "look": [
+    -30.6,
+    1.9,
+    -76.6,
+    -31.9,
+    0.75,
+    -79.4
+   ]
+  }
+ },
+ "cards": [
+  {
+   "id": "HIST-01",
+   "category": "記憶",
+   "title": "紅紙廊",
+   "tag": "史實",
+   "photo": "history-nanjing#card",
+   "rumor": "聽說有一條路的名字，很像一條貼滿紅紙的走廊。",
+   "reveal": [
+    "culture_history_names"
+   ],
+   "deep": [
+    "culture_history_nanjing"
+   ],
+   "found": [
+    "它不是走廊，是南京的一個地名。",
+    "學校 1928 年搬進去，是第一個自己的家。"
+   ],
+   "deepText": [
+    "1927 年創立時叫中央黨務學校，先借國立東南大學的校舍。",
+    "1929 年，學校改組為中央政治學校。",
+    "後來政大的社團研習營，也用過「紅紙廊」這個名字。"
+   ],
+   "sources": [
+    {
+     "title": "【政大小學堂】百年來校區變遷（上）",
+     "publisher": "政大校友服務網",
+     "date": "2025-11-14",
+     "url": "https://www.alumni.nccu.edu.tw/news/view/1056"
+    },
+    {
+     "title": "唸過政大也不一定知道的隱藏版社團：紅紙廊義工團",
+     "publisher": "政大圖書館校史與檔案",
+     "date": "",
+     "url": "https://archive.lib.nccu.edu.tw/p/406-1003-4129,r101.php?Lang=zh-tw"
+    }
+   ],
+   "related": [
+    {
+     "id": "HIST-02",
+     "why": "從這裡出發，搬了好幾次，最後到了木柵。"
+    }
+   ]
+  },
+  {
+   "id": "HIST-02",
+   "category": "記憶",
+   "title": "木柵的第一間校舍",
+   "tag": "史實",
+   "photo": "history-muzha#card",
+   "rumor": "聽說學校停過五年，後來在一排辦公室裡重新開始。",
+   "reveal": [
+    "culture_history_years"
+   ],
+   "deep": [
+    "culture_history_back"
+   ],
+   "found": [
+    "1949 年底，校務停了下來。",
+    "1954 年，學校在木柵的指南山下復校。"
+   ],
+   "deepText": [
+    "最早的校舍，原本是教育部新蓋的疏散辦公室。",
+    "當時的校區，只有今天山下校區的一部分。"
+   ],
+   "sources": [
+    {
+     "title": "政大小學堂：百年政大校區變遷（下）",
+     "publisher": "政大校友服務網",
+     "date": "2025-12-17",
+     "url": "https://www.alumni.nccu.edu.tw/news/view/1067"
+    },
+    {
+     "title": "政大校史",
+     "publisher": "政大記憶網",
+     "date": "",
+     "url": "https://nccuwiki.lib.nccu.edu.tw/index.php/%E6%94%BF%E5%A4%A7%E6%A0%A1%E5%8F%B2"
+    }
+   ],
+   "related": [
+    {
+     "id": "HIST-01",
+     "why": "一個是南京的老家，一個是今天這個家。"
+    },
+    {
+     "id": "HIS-002",
+     "why": "停下來的那一年，山上有一座碑記得。"
+    }
+   ]
+  },
+  {
+   "id": "HIST-03",
+   "category": "記憶",
+   "title": "兩座銅像",
+   "tag": "史實",
+   "photo": "history-two#both",
+   "rumor": "聽說校園裡有過兩座像，一座坐著，一座騎馬。",
+   "reveal": [
+    "culture_history_later"
+   ],
+   "deep": [
+    "culture_history_open"
+   ],
+   "found": [
+    "坐著的一座，1977 年放進中正圖書館，2018 年遷走。",
+    "騎馬的一座在後山，2019 年有一隻馬腳遭鋸斷。"
+   ],
+   "deepText": [
+    "行動的人說，希望社會重視轉型正義。",
+    "校方說，尊重言論自由，但不認同破壞。"
+   ],
+   "sources": [
+    {
+     "title": "政大圖書館裡曾經存在的蔣公銅像",
+     "publisher": "政大圖書館校史與檔案",
+     "date": "",
+     "url": "https://archive.lib.nccu.edu.tw/p/406-1003-4128,r101.php?Lang=zh-tw"
+    },
+    {
+     "title": "政大執行校務會議決議 施工完成蔣中正銅像遷移",
+     "publisher": "國立政治大學",
+     "date": "2018-08-10",
+     "url": "https://www.nccu.edu.tw/p/406-1000-3128,r134.php?Lang=zh-tw"
+    },
+    {
+     "title": "政大蔣銅像遭鋸斷馬腳 發起人：威權遺毒",
+     "publisher": "公視新聞網",
+     "date": "2019-02-22",
+     "url": "https://news.pts.org.tw/article/423411"
+    },
+    {
+     "title": "學生鋸政大蔣銅像馬腳 台大籲理性面對歷史",
+     "publisher": "中央社",
+     "date": "2019-02-28",
+     "url": "https://www.cna.com.tw/news/ahel/201902280202.aspx"
+    }
+   ],
+   "related": [
+    {
+     "id": "HIST-02",
+     "why": "學校不搬家之後，校園裡的東西還是會變。"
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "history-puzzle": {
+   "type": "assemble",
+   "kicker": "從紅紙廊到指南山",
+   "title": "撕開的南京",
+   "hint": "把碎片放回去，看看南京的家。",
+   "photo": "history-nanjing#card",
+   "cols": 2,
+   "rows": 2,
+   "turn": true,
+   "done": "拼好了。這就是紅紙廊的校門。",
+   "doneLabel": "貼進書裡"
+  },
+  "history-years": {
+   "type": "timeline",
+   "tone": "quiet",
+   "kicker": "從紅紙廊到指南山",
+   "title": "學校的五張卡片",
+   "hint": "從最早排到最晚。點兩張，就會交換。",
+   "hintKeys": "從最早排到最晚。點兩張會交換，也可以用拖的，或用方向鍵移動。",
+   "answer": [
+    "start",
+    "west",
+    "name",
+    "stop",
+    "again"
+   ],
+   "start": [
+    "name",
+    "again",
+    "west",
+    "start",
+    "stop"
+   ],
+   "cards": {
+    "start": {
+     "photo": "history-nanjing#card",
+     "title": "在南京開始",
+     "clue": "先借教室，再搬進紅紙廊。",
+     "year": "1927",
+     "nudge": "故事從哪個城市開始？你剛剛才拼好。"
+    },
+    "west": {
+     "photo": "history-chongqing#card",
+     "title": "在重慶上課",
+     "clue": "走了一年，在小溫泉安頓下來。",
+     "year": "1938",
+     "nudge": "要先有南京的家，才會往西走。"
+    },
+    "name": {
+     "photo": "history-nanjing#home",
+     "title": "換了新校名",
+     "clue": "回到南京，校名有了「大學」。",
+     "year": "1946",
+     "nudge": "卡片上寫「回到南京」。那是從哪裡回來？"
+    },
+    "stop": {
+     "photo": "history-blank#card",
+     "title": "門關上了",
+     "clue": "又一路往西。年底，校務停了。",
+     "year": "1949",
+     "nudge": "門關上的時候，已經叫政治大學了。"
+    },
+    "again": {
+     "photo": "history-muzha#card",
+     "title": "門又開了",
+     "clue": "在木柵，一排辦公室變成學校。",
+     "year": "1954",
+     "nudge": "要先關上，才會再打開。"
+    }
+   },
+   "wrong": "再想一下。",
+   "gap": {
+    "from": 1949,
+    "to": 1954,
+    "ready": "最後一張離得有點遠。中間這一段，沒有卡片。",
+    "go": "走過去",
+    "hint": "按住，往前走。",
+    "hintKeys": "按住按鈕，或按住 → 鍵，往前走。",
+    "walk": "往前走",
+    "marks": [
+     {
+      "at": 1954,
+      "text": "1954"
+     }
+    ],
+    "lines": [
+     {
+      "at": 1949,
+      "text": "校務停了下來。"
+     },
+     {
+      "at": 1951,
+      "text": "這一段，沒有卡片。"
+     },
+     {
+      "at": 1953,
+      "text": "還是沒有。"
+     }
+    ],
+    "arrive": "第五年，有人把門打開了。"
+   },
+   "done": "1949 年停下，1954 年再開。中間空了五年。",
+   "stamp": "順序對了",
+   "doneLabel": "還給以真"
+  },
+  "history-carry": {
+   "type": "bins",
+   "kicker": "從紅紙廊到指南山",
+   "title": "搬家清單",
+   "hint": "把卡片丟進籃子。",
+   "bins": [
+    {
+     "id": "take",
+     "name": "帶著走"
+    },
+    {
+     "id": "stay",
+     "name": "留在原地"
+    }
+   ],
+   "cards": [
+    {
+     "id": "gate",
+     "title": "南京的校舍",
+     "text": "有屋頂、有牆壁",
+     "photo": "history-nanjing#card",
+     "bin": "stay",
+     "nudge": "一整間房子，箱子裝不下。"
+    },
+    {
+     "id": "name",
+     "title": "校名",
+     "text": "1946 年換的那一個",
+     "paper": {
+      "head": "校名",
+      "lines": [
+       "國立",
+       "政治大學"
+      ]
+     },
+     "bin": "take",
+     "nudge": "你在校門口看過它，就在今天。"
+    },
+    {
+     "id": "spring",
+     "title": "重慶的校舍",
+     "text": "在小溫泉旁邊",
+     "photo": "history-chongqing#card",
+     "bin": "stay",
+     "nudge": "房子會留在山邊，走的是人。"
+    },
+    {
+     "id": "day",
+     "title": "5 月 20 日",
+     "text": "創校那年留下的校慶",
+     "paper": {
+      "head": "校慶",
+      "lines": [
+       "5 月 20 日"
+      ]
+     },
+     "bin": "take",
+     "nudge": "日子不用箱子裝。每年都還在過。"
+    },
+    {
+     "id": "zhixi",
+     "title": "人的名字",
+     "text": "志希，還有果夫",
+     "paper": {
+      "head": "門上的字",
+      "lines": [
+       "志希樓",
+       "果夫樓"
+      ]
+     },
+     "bin": "take",
+     "nudge": "噴水池兩邊的門上，你看過。"
+    },
+    {
+     "id": "hong",
+     "title": "「紅紙廊」",
+     "text": "三個字，在海報上",
+     "paper": {
+      "head": "研習營",
+      "lines": [
+       "紅紙廊"
+      ]
+     },
+     "bin": "take",
+     "nudge": "地方留在南京，字跑到海報上了。"
+    }
+   ],
+   "done": "房子都留下來了。帶走的，都還在。",
+   "doneLabel": "拿給以真"
+  },
+  "history-later": {
+   "type": "pair",
+   "kicker": "從紅紙廊到指南山",
+   "title": "哪裡發生的事",
+   "hint": "點一個地方，再點那裡發生的事。",
+   "left": [
+    {
+     "id": "lib",
+     "title": "圖書館大廳",
+     "text": "有過一座坐像",
+     "photo": "history-two#seat"
+    },
+    {
+     "id": "hill",
+     "title": "後山",
+     "text": "有一座騎馬像",
+     "photo": "history-two#horse"
+    },
+    {
+     "id": "stop",
+     "title": "公車站",
+     "text": "在長階梯下面",
+     "photo": "history-two#stop"
+    }
+   ],
+   "right": [
+    {
+     "id": "y2023",
+     "title": "改了站名",
+     "paper": {
+      "head": "2023",
+      "lines": [
+       "會議通過",
+       "好漢坡站"
+      ]
+     }
+    },
+    {
+     "id": "y2018",
+     "title": "遷到別處",
+     "paper": {
+      "head": "2018",
+      "lines": [
+       "8 月",
+       "華興育幼院"
+      ]
+     }
+    },
+    {
+     "id": "y2019",
+     "title": "馬腳遭鋸斷",
+     "paper": {
+      "head": "2019",
+      "lines": [
+       "2 月",
+       "一隻馬腳"
+      ]
+     }
+    }
+   ],
+   "answer": {
+    "lib": "y2018",
+    "hill": "y2019",
+    "stop": "y2023"
+   },
+   "wrong": {
+    "lib": "大廳裡的是坐像，沒有馬。它後來不在這裡了。",
+    "hill": "這一座有馬。看看哪張卡片寫到馬。",
+    "stop": "公車站會改的，通常是名字。"
+   },
+   "done": "三個地方，三件事，都對上了。",
+   "doneLabel": "看看背面"
+  },
+  "history-theme": {
+   "type": "choose",
+   "kicker": "從紅紙廊到指南山",
+   "title": "這本書從哪講起",
+   "hint": "挑一個，寫在封面上。",
+   "stamp": "寫進封面",
+   "go": "寫在封面",
+   "options": [
+    {
+     "id": "edu",
+     "title": "教育與時代",
+     "text": "時代在變，還是要上課",
+     "photo": "history-chongqing#card",
+     "after": "從黑板講起。搬到哪裡，就掛在哪裡。"
+    },
+    {
+     "id": "alumni",
+     "title": "校友與記憶",
+     "text": "有人記得，就接得回來",
+     "photo": "memorial#card",
+     "after": "從記得的人講起。名字，是他們帶來的。"
+    },
+    {
+     "id": "space",
+     "title": "公共空間",
+     "text": "大家每天走過的地方",
+     "photo": "siwei#card",
+     "after": "從大家走過的地方講起。誰都可以停下來看。"
+    }
+   ],
+   "done": "寫好了。你是這本書的百年記憶策展人。",
+   "doneLabel": "準備開門"
+  }
+ }
+}

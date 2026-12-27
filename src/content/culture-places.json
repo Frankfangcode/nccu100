@@ -1,0 +1,21 @@
+{
+  "_說明": "百年記憶主線的地點，全部在遊戲裡用鍵盤實際走到過（checked: true）。room 為 null 是山下校園。x、z 是站位與互動圓心，y 是腳底高度，r 是互動半徑，face 是 NPC 面向（0 朝 +z）。view 是時光相機的鏡頭 [相機 x,y,z, 看向 x,y,z]，已在直式 390×844、橫式 844×390、電腦 1280×720 比過；zoom 是直式建議的 camera.zoom、zoomWide 是橫式與電腦用的（小於 1 是廣角，不寫就是 1，用完要改回 1）。八角亭的鏡頭在主角站的位置，拍的時候要先把主角藏起來，不然會看到自己的頭髮。同一個房間有好幾層樓時，只有腳底高度在 minY 到 maxY 之間才算在這個地點。via 是從入口走過去會經過的轉角，給不能自動算路的室內用。routes 的 leave 是人在那個房間、目標在外面時，目標卡要寫的話（不寫就是「先離開＋房間名字」，名字太長時直式手機會折行）。",
+  "places": {
+    "aye": { "room": null, "x": 3, "y": 0, "z": -70.4, "face": 0, "r": 2.4, "name": "四維堂前", "checked": true },
+    "name-stone-view": { "room": null, "x": -5, "y": 0, "z": 33, "r": 2.2, "name": "校名碑對面", "view": [-4, 1.8, 28.4, -18.7, 8, 13.7], "checked": true },
+    "anan": { "room": null, "x": 43.5, "y": 0, "z": -142.8, "face": 0, "r": 2.4, "name": "八角亭旁", "checked": true },
+    "octagon-view": { "room": null, "x": 41.5, "y": 0.4, "z": -149.5, "r": 1.5, "name": "八角亭中央", "view": [41.5, 0.9, -149.5, 41.5, 3.9, -149.7], "zoom": 0.28, "zoomWide": 0.45, "checked": true },
+    "linbo": { "room": null, "x": -35.5, "y": 0, "z": -149, "face": 0, "r": 2.4, "name": "醉夢溪畔", "checked": true },
+    "creek-view": { "room": null, "x": -40, "y": 0, "z": -152.6, "r": 1.8, "name": "醉夢溪邊", "view": [-40, 4.6, -153.2, -8, -2.5, -171], "checked": true },
+    "ruozhu": { "room": "uphill-teaching", "x": -47.5, "y": 16.95, "z": 19.5, "face": 0, "r": 2.4, "name": "百年樓廣場", "checked": true },
+    "memorial-view": { "room": "uphill-teaching", "x": -39, "y": 16.95, "z": 23, "r": 2.2, "name": "精神堡壘前", "view": [-35.7, 18.5, 23.8, -42.6, 19.4, 13.6], "checked": true },
+    "yingshu": { "room": "dah-hsian-2f", "x": -10.45, "y": 0, "z": 2.85, "minY": -0.5, "maxY": 1.5, "face": 3.1416, "r": 1.8, "via": [[-13.2, -11.4], [-12.7, -6.2], [-10.5, -4.4]], "name": "達賢圖書館 2 樓展示區", "checked": true },
+    "dah-exhibit": { "room": "dah-hsian-2f", "x": -8.55, "y": 0, "z": 7.6, "minY": -0.5, "maxY": 1.5, "r": 1.8, "name": "達賢圖書館 2 樓展示區", "checked": true }
+  },
+  "routes": {
+    "uphill-teaching": { "room": null, "x": 88, "z": -210, "name": "渡賢橋", "leave": "先下山", "hint": "走過渡賢橋就會上山。想省力，就去行政大樓旁搭公車，選「百年樓」。", "auto": true, "checked": true },
+    "uphill-campus": { "room": null, "x": 32.2, "z": -88.5, "name": "公車站", "leave": "先下山", "hint": "在行政大樓旁搭公車，選「宿舍區」。", "checked": true },
+    "dah-hsian": { "room": null, "x": 32.2, "z": -88.5, "name": "公車站", "hint": "在行政大樓旁搭公車，選「達賢圖書館」。校門口的公車站也有車。", "checked": true },
+    "dah-hsian-2f": { "room": "dah-hsian", "x": 11.8, "z": 7.6, "name": "達賢圖書館大門", "hint": "下車後直直走上草坡，從大門進到 2 樓。", "checked": true }
+  }
+}

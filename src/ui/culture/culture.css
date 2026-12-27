@@ -1,0 +1,51 @@
+/* 玩法介面共用外殼。跟冒險手帳同一套紙卡、政大藍、金色與深藍描邊（色票在 ui/journal/journal.css 的 :root）。 */
+.cu-root{position:fixed;inset:0;z-index:70;display:grid;place-items:center;box-sizing:border-box;outline:0;color:var(--j-ink,#2A2C4A);font-family:var(--sans);opacity:0;transition:opacity .18s;background:rgba(42,44,74,.5);-webkit-user-select:none;user-select:none;touch-action:manipulation;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 10px)}
+.cu-root.on{opacity:1}
+.cu-root *{box-sizing:border-box}
+.cu-root [hidden]{display:none!important}
+.cu-root button{font-family:var(--sans);touch-action:manipulation}
+.cu-root :is(button,a,[tabindex="0"]):focus-visible{outline:3px solid #59a8ff;outline-offset:2px}
+.cu-card{position:relative;display:flex;flex-direction:column;width:min(100%,760px);max-height:100%;background:var(--j-paper,#ECE6D8);border:3px solid var(--j-ink,#2A2C4A);border-radius:20px;box-shadow:0 6px 0 rgba(42,44,74,.35);overflow:hidden;transform:translateY(14px);transition:transform .22s cubic-bezier(.2,1.3,.4,1)}
+.cu-root.on .cu-card{transform:none}
+.cu-head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 4px 20px}
+.cu-words small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#7A5A12}
+.cu-words h2{margin:0;font:900 22px/1.35 "Noto Serif TC","Songti TC","Noto Sans TC",serif;letter-spacing:.05em}
+.cu-close{flex:none;width:46px;height:46px;border:2px solid var(--j-ink,#2A2C4A);border-radius:50%;background:var(--j-card,#FBF8F0);font-size:24px;font-weight:900;line-height:1;color:inherit}
+.cu-hint{flex:none;margin:0;padding:0 20px 8px;font-size:14px;font-weight:700;line-height:1.55;color:var(--j-soft,#545775)}
+.cu-main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 20px 10px}
+.cu-said{flex:none;margin:0;padding:0 20px;min-height:28px;font-size:15px;font-weight:700;line-height:1.55}
+.cu-said:empty{min-height:0}
+.cu-said[data-tone=no]{color:#A8372B}
+.cu-said[data-tone=ok]{color:#1A6E63}
+.cu-said.pop{animation:cuPop .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cuPop{from{transform:translateY(6px);opacity:0}}
+.cu-foot{flex:none;display:flex;gap:10px;padding:8px 20px 18px}
+.cu-foot:empty{display:none}
+.cu-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:8px 16px;border:2px solid var(--j-ink,#2A2C4A);border-radius:12px;background:var(--j-blue,#1F3C8F);color:#fff;font-size:16px;font-weight:900;line-height:1.35;box-shadow:0 3px 0 rgba(42,44,74,.3)}
+.cu-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,44,74,.3)}
+.cu-btn.plain{background:var(--j-card,#FBF8F0);color:var(--j-ink,#2A2C4A)}
+.cu-btn.gold{background:var(--j-gold,#C69B3C);color:var(--j-ink,#2A2C4A)}
+.cu-btn:disabled{opacity:.45;box-shadow:none;cursor:default}
+.cu-pic svg{display:block;width:100%;height:auto}
+/* 紅色印章 */
+.cu-stamp{position:absolute;display:grid;align-content:center;justify-items:center;text-align:center;letter-spacing:.04em;text-indent:.04em;white-space:nowrap;width:86px;height:86px;border:4px solid #C23B2E;border-radius:16px;color:#C23B2E;background:rgba(255,247,224,.72);font:900 23px/1.18 "Noto Serif TC","Songti TC",serif;font-style:normal;transform:rotate(-9deg);animation:cuStamp .42s cubic-bezier(.3,1.5,.5,1)}
+.cu-stamp span{display:block}
+@keyframes cuStamp{0%{transform:rotate(-20deg) scale(2.3);opacity:0}55%{opacity:1}}
+/* 看得到 3D 的模式：不蓋底色，由各玩法自己排版 */
+.cu-root.see{background:none;padding:0;display:block}
+.cu-root.see .cu-card{position:static;width:auto;max-height:none;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;transform:none}
+/* 橫拿的手機：高度很小，標題與提示縮成一排 */
+@media (orientation:landscape) and (max-height:520px){
+  .cu-root:not(.see){padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+  .cu-card{width:min(100%,880px)}
+  .cu-head{padding:8px 12px 0 18px}
+  .cu-words{display:flex;align-items:baseline;gap:10px}
+  .cu-words h2{font-size:18px}
+  .cu-hint{padding:0 18px 4px;font-size:13px}
+  .cu-main{padding:4px 18px 6px}
+  .cu-said{padding:0 18px;font-size:14px;min-height:22px}
+  .cu-foot{padding:4px 18px 10px}
+  .cu-btn{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.cu-root,.cu-card{transition:none}.cu-said.pop,.cu-stamp{animation:none}}
