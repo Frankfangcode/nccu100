@@ -12,7 +12,7 @@ import * as THREE from 'three';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), dir = path.join(root, 'src/actors/toy');
 const { loadToyParts, loadToyDetail, forgetToyParts, toyLib, toyPart } = await import('../../src/actors/toy/parts.js');
 const { toyLook, heroLook, stripLook, HERO_OUTFITS } = await import('../../src/actors/toy/looks.js');
-const { buildToyGeometry } = await import('../../src/actors/toy/build.js');
+const { buildToyGeometry, emptyToyGeometry } = await import('../../src/actors/toy/build.js');
 const { CREATURES } = await import('../../src/actors/toy/creature.js');
 const { TOY_CATALOG, heroStyleFrom, validateToyLook } = await import('../../src/actors/toy/wardrobe.js');
 const { BONE_COLS, ToySkeleton, nextBoneFrame } = await import('../../src/actors/toy/bones.js');
@@ -107,4 +107,10 @@ test('全部角色共用的骨頭貼圖，跟 three.js 自己算的一樣，每�
     bones.forEach((b, i) => { const e = new THREE.Matrix4().multiplyMatrices(b.matrixWorld, s.boneInverses[i]).elements, o = (s.row * BONE_COLS + i * 3) * 4; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) assert.ok(Math.abs(data[o + r * 4 + c] - e[c * 4 + r]) < 1e-4, `第 ${i} 根骨頭`); });
   }
   people[0].s.dispose(); const next = people[1].s.clone(); next.update(); assert.equal(next.row, 0, '空出來的那一列要給下一個人用');
+});
+
+test('還沒組好的人先放空模型，顏色的格式跟組好之後一樣，暖機才會編譯到對的材質', () => {
+  const color = g => { const a = g.getAttribute('color'); return [a.itemSize, a.normalized]; };
+  assert.deepEqual(color(emptyToyGeometry()), color(buildToyGeometry(heroLook(), 1)));
+  for (const f of ['actor.js', 'creature.js']) assert.ok(!/SkinnedMesh\(new THREE\.BufferGeometry/.test(fs.readFileSync(path.join(dir, f), 'utf8')), `${f} 的空模型要用 emptyToyGeometry()`);
 });
