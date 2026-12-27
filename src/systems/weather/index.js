@@ -63,7 +63,7 @@ const flash = $el('div', 'position:fixed;inset:0;z-index:35;background:#fff;opac
 
 /* ---------- 雨傘：地上那一把、撐起來那一把 ---------- */
 function makeUmbrella(color = '#5b8ed6') {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.userData.toySkip = true;   // 公仔造型不把雨傘併進身體（隨時會收起來）
   const can = mk(new THREE.ConeGeometry(0.78, 0.36, 8, 1, true), toon(color, { side: THREE.DoubleSide }), 0, 0, 0, { parent: g, out: 0.02 });
   for (let i = 0; i < 8; i += 2) { const s = mk(new THREE.ConeGeometry(0.79, 0.37, 8, 1, true, i * Math.PI / 4, Math.PI / 4), toon('#f4f4ee', { side: THREE.DoubleSide }), 0, 0, 0, { parent: g }); s.castShadow = false; }
   mk(SPH, toon('#3a3d45'), 0, 0.2, 0, { parent: g }).scale.setScalar(0.04);

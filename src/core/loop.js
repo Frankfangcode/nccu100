@@ -203,6 +203,7 @@ function loop(){
   const s=ROOMS.activeScene();
   shadowTurn(s);
   performanceMonitor.beginRender(renderer);
+  late.toyTick?.(frame.simulationDt);   // 公仔角色：手肘、膝蓋、表情，跟著剛擺好的關節（actors/toy）
   late.actorPartsRefresh?.(); // 動作完成後同步已裝配原生部件，沒有設定時是空集合
   try {
     if(!painted||!sceneCoveredByUi()){

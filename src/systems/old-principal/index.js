@@ -17,6 +17,7 @@ import { horseStep } from './route-motion.js';
 import { addNPC } from '../../actors/npc.js';
 import { readyNpcCharacter, registerNativeCharacter } from '../../actors/character-part-sources.js';
 import { outlineU, part } from '../../actors/player.js';
+import { TOY_ENABLED, installToyCreature } from '../../actors/toy/index.js';
 import { lerpA, pos } from '../../core/gameplay.js';
 import { openDialog, toast } from '../../ui/dialog.js';
 import { openChoice } from '../../ui/choice.js';
@@ -73,6 +74,10 @@ function makeHorse(c) {
 }
 const horse = makeHorse(D.horse);
 npc.g.add(horse.g);
+// 公仔風的馬：裝在同樣的關節上，舊網格留著但不畫；騎的人膝蓋彎一點、腿張開一點，才不會陷進馬肚子（actors/toy）
+installToyCreature({ id: 'old-principal.horse', kind: 'horse', root: horse.g, base: horse.g, size: 1.7, joints: { head: horse.neck, armL: horse.legs[0], armR: horse.legs[1], legL: horse.legs[2], legR: horse.legs[3], tail1: horse.tail } });
+npc.toyPose = { knee: 0.75, speed: 0 };
+const SPREAD = TOY_ENABLED ? 0.92 : 0.5;
 registerNativeCharacter({ id: 'old-principal.horse', label: '老校長的馬', kind: 'horse', root: horse.g, sources: { accessory: horse.accessory }, anchors: { neck: horse.neck, tail: horse.tail } });
 
 // 騎在馬上：人往上抬、腿跨開、手往前拉韁繩、白手套、黑馬靴、皮帶、白鬍子
@@ -135,7 +140,7 @@ npc.after = (n, dt) => {
   horse.tail.rotation.y = Math.sin(state.time * 1.7) * 0.2;
   // 人：坐在馬鞍上
   rig.position.y = RIDE_Y + bob * 0.8 + (gallop ? Math.abs(Math.sin(ph + 0.4)) * 0.03 : 0);
-  P.hipL.rotation.set(-0.55, 0, -0.5); P.hipR.rotation.set(-0.55, 0, 0.5);
+  P.hipL.rotation.set(-0.55, 0, -SPREAD); P.hipR.rotation.set(-0.55, 0, SPREAD);
   if (!talking) { P.shL.rotation.set(-0.95, 0, -0.15); P.shR.rotation.set(-0.95, 0, 0.15); }
   else { P.shL.rotation.set(-0.3, 0, -0.12); P.shR.rotation.set(-0.3, 0, 0.12); }
   // 跑步的蹄聲（離主角近才放）

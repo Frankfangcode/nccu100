@@ -1,0 +1,8 @@
+{
+  "name": "toy-actors",
+  "private": true,
+  "type": "module",
+  "description": "公仔風角色的造型原始檔與烘焙工具，產生 src/actors/toy/toy.bin。遊戲本身不需要安裝這裡的套件。",
+  "scripts": { "bake": "node bake.mjs" },
+  "dependencies": { "meshoptimizer": "^0.22.0", "three": "0.149.0", "three-mesh-bvh": "^0.5.24" }
+}

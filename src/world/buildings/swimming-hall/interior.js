@@ -12,6 +12,7 @@ import { state } from '../../../core/state.js';
 import { scene } from '../../../core/engine.js';
 import { GRAD, SPH, basic, block, canvasTex, flat, hText, mk, plane, toon } from '../../../render/kit.js';
 import { boxC } from '../../../core/collision.js';
+import { installToySwimmer } from '../../../actors/toy/index.js';
 
 // 房間範圍與分區（z 由外往內：大廳 → 更衣室 → 泳池大廳）
 export const R = { x0: -16, x1: 16, z0: -46, z1: 20, lobbyZ: 6, lockerZ: -2, h: 9 };
@@ -66,7 +67,8 @@ function swimmer(x, z, cap, speed) {
   const legs = [-1, 1].map(s => { const hp = new THREE.Group(); hp.position.set(s * 0.09, 0, -0.35); body.add(hp); mk(new THREE.CapsuleGeometry(0.06, 0.4, 4, 8), toon('#2f4f8f'), 0, 0, -0.25, { parent: hp }).rotation.x = Math.PI / 2; return hp; });
   // 水花
   const foam = mk(new THREE.CircleGeometry(0.45, 12), basic({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false }), 0, 0.17, 0.2, { parent: g }); foam.rotation.x = -Math.PI / 2;
-  SWIMMERS.push({ g, arms, legs, foam, dir: Math.random() < 0.5 ? 1 : -1, speed, ph: Math.random() * 6 });
+  const toy = installToySwimmer({ id: `pool-swimmer-${SWIMMERS.length}`, room: 'swimming-hall', root: g, hide: g.children.filter(o => o !== foam).flatMap(o => { const l = []; o.traverse(m => m.isMesh && l.push(m)); return l; }), cap, trunks: ['#2f4f8f', '#c8443c', '#2f8f6a'][SWIMMERS.length % 3] });   // 公仔風：舊網格留著但不畫
+  SWIMMERS.push({ toy, g, arms, legs, foam, dir: Math.random() < 0.5 ? 1 : -1, speed, ph: Math.random() * 6 });
   return g;
 }
 
@@ -216,6 +218,7 @@ export function updateInterior(dt) {
     s.g.rotation.y = s.dir > 0 ? 0 : Math.PI;
     s.arms.forEach((a, i) => { a.rotation.x = Math.sin(s.ph + i * Math.PI) * 1.4; });
     s.legs.forEach((l, i) => { l.rotation.x = Math.sin(s.ph * 2 + i * Math.PI) * 0.35; });
+    s.toy?.(s.ph);
     s.g.position.y = POOL.water - 0.05 + Math.sin(s.ph * 0.5) * 0.03;
     s.foam.material.opacity = 0.35 + Math.abs(Math.sin(s.ph)) * 0.3;
   });

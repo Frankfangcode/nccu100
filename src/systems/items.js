@@ -13,6 +13,7 @@ import { world } from '../world/registry.js';
 import { registerAction } from '../content/index.js';
 import { RIV } from '../world/terrain/river.js';
 import { rig } from '../actors/player.js';
+import { TOY_ENABLED } from '../actors/toy/index.js';
 import { crystals } from './stories.js';
 import { toast } from '../ui/dialog.js';
 import { indoor, pos } from '../core/gameplay.js';
@@ -57,6 +58,7 @@ const medalTex=canvasTex(128,128,(g,w,h)=>{ g.fillStyle='#c9952e'; g.beginPath()
   g.strokeStyle='#8a5f14'; g.lineWidth=4; g.beginPath(); g.arc(64,64,52,0,7); g.stroke(); });
 const chestBadge=new THREE.Mesh(new THREE.CircleGeometry(0.06,24),basic({map:medalTex,transparent:true}));
 chestBadge.position.set(-0.08,0.56,0.149);
+if(TOY_ENABLED) chestBadge.position.set(-0.05,0.565,0.178);   // 公仔的衣服比較蓬，別在外面
 chestBadge.visible=false;
 rig.add(chestBadge);
 function giveBadge(silent){ state.haveBadge=true; chestBadge.visible=true; $('item').hidden=false; if(silent===true) return; AU.sfx('gem'); toast('獲得道具：親愛精誠徽章'); }
