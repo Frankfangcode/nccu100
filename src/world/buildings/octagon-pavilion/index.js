@@ -2,7 +2,7 @@
  * 八角亭（田徑場西南角、沿溪道路旁，B、C 類停車場邊）。
  * 位置沿用原本的預定地 (44, -150)，亭子中心往西挪 2.5 公尺，避開田徑場的「運動場使用須知」看板。
  * 外觀依 photos/ 實景照片（名字叫八角亭，其實是方形的現代風涼亭）：
- * - 白色方形平頂薄屋頂，屋頂底面從柱子往四邊斜上去，邊緣很薄
+ * - 白色方形平頂薄屋頂，屋頂底面有八個折面：從四邊中點折到四根柱子。站在亭心抬頭才數得出來
  * - 四根白色圓柱
  * - 抬高的深灰色地坪，前面兩階，三面是深色低矮牆可以坐
  * - 四周一圈黃綠色矮樹籬，入口那側留開口，旁邊一根「B.C類停車場」牌子
@@ -18,10 +18,37 @@ const P = 3.0;                    // 地坪半寬（6 × 6）
 const STEP = 0.2, FLOOR = 0.4;    // 前階、地坪高度
 const COL = 1.9, COL_H = 2.9;     // 柱子離中心、柱高
 const ROOF = 3.9;                 // 屋頂半寬（7.8 × 7.8）
-const C = { white: '#f2f1ec', soffit: '#e6e4dc', floor: '#7a7f84', base: '#b9b6ae', wall: '#4f565c', hedge: '#8dbb4c', hedgeDark: '#7fb045' };
+const RISE = 0.55;                // 屋頂底面從柱頂到屋簷升高多少
+const C = { white: '#f2f1ec', floor: '#7a7f84', base: '#b9b6ae', wall: '#4f565c', hedge: '#8dbb4c', hedgeDark: '#7fb045' };
 const COLUMN = new THREE.CylinderGeometry(0.2, 0.2, COL_H + 0.2, 12);   // 多 0.2 伸進斜的屋頂底面
-// 屋頂底面：四角錐台，倒過來放（上寬下窄），轉 45 度讓四邊對齊 x、z 軸
-const SOFFIT = new THREE.CylinderGeometry(ROOF * Math.SQRT2, 1.2 * Math.SQRT2, 0.55, 4, 1);
+/**
+ * 屋頂底面的八個折面（依 photos/front.png）。平面上看，四邊中點 M 連起來是一個轉 45 度的方框，柱子 P 剛好在框的四邊中央：
+ * - 框外面四個角落各一片（屋角 K、兩個中點 M，折在柱頂 P）
+ * - 框裡面四片風箏形（亭心 O、兩根柱子 P、一個中點 M）
+ * 柱頂和亭心最低，四個中點與屋角升高 RISE，跟屋頂薄板接起來。時光相機數面用的是同一組座標（content/culture-play-camera.json）。
+ *
+ * 底面永遠照不到太陽，卡通材質只會整片一樣暗，數不出面，所以用 basic() 加頂點色：暖白、淺米交錯，折痕畫一條細線。
+ * 站遠看要跟以前一樣是陰影裡的深米色，走進亭子才亮起來，像眼睛習慣了陰影：鏡頭離亭頂 8.5 到 4.4 公尺之間慢慢變亮。
+ */
+const SHADE = new THREE.Color('#90856d'), LIT = new THREE.Color('#ffffff'), EYE = new THREE.Vector3();
+const SOFFIT = (() => {
+  const O = [0, 0, 0], M = [[0, ROOF], [ROOF, 0], [0, -ROOF], [-ROOF, 0]].map(([x, z]) => [x, RISE, z]);
+  const pillar = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, z]) => [x * COL, 0, z * COL]);
+  const corner = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, z]) => [x * ROOF, RISE, z * ROOF]);
+  const pos = [], col = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Color();
+  const tri = (p, q, r, drop) => {   // 一律朝下
+    a.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); b.set(r[0] - p[0], r[1] - p[1], r[2] - p[2]);
+    for (const n of a.cross(b).y > 0 ? [p, r, q] : [p, q, r]) { pos.push(n[0], n[1] - drop, n[2]); col.push(c.r, c.g, c.b); }
+  };
+  const face = (color, [p, q, r, s], drop = 0) => { c.set(color); tri(p, q, s, drop); tri(q, r, s, drop); };
+  corner.forEach((k, i) => face('#f6f3ea', [M[i], k, M[(i + 1) % 4], pillar[i]]));                          // 中點、屋角、中點、柱頂
+  M.forEach((m, i) => face(i % 2 ? '#ede8dc' : '#e4dccb', [O, pillar[(i + 3) % 4], m, pillar[i]]));         // 亭心、柱頂、中點、柱頂
+  const fold = (p, q) => { const dx = q[0] - p[0], dz = q[2] - p[2], l = Math.hypot(dx, dz) / 0.025, x = -dz / l, z = dx / l;   // 折痕：5 公分寬的細長面
+    face('#c3b9a4', [[p[0] + x, p[1], p[2] + z], [q[0] + x, q[1], q[2] + z], [q[0] - x, q[1], q[2] - z], [p[0] - x, p[1], p[2] - z]], 0.008); };
+  pillar.forEach((p, i) => { fold(O, p); fold(p, M[i]); fold(p, M[(i + 1) % 4]); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+})();
+const UNDER = basic({ vertexColors: true });
 
 function build() {
   /* 基座、前階、深灰地坪 */
@@ -40,9 +67,10 @@ function build() {
     mk(COLUMN, toon(C.white), X + sx * COL, FLOOR + (COL_H + 0.2) / 2, Z + sz * COL, { out: 0.02 });
     circC(X + sx * COL, Z + sz * COL, 0.25);
   });
-  /* 屋頂：倒角錐台的底面加上面一片薄平板 */
+  /* 屋頂：八個折面的底面加上面一片薄平板 */
   const top = FLOOR + COL_H;
-  const s = mk(SOFFIT, toon(C.soffit), X, top + 0.275, Z, { out: 0.03 }); s.rotation.y = Math.PI / 4;
+  const under = mk(SOFFIT, UNDER, X, top, Z, { cast: false });
+  under.onBeforeRender = (renderer, scene, camera) => { UNDER.color.lerpColors(LIT, SHADE, THREE.MathUtils.smoothstep(EYE.setFromMatrixPosition(camera.matrixWorld).distanceTo(under.position), 4.4, 8.5)); };
   block(X, top + 0.62, Z, ROOF * 2, 0.14, ROOF * 2, C.white, 0.04);
   /* 四周矮樹籬（入口那側中間留開口） */
   const H = 0.8, G = P + 1.0;

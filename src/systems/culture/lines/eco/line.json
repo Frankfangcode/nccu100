@@ -1,0 +1,265 @@
+{
+  "chapters": [
+    {
+      "id": "eco", "side": true, "kicker": "支線", "title": "指南山守護者", "requires": [],
+      "summary": "小岳的觀察筆記上，有三種認不出來的腳印。牠們從溪邊一路往山上去，天黑以後才會出現。",
+      "steps": [
+        {
+          "id": "asked", "flag": "culture_eco_asked", "part": "溪邊的記號", "kind": "talk", "place": "eco-yue-creek",
+          "goal": "看看溪邊那叢草", "hint": "八角亭後面的草地，草叢會說話",
+          "lines": [
+            "噓，小聲一點。我現在是草叢。",
+            "……好啦，我叫小岳，山林觀察員。這頂草帽我編了三天。",
+            "我在溪邊守了七個晚上，記到三種腳印。",
+            "（他翻開筆記本。三頁都畫得很認真，三頁都寫著「？」。）",
+            "白天牠們不出來，晚上換我睡著。所以一種都認不出來。",
+            "你眼睛比較亮。幫我看看牠們去哪裡了，好不好？"
+          ],
+          "choices": { "options": ["好，我去看看", "等一下再說"], "accept": 0, "decline": ["沒關係，我繼續當草叢。", "你走的時候，不要踩到我就好。"] },
+          "after": ["太好了。先說好三件事：不追、不抓、不餵。", "看到了就停下來，遠遠看就好。", "腳印都在這附近的地上，你慢慢找。"]
+        },
+        {
+          "id": "prints", "flag": "culture_eco_prints", "part": "溪邊的記號", "kind": "find", "need": 4, "found": "找到一種腳印",
+          "goal": "找溪邊的腳印", "hint": "草地和溪邊步道，看地上", "label": "看腳印",
+          "items": [
+            { "id": "tail", "place": "eco-print-tail", "label": "看腳印", "speaker": "草地上", "lines": ["（圓圓的腳印，一步一步，走得很慢。）", "（兩排腳印中間，還有一條長長的線。）"], "after": ["（像是有人拖著一條尾巴，在散步。）"] },
+            { "id": "tree", "place": "eco-print-tree", "label": "看腳印", "speaker": "大樹下", "lines": ["（小小的腳印，跑得很急，一直跑到樹下。）", "（然後就沒有了。）"], "after": ["（樹幹上有幾道新的抓痕，往上，再往上。）"] },
+            { "id": "sky", "place": "eco-print-sky", "label": "看腳印", "speaker": "溪邊步道", "lines": ["（只有一對腳印。前面沒有，後面也沒有。）", "（像是從天上下來，站了一下，又回天上去了。）"], "after": ["（旁邊掉了一根軟軟的羽毛。）"] },
+            { "id": "big", "place": "eco-print-big", "label": "看腳印", "speaker": "草叢旁邊", "lines": ["（這一種好大！筆記本上沒有畫。）", "（繞著小岳的草叢，走了整整七圈。）"], "after": ["（腳印裡面，還有一格一格的花紋。）"] }
+          ],
+          "after": ["（四種都看過了，回去問問那叢草。）"],
+          "remind": ["四種腳印都在附近，草地上有，溪邊的步道上也有。", "找不到的話，低頭。我都是這樣找到銅板的。"]
+        },
+        {
+          "id": "guess", "flag": "culture_eco_guess", "part": "溪邊的記號", "kind": "activity", "activity": "eco-guess", "place": "eco-yue-creek",
+          "label": "說給他聽", "goal": "告訴小岳你看到的", "hint": "他還在當草叢",
+          "intro": ["四種？我只有記到三種耶。", "我們先不要猜是誰，先想牠是怎麼走的。"],
+          "outro": ["第四種最可疑。體型很大，走路外八，還一直跟著我。", "（你看了一眼他的拖鞋。）", "……", "……這件事，我們先不要寫進筆記。", "前三種都往橋那邊去了。過了渡賢橋，就是山上。", "你先走，我把草叢收一下。"]
+        },
+        {
+          "id": "camera", "flag": "culture_eco_camera", "part": "水邊的眼睛", "kind": "activity", "activity": "eco-spot", "place": "eco-yue-lake",
+          "label": "交談", "outroLook": [-79.6, 20.5, -2.4, -75.7, 18.9, -6.3], "goal": "跟著腳印走上山", "hint": "過渡賢橋，到百年樓後面的湖",
+          "intro": ["噓。我現在是石頭。", "這裡是醉夢湖。三種腳印，都到水邊來了。", "可是有人站在旁邊，牠們就不會出來。", "所以我們留下眼睛，人先走。（他拿出一台綠色的小相機。）", "有東西經過，它會自己拍。你幫我想，要綁在哪裡？"],
+          "outro": ["（小相機綁好了，紅紅的小燈閃了一下。）", "好，走吧。接下來交給它。", "（那天晚上，湖邊一個人也沒有。）"]
+        },
+        {
+          "id": "photos", "flag": "culture_eco_photos", "part": "水邊的眼睛", "kind": "activity", "activity": "eco-photos", "place": "eco-yue-lake",
+          "label": "看照片", "goal": "看相機拍到什麼", "hint": "小岳抱著相機，不敢自己看",
+          "intro": ["拍到了，拍到四張！", "可是都好黑。你幫我看，哪幾張真的有動物？"],
+          "outro": ["尾巴、眼睛、會飛的影子。（他的手在抖。）", "剛剛那張有我的，刪掉。我是在試鏡頭。", "牠們喝完水，都往宿舍那邊的山坡去了。", "今天晚上，我們去觀景步道等。搭公車過去比較快。"]
+        },
+        {
+          "id": "night", "flag": "culture_eco_night", "part": "天黑以後", "kind": "activity", "activity": "eco-night", "place": "eco-trail-view",
+          "label": "等天黑", "speaker": "小岳（樹）", "goal": "到觀景步道等天黑", "hint": "百年樓站搭車，到宿舍區往西走",
+          "intro": ["噓。我現在是一棵樹。", "手電筒不要開。站在這裡就好，不要再往前。", "慢慢吸一口氣……天要黑了。"],
+          "outro": ["（一直到天亮，都沒有人說話。）", "（牠們走遠了，小岳才想起來要呼吸。）", "……我守了七個晚上，原來只差一個沒有睡著的晚上。"],
+          "remind": ["到護欄這一側的草地，面向市區，那裡看得最清楚。", "我會在旁邊當一棵安靜的樹。"]
+        },
+        {
+          "id": "sort", "flag": "culture_eco_sort", "part": "天黑以後", "kind": "activity", "activity": "eco-sort", "place": "eco-yue-trail",
+          "label": "整理筆記", "goal": "跟小岳整理筆記", "hint": "他在旁邊當一棵樹",
+          "intro": ["快快快，趁我還記得，把筆記寫完！", "我查了很多資料，可是太緊張，全部混在一起了。"],
+          "outro": ["三頁的「？」，都變成名字了。", "可是有一件事好奇怪。", "牠們剛剛走到一半，都停下來，又往回走。", "路好像斷了。我們去看看？"]
+        },
+        {
+          "id": "stuck", "flag": "culture_eco_stuck", "part": "回家的路", "kind": "find", "need": 3, "found": "找到一個斷掉的地方",
+          "goal": "找路斷在哪", "hint": "就在小岳旁邊的草坡上", "label": "看一看",
+          "items": [
+            { "id": "ditch", "place": "eco-ditch", "label": "看水溝", "speaker": "路邊的水溝", "lines": ["（溝壁又直又滑，掉下去就很難爬出來。）", "（圓圓的腳印走到這裡，來回走了三趟。）"], "after": ["（最後，牠又走回去了。）"] },
+            { "id": "stump", "place": "eco-stump", "label": "看樹樁", "speaker": "空空的地方", "lines": ["（兩棵大樹中間，只剩一個樹樁。）", "（抓痕爬到最高的地方，就停了。）"], "after": ["（從那裡跳，滑不到對面。）"] },
+            { "id": "glass", "place": "eco-glass", "label": "看玻璃", "speaker": "觀景小亭", "lines": ["（玻璃擦得好乾淨，映出一整片樹林。）", "（玻璃上黏著一根軟軟的羽毛。）"], "after": ["（在牠的眼睛裡，這裡是可以飛過去的。）"] }
+          ],
+          "after": ["（不是牠們不想回家。）", "（是路，被我們弄斷了。）"],
+          "remind": ["水溝、樹樁、小亭子的玻璃，都在這片草坡上。", "我看了那根羽毛很久。"]
+        },
+        {
+          "id": "help", "flag": "culture_eco_help", "part": "回家的路", "kind": "activity", "activity": "eco-model", "place": "eco-yue-trail",
+          "label": "想辦法", "outroLook": [-65.9, 14.2, 17, -74, 9.6, 10], "goal": "跟小岳一起想辦法", "hint": "他用紙箱做了一座小山",
+          "intro": ["我用紙箱做了一座小山，跟這裡一模一樣。", "辦法有三個。放上去，再把燈關掉，看牠們走不走得過去。", "三個都可以試，最後選一個先做。"],
+          "outro": ["（小岳把你選的那一個，畫進筆記本。）", "一次修好一個地方，路就會慢慢接起來。"]
+        },
+        {
+          "id": "complete", "flag": "culture_eco_complete", "part": "回家的路", "kind": "talk", "place": "eco-yue-trail", "closing": true,
+          "goal": "看看筆記的第四頁", "hint": "小岳有一頁一直沒給你看",
+          "outroLook": [-70.75, 12, 14.45, -69.45, 10.72, 13.02],
+          "lines": ["筆記寫完了。三種腳印，三個名字。", "……其實還有第四頁。我攤開放在樹樁上了，你自己看。"],
+          "after": [
+            "（第四頁，畫的是一雙拖鞋的腳印。）",
+            "走路最大聲的，是我們。可是能把路接回去的，也是我們。",
+            "所以第四種，我寫：「也住在這裡」。",
+            "這個給你，指南山守護者。沒有薪水，草帽要自己編。",
+            "以後上山，腳步輕一點就好。"
+          ]
+        }
+      ],
+      "closing": {
+        "stamp": "山林守護",
+        "facts": [
+          "天剛暗的時候，在校園偶爾聽得到大赤鼯鼠的叫聲。運氣好，還能看見牠張開皮膜，滑到對面的樹上。",
+          "2023 年起，政大參加動物園的生態調查，光是上半年，後山就記到 7 種哺乳動物、12 種鳥。穿山甲也來過校園。",
+          "山上校區有 51.78 公頃得到「保育共生地」認證。學校也在做防止鳥撞玻璃的工作。",
+          "2024 年，百年樓等七間面向山的教室，窗戶貼上了菱形格子，讓鳥知道那裡過不去。",
+          "醉夢湖在百年樓和季陶樓後面。每年 4 月中到 5 月初，湖邊的草叢裡有螢火蟲。"
+        ],
+        "photos": ["eco-lake-night#glide", "eco-night#pangolin", "eco-night#main", "eco-hill#dots", "eco-lake-night#main"],
+        "photo": "eco-night#squirrel",
+        "fiction": "小岳是虛構的。腳印的形狀、湖、水溝和小亭子都是示意；查到的校方資料沒有貓頭鷹，這隻照領角鴞畫。選的辦法也只在遊戲裡。",
+        "sources": [
+          { "title": "【政大人專題】政大生態物種富饒 保育類動物現蹤校園", "publisher": "國立政治大學", "date": "2024-02-05", "url": "https://www.nccu.edu.tw/p/404-1000-16024.php?Lang=zh-tw" },
+          { "title": "政大通過「保育共生地」認證　首例非農國立大學獲頒證書", "publisher": "國立政治大學", "date": "2026-03-26", "url": "https://www.nccu.edu.tw/p/405-1000-22224%2Cc87.php?Lang=zh-tw" },
+          { "title": "國立政治大學永續發展報告書（第 104 頁）", "publisher": "國立政治大學永續發展辦公室", "date": "2025-10", "url": "https://sdgs.nccu.edu.tw/wp-content/uploads/2025/10/電子版-全書v1009.1.pdf" },
+          { "title": "政大熠熠螢火蟲季登場　生態專家蔡在田帶路賞螢", "publisher": "國立政治大學", "date": "2024-04-26", "url": "https://www.nccu.edu.tw/p/404-1000-16619.php?Lang=zh-tw" }
+        ]
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "culture-eco-yue-creek", "place": "eco-yue-creek", "name": "小岳", "tag": "小岳．草叢", "title": "山林觀察員．小岳", "chapters": ["eco"],
+      "look": { "top": "#6E9562", "pants": "#BCA883", "hair": "#423329", "hairStyle": "short", "bag": "#77664B", "flyer": true },
+      "shout": ["我是草叢。", "噓，牠們在睡覺。"],
+      "idle": [["四維道上那隻小穿？牠是明星，白天上班。", "山上的這些，晚上才上班。"], ["剛剛有人在我旁邊吃便當。", "他真的以為我是草叢。我好驕傲。"]],
+      "doneIdle": [["我走了喔。草叢留著，給下一個人用。"], ["今天我沒有躲。換我在這裡，跟大家說牠們的事。"]]
+    },
+    {
+      "id": "culture-eco-yue-lake", "place": "eco-yue-lake", "name": "小岳", "tag": "小岳．石頭", "title": "山林觀察員．小岳", "chapters": ["eco"],
+      "look": { "top": "#6E9562", "pants": "#BCA883", "hair": "#423329", "hairStyle": "short", "bag": "#77664B", "flyer": true },
+      "shout": ["我是石頭。", "石頭不會打噴嚏……"],
+      "idle": [["當石頭最難的是肚子不能叫。"], ["春天晚上，這裡的草叢會有螢火蟲。", "牠們怕亮，手電筒要關掉。"]],
+      "doneIdle": [["剛剛有一隻蜻蜓停在我頭上。", "石頭這個身分，還是有好處的。"], ["湖邊很安靜。安靜的時候，最熱鬧。"]]
+    },
+    {
+      "id": "culture-eco-yue-trail", "place": "eco-yue-trail", "name": "小岳", "tag": "小岳．樹", "title": "山林觀察員．小岳", "chapters": ["eco"],
+      "look": { "top": "#6E9562", "pants": "#BCA883", "hair": "#423329", "hairStyle": "short", "bag": "#77664B", "flyer": true },
+      "shout": ["我是一棵樹。", "腳步輕一點喔。"],
+      "idle": [["當樹最簡單，站著就好。", "……十分鐘以後，就不簡單了。"], ["看到動物，先停下來，再慢慢往後退。", "牠沒有發現你，就是最好的觀察。"]],
+      "doneIdle": [["我換了軟底的鞋子。", "第四種腳印，現在小聲很多。"], ["昨天晚上牠又來了。這次沒有往回走。", "……我沒有哭，是露水。"], ["你下次來，不用帶東西給牠們。", "帶眼睛來就好。"]]
+    }
+  ],
+  "places": {
+    "eco-yue-creek": { "room": null, "x": 40, "y": 0, "z": -161.5, "face": 0.5, "r": 2.4, "name": "醉夢溪邊", "checked": true },
+    "eco-print-big": { "room": null, "x": 34.9, "y": 0, "z": -163, "r": 1.7, "name": "草叢旁邊", "look": [41.4, 3.2, -157.2, 35.4, 0.2, -162.4], "checked": true },
+    "eco-print-tree": { "room": null, "x": 46.6, "y": 0, "z": -161.4, "r": 1.7, "name": "大樹下", "look": [43.4, 2.5, -164.8, 47.3, 0.8, -160.3], "checked": true },
+    "eco-print-tail": { "room": null, "x": 41, "y": 0, "z": -167.6, "r": 1.7, "name": "草地邊", "look": [41.8, 3, -163.2, 40.2, 0.1, -167.2], "checked": true },
+    "eco-print-sky": { "room": null, "x": 36, "y": 0.17, "z": -178.5, "r": 1.6, "name": "溪邊步道", "look": [36.6, 2.7, -175, 36, 0.2, -178.6], "checked": true },
+    "eco-yue-lake": { "room": "uphill-teaching", "x": -87, "y": 18.45, "z": -4, "face": 1.2, "r": 2.4, "name": "醉夢湖（示意）", "checked": true },
+    "eco-trail-view": { "room": "uphill-campus", "x": -78.5, "y": 9.05, "z": 9.8, "r": 1.8, "name": "觀景步道", "view": [-78.5, 10.7, 9.8, -82.9, 11.1, -6.4], "zoom": 0.32, "zoomWide": 0.8, "look": [-78.5, 10.7, 9.8, -82.9, 11.1, -6.4], "checked": true },
+    "eco-yue-trail": { "room": "uphill-campus", "x": -75.5, "y": 9.35, "z": 14.5, "face": 3.6, "r": 2.4, "name": "觀景步道旁", "checked": true },
+    "eco-ditch": { "room": "uphill-campus", "x": -73.7, "y": 9.65, "z": 6.7, "r": 1.6, "name": "路邊的水溝", "look": [-73.1, 13.9, 7.9, -74.9, 9.4, 5.5], "checked": true },
+    "eco-stump": { "room": "uphill-campus", "x": -70.4, "y": 10.2, "z": 12.2, "r": 1.6, "name": "草坡上", "look": [-70.4, 12.3, 17.2, -68.3, 11.1, 11], "checked": true },
+    "eco-glass": { "room": "uphill-campus", "x": -80.1, "y": 8.75, "z": 13.3, "r": 1.6, "name": "觀景小亭（示意）", "look": [-79.3, 10.6, 9.9, -81.8, 10, 14.6], "checked": true }
+  },
+  "cards": [
+    {
+      "id": "ECO-01", "category": "動物", "title": "大赤鼯鼠", "tag": "校園紀錄", "photo": "eco-night#squirrel",
+      "rumor": "聽說天剛暗的時候，樹跟樹之間會有東西滑過去。",
+      "reveal": ["culture_eco_night"], "deep": ["culture_eco_sort"],
+      "found": ["前腳和後腳中間有皮膜，張開就能從高處滑到另一棵樹。", "最愛吃葉子，也吃嫩芽、花和果子。"],
+      "deepText": ["平常住在樹洞裡，要有夠大、夠老的樹。", "校方報導：天剛暗時，在校園偶爾聽得到牠的叫聲。"],
+      "sources": [
+        { "title": "【政大人專題】政大生態物種富饒 保育類動物現蹤校園", "publisher": "國立政治大學", "date": "2024-02-05", "url": "https://www.nccu.edu.tw/p/404-1000-16024.php?Lang=zh-tw" },
+        { "title": "桐林地區大赤鼯鼠利用人工巢箱的觀察記實", "publisher": "《台灣林業》第 34 卷第 3 期", "date": "2008-06", "url": "https://www.forest.gov.tw/MagazineFile/5528" }
+      ],
+      "related": [{ "id": "ECO-03", "why": "都要靠老樹的樹洞，才有地方住。" }]
+    },
+    {
+      "id": "ECO-02", "category": "動物", "title": "穿山甲", "tag": "校園紀錄", "photo": "eco-night#pangolin",
+      "rumor": "聽說有一位披著鱗片的客人，晚上會來散步。",
+      "reveal": ["culture_eco_night"], "deep": ["culture_eco_sort"],
+      "found": ["全身蓋滿鱗片。害怕的時候，就把自己捲成一顆球。", "晚上出門，用又長又黏的舌頭吃螞蟻和白蟻。"],
+      "deepText": ["前腳的爪子很強壯，會自己挖洞，白天就躲在洞裡。", "政大的報導說，牠也悄悄來過校園。"],
+      "sources": [
+        { "title": "【政大人專題】政大生態物種富饒 保育類動物現蹤校園", "publisher": "國立政治大學", "date": "2024-02-05", "url": "https://www.nccu.edu.tw/p/404-1000-16024.php?Lang=zh-tw" },
+        { "title": "穿山甲", "publisher": "臺灣生命大百科", "date": "2013-04-30", "url": "https://taieol.tw/pages/75630/articles" },
+        { "title": "打開生命出口的林道友善措施", "publisher": "《台灣林業》第 47 卷第 6 期", "date": "2021-12", "url": "https://www.forest.gov.tw/MagazineFile/6976" }
+      ],
+      "related": [{ "id": "ECO-01", "why": "一個在地上走，一個在樹上滑，都在晚上出門。" }]
+    },
+    {
+      "id": "ECO-03", "category": "動物", "title": "貓頭鷹", "tag": "生態知識", "photo": "eco-night#owl",
+      "rumor": "聽說有一位鄰居，飛過頭頂也沒有聲音。",
+      "reveal": ["culture_eco_night"], "deep": ["culture_eco_stuck"],
+      "found": ["翅膀的羽毛邊緣像小梳子，飛起來幾乎沒有聲音。", "吃不下去的骨頭和毛，會揉成一顆小球吐出來。"],
+      "deepText": ["領角鴞在公園和學校也住得下來，可是要有樹洞的大樹。", "玻璃會映出樹林，牠看不出來。貼滿小點點，就看得出來了。"],
+      "sources": [
+        { "title": "第一次調查貓頭鷹就上手（增訂版）", "publisher": "林務局", "date": "2013-06", "url": "https://conservation.forest.gov.tw/File.aspx?fno=65513" },
+        { "title": "北部都會綠地夜間猛禽－領角鴞", "publisher": "農業部", "date": "2014-09-18", "url": "https://www.moa.gov.tw/ws.php?id=2501743" },
+        { "title": "都會區人鳥和諧共存推動計畫（4）成果報告", "publisher": "台北市野鳥學會", "date": "2026-01-30", "url": "https://www.forest.gov.tw/file/203349" }
+      ],
+      "related": [{ "id": "ECO-01", "why": "住同一種樹洞的鄰居，誰先到，誰先住。" }]
+    }
+  ],
+  "activities": {
+    "eco-guess": {
+      "type": "pair", "kicker": "觀察筆記", "title": "腳印怎麼走的", "hint": "點左邊的腳印，再點右邊的走法。",
+      "left": [
+        { "id": "tail", "title": "中間有條線", "photo": "eco-prints#tail" },
+        { "id": "tree", "title": "到樹下就沒了", "photo": "eco-prints#tree" },
+        { "id": "sky", "title": "只有一對", "photo": "eco-prints#sky" },
+        { "id": "big", "title": "特別大", "photo": "eco-prints#big" }
+      ],
+      "right": [
+        { "id": "climb", "title": "爬上去了", "text": "在地上待不久" },
+        { "id": "slipper", "title": "穿拖鞋", "text": "晚上在這裡繞圈圈" },
+        { "id": "walk", "title": "慢慢散步", "text": "尾巴拖在後面" },
+        { "id": "fly", "title": "飛下來的", "text": "站一下，又飛走" }
+      ],
+      "answer": { "tail": "walk", "tree": "climb", "sky": "fly", "big": "slipper" },
+      "wrong": { "tail": "中間那條線，是什麼東西拖出來的？", "tree": "樹幹上有抓痕，是往上的。", "sky": "沒有走過來，也沒有走出去。", "big": "一格一格的花紋，動物的腳上不會有。" },
+      "done": "三種往山上去，一種在原地繞圈。", "doneLabel": "跟他說"
+    },
+    "eco-spot": {
+      "type": "mappin", "kicker": "醉夢湖（示意）", "title": "相機放哪裡", "hint": "三種腳印都會經過的地方。", "photo": "eco-lake#top", "answer": "cross",
+      "zones": [
+        { "id": "cross", "name": "小路交會", "at": [66, 66] },
+        { "id": "water", "name": "湖中央", "at": [46, 42], "say": "相機不會游泳。小岳也不會。" },
+        { "id": "grass", "name": "草叢裡", "at": [20, 26], "say": "這裡只拍得到草。很多很多的草。" },
+        { "id": "deck", "name": "木平台", "at": [23, 72], "say": "這裡只會拍到小岳。" }
+      ],
+      "done": "三條小路，都從這裡到水邊。", "doneLabel": "綁相機"
+    },
+    "eco-photos": {
+      "type": "evidence", "kicker": "自動相機", "title": "昨晚誰來過", "claim": ["牠們", "真的來喝水"], "hint": "四張都點開看，再挑三張有動物的。",
+      "answer": ["tail", "eyes", "glide"],
+      "items": [
+        { "id": "tail", "name": "凌晨一點", "photo": "eco-lake-night#tail", "ask": "黑黑的地方，有什麼？", "note": "一條有鱗片的尾巴", "spots": [{ "id": "a", "find": true, "tag": "尾巴", "look": "石頭後面", "say": "一片一片的鱗。拖在地上的，就是它！", "at": [54, 34, 34, 28] }, { "id": "b", "tag": "水面", "look": "湖水", "say": "水面晃了一下。剛剛有誰喝過水。", "at": [0, 37, 20, 21] }] },
+        { "id": "eyes", "name": "凌晨兩點", "photo": "eco-lake-night#eyes", "ask": "樹上，有什麼在看你？", "note": "樹上有一雙眼睛", "spots": [{ "id": "a", "find": true, "tag": "眼睛", "look": "樹枝上面", "say": "圓圓的，兩顆，會反光。牠也在看相機。", "at": [37, 28, 21, 36] }, { "id": "b", "tag": "樹葉", "look": "上面的樹葉", "say": "這裡只有樹葉，風一吹就動。", "at": [60, 6, 26, 26] }] },
+        { "id": "glide", "name": "凌晨三點", "photo": "eco-lake-night#glide", "ask": "天空那塊是什麼？", "note": "方方的影子飛過去", "spots": [{ "id": "a", "find": true, "tag": "影子", "look": "兩棵樹中間", "say": "方方的，像風箏，後面拖著長尾巴。", "at": [37, 36, 30, 34] }, { "id": "b", "tag": "鄰居", "look": "右邊的樹枝", "say": "貓頭鷹也在。牠在看，是誰從頭上飛過去。", "at": [83, 49, 15, 20] }] },
+        { "id": "yue", "name": "凌晨四點", "photo": "eco-lake-night#yue", "ask": "這一隻……有點眼熟？", "note": "小岳本人", "spots": [{ "id": "a", "find": true, "tag": "小岳", "look": "正中間", "say": "他的臉貼著鏡頭，在問：「有在錄嗎？」", "at": [21, 23, 53, 62] }] }
+      ],
+      "wrong": { "yue": "這一隻是小岳。他說他在試鏡頭。" },
+      "done": "三張都有！牠們真的來過。", "doneLabel": "拿給小岳看"
+    },
+    "eco-night": {
+      "type": "frame", "kicker": "觀景步道", "title": "等天黑", "hint": "慢慢往左滑，讓天黑下來。", "past": "eco-night",
+      "aim": { "hint": "站在原地，按下快門，先記住白天的樣子。", "ready": "站好了，按快門。" },
+      "slide": {
+        "hint": "慢慢往左滑，讓天黑下來。", "names": [["日", "白天"], ["夜", "晚上"]], "next": "繼續看", "done": "別出聲。牠們來了。", "after": "拖一拖畫面，三種動物都在。",
+        "pastTags": [{ "text": "大赤鼯鼠", "at": [-79.4, 17, -2.6] }, { "text": "穿山甲", "at": [-79.8, 10.75, 3.9] }, { "text": "貓頭鷹", "at": [-83.6, 11.9, 2.45] }]
+      },
+      "done": "三種腳印，三個影子。", "doneLabel": "輕輕離開"
+    },
+    "eco-sort": {
+      "type": "bins", "kicker": "觀察筆記", "title": "是誰的生活", "hint": "把資料放進牠的那一頁。",
+      "bins": [{ "id": "squirrel", "name": "大赤鼯鼠" }, { "id": "pangolin", "name": "穿山甲" }, { "id": "owl", "name": "貓頭鷹" }],
+      "cards": [
+        { "id": "glide", "title": "張開就能滑", "text": "手腳中間有皮膜", "photo": "eco-night#squirrel", "bin": "squirrel", "nudge": "想想那個方方的影子。" },
+        { "id": "ants", "title": "吃螞蟻", "text": "舌頭又長又黏", "bin": "pangolin", "nudge": "螞蟻在地上。誰一直在地上走？" },
+        { "id": "quiet", "title": "飛起來沒聲音", "text": "羽毛邊邊像梳子", "bin": "owl", "nudge": "有羽毛的，只有一位。" },
+        { "id": "dig", "title": "自己挖洞住", "text": "前腳的爪子很壯", "photo": "eco-night#pangolin", "bin": "pangolin", "nudge": "要有很壯的爪子，才挖得動。" },
+        { "id": "leaf", "title": "吃葉子", "text": "嫩芽和果子也愛", "bin": "squirrel", "nudge": "誰整個晚上都待在樹上？" },
+        { "id": "pellet", "title": "吐出小毛球", "text": "骨頭和毛吃不下", "bin": "owl", "nudge": "會吃到骨頭和毛，表示牠會抓老鼠。" }
+      ],
+      "done": "三頁都寫滿了。", "doneLabel": "收好筆記"
+    },
+    "eco-model": {
+      "type": "eco-model", "kicker": "紙箱小山", "title": "把路接回去", "hint": "關了燈，牠們才會出門。", "ask": "先關燈，看看現在的路。", "first": "三隻都走到一半，就回頭了。",
+      "options": [
+        { "id": "ramp", "title": "水溝斜坡", "text": "放一塊粗粗的木板", "see": "穿山甲走上斜坡，慢慢爬出來了。", "after": "掉下去也不怕，自己走得出來。" },
+        { "id": "tree", "title": "補一棵樹", "text": "種在空掉的地方", "see": "大赤鼯鼠滑兩次，就到家了。", "after": "要等很多年。可是大樹以前都是小樹。" },
+        { "id": "dots", "title": "玻璃點點", "text": "外面貼滿，不留空", "see": "貓頭鷹看見點點，從上面繞過去了。", "after": "一點一點貼滿，牠就知道這裡過不去。" }
+      ],
+      "dark": "關燈看看", "light": "開燈", "go": "先做這個", "done": "小山上的路，接起來一段了。", "doneLabel": "畫進筆記"
+    }
+  }
+}

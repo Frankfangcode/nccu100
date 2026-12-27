@@ -1,0 +1,19 @@
+{
+  "_說明": "從紅紙廊到指南山用到的史實。查核過的網址 → 發表日期（沒有就空字串）；years 是文字裡出現的西元年。每一句對到哪個來源、哪些待校史館確認，看 README.md。",
+  "sources": {
+    "https://www.alumni.nccu.edu.tw/news/view/1056": "2025-11-14",
+    "https://www.alumni.nccu.edu.tw/news/view/1067": "2025-12-17",
+    "https://www.alumni.nccu.edu.tw/news/view/597": "2022-12-20",
+    "https://nccuwiki.lib.nccu.edu.tw/index.php/%E6%94%BF%E5%A4%A7%E6%A0%A1%E5%8F%B2": "",
+    "https://nccuwiki.lib.nccu.edu.tw/index.php/%E5%BF%97%E5%B8%8C%E6%A8%93": "",
+    "https://nccuwiki.lib.nccu.edu.tw/index.php/%E6%9E%9C%E5%A4%AB%E6%A8%93": "",
+    "https://archive.lib.nccu.edu.tw/p/406-1003-4129,r101.php?Lang=zh-tw": "",
+    "https://archive.lib.nccu.edu.tw/p/406-1003-4128,r101.php?Lang=zh-tw": "",
+    "https://www.nccu.edu.tw/p/406-1000-3128,r134.php?Lang=zh-tw": "2018-08-10",
+    "https://news.pts.org.tw/article/423411": "2019-02-22",
+    "https://www.cna.com.tw/news/ahel/201902280202.aspx": "2019-02-28",
+    "https://www.cna.com.tw/news/acn/202306160071.aspx": "2023-06-16"
+  },
+  "years": [1927, 1928, 1929, 1937, 1938, 1946, 1949, 1954, 1977, 1983, 2018, 2019, 2023],
+  "measures": []
+}

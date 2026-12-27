@@ -17,10 +17,11 @@ import { world } from '../../world/registry.js';
 import { MAP_BOUNDS } from '../../world/layout.js';
 import { crystals } from '../../systems/stories.js';
 import { drawMap } from '../../systems/items.js';
+import { cardPic, cultureGuide, cultureLines, cultureOnMap, cultureProgress, focusChapter, followCulture, openCaseFile, openExhibit, openLine } from '../../systems/culture/index.js';
 import ACHIEVEMENTS from '../../content/achievements.json';
 import GYM from '../../content/gym.json';
 import FESTIVAL from '../../content/baozhong.json';
-import { dlg } from '../dialog.js';
+import { dlg, toast } from '../dialog.js';
 import { buildJournal, journalSignature } from './view-model.js';
 import { ICONS, storyIcon } from './icons.js';
 
@@ -46,8 +47,11 @@ const ALL_ACHIEVEMENTS = [
   ...Object.entries(ACHIEVEMENTS).map(([id, a]) => ({ id, ...a })),
   ...(FESTIVAL.achievements || []).map(a => ({ id: a.id, title: a.name, desc: a.desc, icon: '🍵' })),
 ];
+let track = 'culture';   // 目標卡顯示百年秘寶（main），還是百年記憶與支線（culture，哪一條由任務系統的 focusChapter 決定）。只記在記憶體
 const read = () => buildJournal({ state, stories: crystals, buildings: world.buildings, achievements: ALL_ACHIEVEMENTS,
-  texts: { eagle: GYM.sideQuest.text }, touch: touch.matches });
+  texts: { eagle: GYM.sideQuest.text }, touch: touch.matches, culture: cultureProgress(), lines: cultureLines(), track });
+/** 目標在校園地圖上的位置：百年記憶的地點可能在別張地圖，改標該先去的地方 */
+const targetOf = j => (j.goal?.placeId ? cultureOnMap(j.goal.placeId) : j.target);
 
 /* ---------- 骨架 ---------- */
 const el = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text) n.textContent = text; return n; };
@@ -78,8 +82,9 @@ const slot = (id, title) => { slots[id] = el('div', 'j-slot'); slotCards[id] = s
 const storyCard = section('校園故事'), storyGrid = el('div', 'j-stories'), storyText = el('div', 'j-story-text');
 storyText.setAttribute('aria-live', 'polite'); storyCard.append(storyGrid, storyText);
 const emptyItems = el('p', 'j-note', '還沒有道具。拜訪校園裡的人，會慢慢收集到。');
+const atlasCard = section('百年圖鑑'), atlasGrid = el('div', 'j-atlas'), atlasText = el('div', 'j-atlas-text'); atlasText.setAttribute('aria-live', 'polite'); atlasCard.append(atlasGrid, atlasText);
 const achievementCard = section('成就'), achievementList = el('div', 'j-list'); achievementCard.append(achievementList);
-pages.collection.append(storyCard, slot('items', '道具與徽章'), slot('festival', '包種茶節'), achievementCard);
+pages.collection.append(storyCard, atlasCard, slot('items', '道具與徽章'), slot('festival', '包種茶節'), achievementCard);
 slotCards.items.append(emptyItems);
 pages.wardrobe.append(slot('wardrobe', '我的造型'));
 slotCards.wardrobe.append(el('p', 'j-note', '換上喜歡的配件。造型存在這台裝置，跟遊戲進度分開。'));
@@ -127,22 +132,118 @@ function renderQuest(j) {
     nodes.push(card);
   }
   const card = el('section', 'j-card main'); card.append(el('span', 'j-label', '主線'));
-  if (j.goal) card.append(el('h3', '', j.goal.title), el('p', '', j.goal.hint));
+  const goal = j.main.goal;
+  if (goal) card.append(el('h3', '', goal.title), el('p', '', goal.hint));
   else card.append(el('h3', '', '主線完成'), el('p', '', '三個校園故事都交給校長了。'));
   const stories = el('div', 'j-stories');
   for (const s of j.stories) stories.append(storyStamp(s));
   if (j.main.haveMap || j.main.found) card.append(stories);
-  if (j.goal) card.append(action(j.goal.target ? '在地圖上看四維堂' : '在地圖上看位置', () => { show('map'); if (j.target) mark(j.target); }));
+  if (goal) card.append(action(goal.target ? '在地圖上看四維堂' : '在地圖上看位置', () => { show('map'); mark(j.main.target); }));
+  if (goal && j.goal !== goal) card.append(trackButton('main'));
   if (!j.festival) nodes.push(card);   // 活動中只在下面列進度，不催主線
-  if (j.side.length) {
-    const side = section('支線');
-    for (const q of j.side) side.append(row(q.title, q.note, q.done ? '已完成' : '進行中', q.done));
-    nodes.push(side);
-  }
+  // 正在追蹤的那一條排最前面
+  const first = (node, on) => { if (on) nodes.splice(j.festival ? 1 : 0, 0, node); else nodes.push(node); };
+  if (j.culture) first(cultureCard(j.culture, j), j.goal?.id === 'culture' && !j.goal.side);
+  const rows = j.side.map(q => row(q.title, q.note, q.done ? '已完成' : '進行中', q.done));
+  if (j.culture?.lines.length) first(linesCard(j.culture, rows, j), !!j.goal?.side); else if (rows.length) nodes.push(section('支線', ...rows));
   const done = section('主線進度');
   for (const s of j.main.steps) done.append(row(s.title, '', s.done ? '已完成' : '還沒完成', s.done));
   nodes.push(done);
   pages.quest.replaceChildren(...nodes);
+}
+/* 百年主線《失落的百年記憶》 */
+const redraw = () => { stamp = ''; signature = ''; refreshGoal(); show('quest'); };
+const trackButton = id => action('目標卡改顯示這一條', () => { track = id; redraw(); }, 'j-btn plain');   // 百年秘寶
+function cultureCard(c, j) {
+  if (!c.accepted) return section('校園傳聞', el('p', '', `${c.rumor}。`));   // 還沒接下任務，只留一句傳聞
+  const card = el('section', 'j-card main'), goal = c.main; card.append(el('span', 'j-label', '百年記憶'));
+  if (goal) {
+    card.append(el('h3', '', goal.title), el('p', '', goal.hint));
+    card.append(...onMapButton(goal.placeId));
+    if (j.goal?.id !== 'culture' || j.goal.side) card.append(action('目標卡改顯示這一條', () => follow(goal.chapterId), 'j-btn plain'));
+  } else if (c.finished) card.append(el('h3', '', '失落的百年記憶　完成'), el('p', '', '你把找回來的故事，留給了下一個一百年。'));
+  else card.append(el('h3', '', '失落的百年記憶'), el('p', '', '活動結束之後可以繼續，進度都還在。'));
+  if (c.finished) card.append(action('重看百年展', () => { close(); openExhibit(); }));
+  for (const ch of c.chapters) if (!ch.side) {
+    const line = row(ch.kicker ? `${ch.kicker}　${ch.title}` : ch.title, ch.note, ch.statusText, ch.done), side = (text, label, fn) => { const b = button('j-side', text, fn); b.setAttribute('aria-label', label); line.append(b); };
+    if (ch.done) side('卷宗', `看「${ch.title}」的卷宗`, () => { close(); openCaseFile(ch.id); });
+    else if (goal && j.goal?.chapterId !== ch.id && ch.status !== 'locked') side('帶路', `改帶路到「${ch.title}」`, () => follow(ch.id));
+    card.append(line);
+  }
+  return card;
+}
+const onMapButton = placeId => { const at = cultureOnMap(placeId); return at ? [action('在地圖上看位置', () => { show('map'); mark(at); })] : []; };
+/** 目標卡改追蹤這一章（主線或支線）。一次只追一條 */
+const follow = chapterId => { track = 'culture'; focusChapter(chapterId); redraw(); };
+
+/* 六條支線：一條一張小卡，整區可以收合（收合只記在記憶體） */
+let folded = false;
+function linesCard(c, rows, j) {
+  const box = el('details', 'j-card j-lines'), sum = el('summary'), done = c.lines.filter(l => l.status === 'done').length, on = c.lines.filter(l => l.status === 'active').length;
+  box.open = !folded; box.addEventListener('toggle', () => { folded = !box.open; });
+  sum.append(el('b', '', '支線'), el('span', '', [on && `進行中 ${on}`, `完成 ${done}／${c.lines.length}`].filter(Boolean).join('　'))); box.append(sum);
+  for (const l of c.lines) box.append(lineCard(l, c, j));
+  box.append(...rows); return box;
+}
+function lineCard(l, c, j) {
+  const card = el('div', `j-line ${l.status}`), text = el('div', 'j-line-text'), tracked = j.goal?.chapterId === l.id, note = el('small', '', l.note); card.dataset.line = l.id; card.classList.toggle('on', tracked);
+  const badge = el('i', 'j-mark', l.mark); badge.setAttribute('aria-hidden', 'true');
+  if (l.part) text.append(el('span', 'j-part', l.part)); text.append(el('b', '', l.title), note);
+  if (l.dots.length) { const dots = el('span', 'j-dots'); dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', `做了 ${l.dots.filter(d => d === 2).length} 步，一共 ${l.dots.length} 步`); dots.append(...l.dots.map(d => el('i', d === 2 ? 'done' : d ? 'now' : ''))); text.append(dots); }
+  card.append(badge, text);
+  const go = (label, name, fn) => { const b = button('j-side', label, fn); b.setAttribute('aria-label', name); card.append(b); return b; };
+  if (tracked) card.append(el('em', '', l.status === 'new' ? '帶路中' : '追蹤中'));
+  else if (c.paused) card.append(el('em', '', { new: '', loading: '', active: '進行中', done: '已完成' }[l.status]));
+  else if (l.status === 'new') { go('去看看', `去看看：${l.note}`, () => visitLine(l)); paintVisit(card, l.id); }
+  else if (l.status === 'active') go('追蹤', `目標卡改追蹤「${l.title}」`, () => follow(l.id));
+  if (l.status === 'done') { card.querySelector('em')?.remove(); if (!card.querySelector('.j-side')) go('卷宗', `看「${l.title}」的卷宗`, () => { close(); openCaseFile(l.id); }); }
+  if (tracked) { const more = el('div', 'j-line-more'); more.append(el('p', '', l.status === 'new' ? `跟著箭頭走，先到${l.from}。` : l.hint), ...onMapButton(j.goal.placeId)); card.append(more); }
+  return card;
+}
+/* 還沒接的支線按「去看看」：先把內容載下來，再帶路到起點。
+   有些瀏覽器會記住失敗的下載，再按也一樣，所以失敗兩次（stuck）就改成重新整理；進度會先存好（save.js 的 pagehide） */
+const visits = new Map();   // 代號 → wait 下載中、again 沒載到、stuck 失敗兩次以上。畫面重排之後照樣看得到
+const packOf = id => cultureLines().find(x => x.id === id);
+function paintVisit(card, id) {
+  if (packOf(id)?.ready) visits.delete(id);
+  const s = visits.get(id), b = card?.querySelector('.j-side'), note = card?.querySelector('small'); if (!s || !b) return;
+  b.disabled = s === 'wait'; b.textContent = { wait: '準備中', again: '再試一次', stuck: '重新整理' }[s];
+  if (s !== 'wait') { note.setAttribute('role', 'status'); note.textContent = s === 'stuck' ? '網路好像斷了，重新整理網頁再試一次。' : '沒有下載成功。檢查網路，再按一次。'; }
+}
+async function visitLine(l) {
+  if (visits.get(l.id) === 'stuck') { location.reload(); return; }
+  const set = s => { visits.set(l.id, s); paintVisit(pages.quest.querySelector(`[data-line="${l.id}"]`), l.id); }; set('wait');
+  if (await openLine(l.id)) { visits.delete(l.id); track = 'culture'; focusChapter(l.id); refreshGoal(); close(); toast(`跟著箭頭走，去${l.from}看看`); return; }
+  set(packOf(l.id)?.stuck ? 'stuck' : 'again');
+}
+const pics = new Map();   // 卡片 → 照片。畫面重排時沿用同一個元素，不重新沖洗
+/** 圖鑑照片跟玩法介面同一包，接了任務的人打開圖鑑才下載；還沒接、或沒下載到，就留著原本的圖示。spot：小格子和下面的大圖各一份 */
+function withArt(card, spot, use) {
+  const key = `${spot} ${card.id}`; if (pics.get(key)?.classList.contains('blank')) pics.delete(key);   // 上次沒洗出來，再洗一次
+  if (pics.has(key)) use(pics.get(key));
+  else if (cultureProgress()?.started) cardPic(card).then(pic => { if (pic) { pics.set(key, pic); use(pic); } });
+}
+function plate(card) {
+  const n = button('j-plate' + (card.got ? ' got' : ''), '', () => { showCard(card); atlasText.scrollIntoView({ block: 'nearest' }); }), art = icon(card.got ? storyIcon(card.story) : '', 'j-plate-art');
+  if (card.got) withArt(card, 'small', pic => { art.replaceChildren(pic); art.classList.add('pic'); }); else art.textContent = '？';
+  n.append(art, el('span', '', card.title)); if (card.state === 'deep') n.append(el('i', 'j-seal', '完整'));
+  return n;
+}
+function showCard(card) {
+  if (!card.got) { atlasText.replaceChildren(el('p', 'j-note', card.rumor || '還沒有線索。先看看四維堂前那位在找東西的人。')); return; }
+  const big = el('span', 'j-plate-big'), note = el('p', 'j-note', [card.id, card.category, card.tag].filter(Boolean).join('　')); big.hidden = true;
+  withArt(card, 'big', pic => { big.replaceChildren(pic); big.hidden = false; });
+  atlasText.replaceChildren(el('h4', '', card.title), note, big, ...card.lines.map(l => el('p', '', l)));
+  for (const r of card.related) atlasText.append(el('p', 'j-note', `和「${r.title}」有關：${r.why || ''}`));
+  for (const s of card.sources) if (/^https:\/\//.test(s?.url || '')) {
+    const a = el('a', 'j-source', `來源：${[s.publisher, s.title].filter(Boolean).join('．')}`); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; atlasText.append(a);
+  }
+}
+function renderAtlas(c) {
+  atlasCard.hidden = !c; if (!c) return;
+  const sum = key => c.atlas.reduce((n, g) => n + g[key], 0); atlasCard.querySelector('h3').textContent = `百年圖鑑　${sum('found')}／${sum('total')}`;
+  atlasGrid.replaceChildren(...c.atlas.flatMap(g => [...(c.atlas.length > 1 ? [el('h5', '', `${g.title}　${g.found}／${g.total}`)] : []), ...g.cards.map(plate)]));
+  atlasText.replaceChildren(el('p', 'j-note', (c.started ? '點卡片看內容。還沒找到的，會有一句線索。' : '校園裡還有幾段記憶，沒有人整理好。') + (c.more ? '接下支線，會多出新的幾頁。' : '')));
 }
 function row(title, note, status, done) {
   const n = el('div', 'j-row' + (done ? ' done' : '')), text = el('div'); text.append(el('b', '', title)); if (note) text.append(el('small', '', note));
@@ -157,6 +258,7 @@ function renderCollection(j) {
   storyCard.querySelector('h3').textContent = `校園故事　${j.main.found}／${j.main.total}`;
   storyText.replaceChildren(el('p', 'j-note', j.main.found ? '點已收集的故事，可以重看內容。' : '發光的水晶藏著校園故事，走近就能收集。'));
   storyGrid.replaceChildren(...j.stories.map(s => storyStamp(s, () => { storyText.replaceChildren(el('h4', '', s.title), ...s.lines.map(l => el('p', '', l))); })));
+  renderAtlas(j.culture);
   achievementCard.hidden = !j.achievements.length;
   achievementList.replaceChildren(...j.achievements.map(a => { const r = row(`${a.icon} ${a.title}`, a.desc, '已獲得', true); r.classList.remove('done'); return r; }));
 }
@@ -196,7 +298,7 @@ function renderMap(j) {
   whereNote.textContent = indoor() ? '你在室內或山上校區，這張圖不會標出你的位置。' : '紅點是你現在的位置，北方在上。';
   treasure.textContent = !j.main.haveMap ? '還沒取得。拜訪校長之後，地圖上才會標出校園故事。'
     : '菱形是還沒找到的校園故事，打勾是已經收集的，紅色問號是百年寶藏。';
-  if (!marked && j.target) mark(j.target);
+  if (!marked) { const at = targetOf(j); if (at) mark(at); }
 }
 
 /* ---------- 開始收納（所有頁面的格子都建好之後） ---------- */
@@ -253,10 +355,32 @@ addEventListener('keydown', e => { if (e.code === 'KeyJ' && !e.repeat && !e.ctrl
 late.openJournal = open;
 
 /* ---------- 畫面上的目前目標 ---------- */
-let signature = '', hadMap = null, hintMap = false;
-/** 每秒看兩次進度有沒有變，有變才改畫面；不放進每一幀的更新 */
+let stamp = '', seenCulture = null, begun = null, signature = '', hadMap = null, hintMap = false, goalHint = '', cardsFound = null, guiding = false, way = null;
+const goalTitle = goalCard.querySelector('.q'), goalNote = goalCard.querySelector('.h'), goalTag = goalCard.querySelector('.tag'), goalTagText = goalTag.textContent;
+const goalWay = el('span', 'd'); goalWay.hidden = true; goalCard.append(goalWay);
+const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+/** 百年記憶的目標多一行方向與距離；目標在別張地圖時，提示換成怎麼過去。字沒變時 cultureGuide 會回同一個物件，那就不碰畫面 */
+function refreshWay(force) {
+  const next = guiding ? cultureGuide() : null;
+  if (next === way && !force) return;
+  way = next; write(goalWay, way?.line || ''); setHidden(goalWay, !way); write(goalNote, way?.hint || goalHint);
+}
+/** 百年記憶的目標卡多一行，手機上別的東西要往下讓開：互動提示看 state.hudBottom（feel.js 的 placePrompt），地名大字和小提示看 --goal-bottom（journal.css）。沒在帶路時都是 0，位置跟原本一樣 */
+function measureGoal() {
+  const r = guiding && !goalCard.hidden ? goalCard.getBoundingClientRect() : null;
+  state.hudBottom = r && r.width > innerWidth * 0.45 ? r.bottom + 48 : 0;
+  document.documentElement.style.setProperty('--goal-bottom', `${r ? Math.ceil(Math.max(r.bottom, mapHint.getBoundingClientRect().bottom)) : 0}px`);   // 「點這裡打開地圖」排在目標卡下面，沒顯示時量到 0
+}
+if (typeof ResizeObserver === 'function') { const sizes = new ResizeObserver(measureGoal); sizes.observe(goalCard); sizes.observe(mapHint); }
+setInterval(refreshWay, 100);   // 跑步 0.25 秒就走 2 公尺，更新太慢會在轉角衝過頭；沒變時一次不到 1 微秒
+/** 每秒看兩次，不放進每一幀的更新。會影響畫面的進度都沒變就立刻回來；有變才重算，算出來真的不同才改畫面 */
 function refreshGoal() {
   if (!state.started) return;
+  const culture = cultureProgress(), next = `${state.flags.size} ${state.flags.has('bz26_active')} ${state.found} ${!!state.haveMap} ${!!state.haveLetter} ${!!state.isEagle} ${track}`;
+  if (next === stamp && culture === seenCulture) return;
+  stamp = next; seenCulture = culture;
+  // 這次遊玩剛接下的任務線，自動變成追蹤中
+  const taken = new Set(cultureLines().filter(l => [...state.flags].some(f => f.startsWith(l.prefix))).map(l => l.id)); if (begun && [...taken].some(id => !begun.has(id))) track = 'culture'; begun = taken;
   const j = read(), now = journalSignature(j);
   if (hadMap === false && j.main.haveMap && !j.festival) hintMap = true;   // 這次遊玩剛拿到地圖，提示一次
   hadMap = j.main.haveMap;
@@ -264,8 +388,14 @@ function refreshGoal() {
   setHidden(mapHint, !hintMap); quickMap.classList.toggle('new', hintMap);
   if (now === signature) return;
   signature = now;
-  goalCard.hidden = !j.goal;
-  if (j.goal) { goalCard.querySelector('.q').textContent = j.goal.title; goalCard.querySelector('.h').textContent = j.goal.hint; }
+  goalCard.hidden = !j.goal; goalHint = j.goal?.hint || ''; guiding = j.goal?.id === 'culture'; followCulture(guiding || track === 'culture');
+  if (j.goal) goalTitle.textContent = j.goal.title;
+  write(goalTag, j.goal?.label || goalTagText); refreshWay(true); measureGoal();
+  if (j.culture) {
+    // 這次遊玩新找到的圖鑑卡片：跟新道具一樣亮紅點
+    if (ready && cardsFound !== null && j.culture.found > cardsFound && !(dialog.open && !pages.collection.hidden)) { tabs.collection.classList.add('new'); if (!dialog.open) menu.classList.add('new'); }
+    cardsFound = j.culture.found;
+  }
   if (dialog.open) RENDER[current]?.(j);
 }
 late.mapOpened = () => { hintMap = false; mapHint.hidden = true; quickMap.classList.remove('new'); };

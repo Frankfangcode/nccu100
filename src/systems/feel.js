@@ -54,7 +54,7 @@ function placePrompt(){
   pV.set(x,y,z).project(camera);
   let sx=(pV.x*0.5+0.5)*innerWidth, sy=(-pV.y*0.5+0.5)*innerHeight;
   if(pV.z>1){ sx=innerWidth/2; sy=innerHeight*0.45; }
-  sx=Math.max(90,Math.min(innerWidth-90,sx)); sy=Math.max(150,Math.min(innerHeight-170,sy));
+  sx=Math.max(90,Math.min(innerWidth-90,sx)); sy=Math.max(state.hudBottom||150,Math.min(innerHeight-170,sy));   // hudBottom：直式手機的目標卡變高時，由手帳告訴這裡讓開多少
   promptEl.style.left=sx+'px'; promptEl.style.top=sy+'px';
 }
 /* ---------- 小地圖 ---------- */

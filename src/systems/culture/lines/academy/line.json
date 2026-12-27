@@ -1,0 +1,1228 @@
+{
+ "_說明": "學院探索《失落的研究筆記》。流程、史實表、怎麼改：README.md。",
+ "chapters": [
+  {
+   "id": "academy",
+   "side": true,
+   "kicker": "支線",
+   "title": "學院探索",
+   "summary": "語安熬夜熬到忘了自己的研究題目，筆記又被風吹走。每撿回一頁，你就要換一雙眼睛，看同一條小路。",
+   "requires": [],
+   "steps": [
+    {
+     "id": "asked",
+     "part": "一頁都不剩",
+     "flag": "culture_academy_asked",
+     "kind": "talk",
+     "place": "academy-yuan",
+     "goal": "找草地旁邊的語安",
+     "hint": "行政大樓旁，站著快睡著的人",
+     "lines": [
+      "同學，你有看到一疊紙飛過去嗎？黃色的。",
+      "我叫語安，研究生。昨天沒睡，前天也沒有。",
+      "剛剛一陣風，我的研究筆記全部飛走了。",
+      "更糟的是，我忘記自己在研究什麼。",
+      "題目那一行……被我的口水暈開了。"
+     ],
+     "choices": {
+      "options": [
+       "好，紙飛去哪裡了？",
+       "等一下再說"
+      ],
+      "accept": 0,
+      "decline": [
+       "好，那我先站著等你。",
+       "……我沒有睡，我在思考。"
+      ]
+     },
+     "after": [
+      "就在這片草地附近，黃色的，很好認。",
+      "撿到先看一眼。說不定你會比我先想起來。"
+     ]
+    },
+    {
+     "id": "pages",
+     "part": "一頁都不剩",
+     "flag": "culture_academy_pages",
+     "kind": "find",
+     "place": "academy-lawn",
+     "goal": "撿回黃色筆記",
+     "hint": "三頁，都飄在這片草地上",
+     "need": 3,
+     "found": "撿到一頁",
+     "speaker": "操場旁的草地",
+     "outroLook": [
+      76.8,
+      3.3,
+      -80.9,
+      87,
+      0.2,
+      -85.4
+     ],
+     "items": [
+      {
+       "id": "eight",
+       "place": "academy-page-eight",
+       "label": "撿筆記",
+       "speaker": "黃色筆記",
+       "lines": [
+        "「早上 8 點，17 個人。沒有一個人轉彎。」",
+        "（要轉什麼彎？沒有寫。）"
+       ]
+      },
+      {
+       "id": "shoe",
+       "place": "academy-page-shoe",
+       "label": "撿筆記",
+       "speaker": "黃色筆記",
+       "lines": [
+        "「穿紅鞋子的又來了。今天第 4 次。」",
+        "（旁邊畫了一隻紅鞋，畫得很認真。）"
+       ]
+      },
+      {
+       "id": "road",
+       "place": "academy-page-road",
+       "label": "撿筆記",
+       "speaker": "黃色筆記",
+       "lines": [
+        "「路明明在那邊！」",
+        "（驚嘆號太用力，把紙戳破了一個洞。）"
+       ]
+      }
+     ],
+     "after": [
+      "（17 個人、紅鞋子，還有「路明明在那邊」。）",
+      "（你低頭一看。）",
+      "（草地上有一條沒有人鋪的小路。）"
+     ],
+     "remind": [
+      "三頁都在草地附近，黃色的。",
+      "我在這裡守著，風再來我就抱住它。"
+     ]
+    },
+    {
+     "id": "told",
+     "part": "同一條小路",
+     "flag": "culture_academy_told",
+     "kind": "talk",
+     "place": "academy-yuan",
+     "goal": "把筆記拿給語安",
+     "hint": "她還站在草地旁邊",
+     "lines": [
+      "小路！對，我好像每天都在看這條小路。",
+      "可是我想問它什麼？……想不起來。",
+      "你看，這頁的背面寫著：「先量一量。」",
+      "字很整齊，所以不是我寫的。",
+      "旗子給你。沿著鋪好的路走，轉彎就插一支。"
+     ],
+     "after": [
+      "一共四支。我在這裡看著草地。",
+      "我沒有要睡。"
+     ]
+    },
+    {
+     "id": "measure",
+     "part": "同一條小路",
+     "flag": "culture_academy_measure",
+     "kind": "find",
+     "goal": "沿路插測量旗",
+     "hint": "走鋪好的路，繞過羅馬廣場",
+     "need": 4,
+     "found": "插好一支",
+     "speaker": "綜合院館門口",
+     "outroLook": [
+      107.5,
+      4.2,
+      -90,
+      90,
+      0,
+      -84
+     ],
+     "items": [
+      {
+       "id": "a",
+       "place": "academy-flag-a",
+       "label": "插旗子",
+       "speaker": "步道的起點",
+       "lines": [
+        "（第一支。0 公尺，從這裡開始。）"
+       ]
+      },
+      {
+       "id": "b",
+       "place": "academy-flag-b",
+       "label": "插旗子",
+       "speaker": "第一個轉彎",
+       "lines": [
+        "（27 公尺。路在這裡轉彎。）"
+       ]
+      },
+      {
+       "id": "c",
+       "place": "academy-flag-c",
+       "label": "插旗子",
+       "speaker": "第二個轉彎",
+       "lines": [
+        "（66 公尺。教室在那邊，腳卻往這邊。）"
+       ]
+      },
+      {
+       "id": "d",
+       "place": "academy-flag-d",
+       "label": "插旗子",
+       "speaker": "綜合院館門口",
+       "lines": [
+        "（93 公尺！起點就在草地的另一頭。）"
+       ]
+      }
+     ],
+     "after": [
+      "（四支都插好了。鋪好的路，要繞這麼遠。）",
+      "（回頭看，草地上的小路直直通回起點。）",
+      "（該回去找語安了。想走哪一條都可以。）"
+     ],
+     "remind": [
+      "沿著鋪好的路走，轉彎的地方插一支。",
+      "不可以走草地喔。……應該不可以。"
+     ],
+     "order": true
+    },
+    {
+     "id": "album",
+     "part": "同一條小路",
+     "flag": "culture_academy_album",
+     "kind": "activity",
+     "activity": "academy-album",
+     "place": "academy-yuan",
+     "label": "交談",
+     "goal": "回去找語安",
+     "hint": "走哪一條回去都可以",
+     "intro": [
+      "93 公尺！草地這條我也量了，37 公尺。",
+      "等一下。你剛剛回來，走的是哪一條？",
+      "……好，不用說，我記下來了。",
+      "再幫我看這個。四張照片，拍的都是這裡。",
+      "可是沒有人寫日期。你看得出先後嗎？"
+     ],
+     "outro": [
+      "原來小路不是誰蓋的，是一步一步踩出來的。",
+      "教我的人說：沒有日期，就看痕跡。",
+      "他是哪一系的？……我只記得他手上都是灰塵。"
+     ]
+    },
+    {
+     "id": "asker",
+     "part": "同一條小路",
+     "flag": "culture_academy_asker",
+     "kind": "talk",
+     "place": "academy-chi",
+     "goal": "去問穿紅鞋子的人",
+     "hint": "他在小路的另一頭喘氣",
+     "lines": [
+      "呼……呼……等我一下。我快遲到了。",
+      "我叫小遲。對，就是遲到的遲。",
+      "你想問小路的事？可以，但是只能問一題！"
+     ],
+     "choices": {
+      "options": [
+       "你剛剛怎麼走過來的？",
+       "你為什麼走小路？"
+      ],
+      "accept": 0,
+      "decline": [
+       "為什麼喔？因為大家都走啊。",
+       "那大家是為什麼？……不知道耶。",
+       "你換一題好不好？問我真的做過的事。"
+      ]
+     },
+     "after": [
+      "剛剛喔？我 8 點 58 分從行政大樓衝出來。",
+      "鋪好的路要繞一大圈，我就直接切過草地。",
+      "跑到一半回頭看，後面跟著三個人！",
+      "我又不認識他們。……欸，等一下。",
+      "帶頭的那個，該不會就是我吧？",
+      "（你低頭看了一下自己的鞋子。）"
+     ],
+     "remind": [
+      "穿紅鞋子的那個人，就在小路的另一頭。",
+      "不要問他為什麼，問他剛剛做了什麼。"
+     ]
+    },
+    {
+     "id": "lab",
+     "part": "同一條小路",
+     "flag": "culture_academy_lab",
+     "kind": "activity",
+     "activity": "academy-lab",
+     "place": "academy-lab",
+     "label": "做實驗",
+     "speaker": "語安的筆記",
+     "goal": "到岔路口做實驗",
+     "hint": "小路起點旁，有一塊數人板",
+     "intro": [
+      "「不要用猜的。改一樣東西，看大家怎麼走。」",
+      "「一次只能改一樣。改兩樣就不知道是誰害的。」",
+      "（這頁的字很小，還畫了格子。）"
+     ],
+     "outro": [
+      "（同一條小路，換一個樣子，大家就換一種走法。）",
+      "（筆記最下面寫著：帶去達賢圖書館，2 樓。）"
+     ],
+     "remind": [
+      "小路起點旁邊有一塊數人板。",
+      "站在那裡，兩條路都看得到。"
+     ]
+    },
+    {
+     "id": "sort",
+     "part": "達賢，拼起來",
+     "flag": "culture_academy_sort",
+     "kind": "activity",
+     "activity": "academy-sort",
+     "place": "academy-board",
+     "label": "交談",
+     "goal": "到達賢 2 樓找語安",
+     "hint": "進門靠窗那邊，有一塊研究板",
+     "intro": [
+      "（小聲）你來了。我搭公車來的，睡過頭，又坐回去一次。",
+      "這疊紙條，是我這幾天記下來的。",
+      "教我採訪的人說：看到的跟猜的，不能放同一疊。",
+      "……我全部放在同一疊了。"
+     ],
+     "outro": [
+      "看到的這疊，可以放進研究。",
+      "猜的這疊，我留著自己笑。"
+     ]
+    },
+    {
+     "id": "clues",
+     "part": "達賢，拼起來",
+     "flag": "culture_academy_clues",
+     "kind": "find",
+     "goal": "找館裡的線索",
+     "hint": "看一眼感恩牆，再去期刊區",
+     "need": 2,
+     "found": "找到一條線索",
+     "speaker": "達賢圖書館 2 樓",
+     "items": [
+      {
+       "id": "thanks",
+       "place": "academy-thanks",
+       "label": "看感恩牆",
+       "speaker": "感恩牆",
+       "lines": [
+        "（這座圖書館是校友捐的，名字叫「達賢」。）",
+        "（因為教過他的老師，叫司徒達賢。）",
+        "（牆角貼著語安的紙條：「要謝謝教過我的人。」）"
+       ]
+      },
+      {
+       "id": "journal",
+       "place": "academy-journal",
+       "label": "翻期刊",
+       "speaker": "期刊區",
+       "lines": [
+        "（1997 年的《Nature》，有一篇在研究小路。）",
+        "（三個學者用電腦算：人怎麼把草地走成路。）",
+        "（原來這種小事，真的有人認真研究。）"
+       ]
+      }
+     ],
+     "after": [
+      "（教過我的人……）",
+      "（對了。每一頁筆記，字都長得不一樣。）"
+     ],
+     "remind": [
+      "感恩牆在你後面，期刊區要走過整個展示區。",
+      "我在這裡看著板子。小聲一點，我快想起來了。"
+     ]
+    },
+    {
+     "id": "match",
+     "part": "達賢，拼起來",
+     "flag": "culture_academy_match",
+     "kind": "activity",
+     "activity": "academy-match",
+     "place": "academy-board",
+     "label": "交談",
+     "goal": "問語安字是誰寫的",
+     "hint": "她在窗邊的研究板前面",
+     "intro": [
+      "對！我想起來了！（小聲）我想起來了。",
+      "我沒有頭緒，就跑去問了五個系的同學。",
+      "五個人看同一條小路，做的事都不一樣。",
+      "哪一頁是誰寫的，你幫我對對看？"
+     ],
+     "outro": [
+      "對，就是他們。",
+      "一條小路，五雙眼睛，看到五件事。"
+     ]
+    },
+    {
+     "id": "complete",
+     "part": "達賢，拼起來",
+     "flag": "culture_academy_complete",
+     "kind": "activity",
+     "activity": "academy-answer",
+     "place": "academy-board",
+     "label": "交談",
+     "closing": true,
+     "goal": "寫下你的答案",
+     "hint": "研究板上只剩最後一格",
+     "intro": [
+      "研究板只剩最後一格了：答案。",
+      "今天都是你在走、你在看。這格該你寫。"
+     ],
+     "outro": [
+      "好，我拿膠帶貼上去……",
+      "（她轉過身。背上貼著一張黃色便條紙。）",
+      "（「題目：為什麼大家都走同一條小路？這是第 3 次寫。」）",
+      "……它一直在我背後？",
+      "沒關係。題目是我的，答案是你的。",
+      "你回去看看那條小路。聽說它今天長得不一樣了。"
+     ],
+     "outroLook": [
+      -10.3,
+      1.2,
+      -18.0,
+      -10.6,
+      0.52,
+      -16
+     ]
+    }
+   ],
+   "closing": {
+    "stamp": "跨領域探究者",
+    "facts": [
+     "1997 年，三位學者在《Nature》發表研究，用電腦模擬人怎麼在草地上走出小路。",
+     "地政系在綜合院館 6 樓，那裡有測量儀器室，也有用電腦看地圖的教室。",
+     "心理系大學部必修「心理實驗法」，還要另外上一門實驗課。",
+     "達賢圖書館由校友捐建，名字是為了感謝司徒達賢老師。這塊地以前是國防部的指南山莊營區。"
+    ],
+    "photos": [
+     "academy-trail#walk",
+     "academy-trail#five",
+     "academy-trail#lab",
+     "academy-dah#wall"
+    ],
+    "photo": "academy-trail#walk",
+    "fiction": "語安、小遲和草地上的小路都是虛構的。人數、公尺數、四張照片和實驗結果，還有在達賢翻到那本期刊，都是遊戲安排的。",
+    "sources": [
+     {
+      "title": "Modelling the evolution of human trail systems",
+      "publisher": "《Nature》第 388 卷",
+      "date": "1997-07",
+      "url": "https://arxiv.org/abs/cond-mat/9805158"
+     },
+     {
+      "title": "系所空間與設備",
+      "publisher": "政大地政學系",
+      "date": "",
+      "url": "https://landeconomics.nccu.edu.tw/PageDoc?fid=4476"
+     },
+     {
+      "title": "學士班課程",
+      "publisher": "政大心理學系",
+      "date": "",
+      "url": "https://psy.nccu.edu.tw/PageDoc?fid=2877"
+     },
+     {
+      "title": "達賢圖書館館史",
+      "publisher": "政大圖書館",
+      "date": "",
+      "url": "https://www.lib.nccu.edu.tw/p/404-1000-567.php?Lang=zh-tw"
+     }
+    ]
+   }
+  }
+ ],
+ "npcs": [
+  {
+   "id": "culture-academy-yuan",
+   "place": "academy-yuan",
+   "name": "語安",
+   "tag": "語安．研究生",
+   "title": "研究生．語安學姊",
+   "chapters": [
+    "academy"
+   ],
+   "look": {
+    "top": "#467F91",
+    "pants": "#3C4A60",
+    "hair": "#302A26",
+    "hairStyle": "bowl",
+    "glasses": "#52616D",
+    "hood": true,
+    "shoe": "#f6f5f1"
+   },
+   "shout": [
+    "我沒有睡，我在思考。",
+    "風，不要再來了。"
+   ],
+   "idle": [
+    [
+     "我昨天寫了三千字。",
+     "……今天醒來，有兩千字是「的」。"
+    ],
+    [
+     "我的指導老師問我研究什麼。",
+     "我說「快要想起來了」。他說他等我。"
+    ]
+   ],
+   "doneIdle": [
+    [
+     "咦，我不是在圖書館嗎？",
+     "……我又走回來了。腳自己走的。"
+    ],
+    [
+     "我先回圖書館了。",
+     "……圖書館在哪個方向？"
+    ]
+   ]
+  },
+  {
+   "id": "culture-academy-yuan-dah",
+   "place": "academy-board",
+   "name": "語安",
+   "tag": "語安．研究生",
+   "title": "研究生．語安學姊",
+   "chapters": [
+    "academy"
+   ],
+   "look": {
+    "top": "#467F91",
+    "pants": "#3C4A60",
+    "hair": "#302A26",
+    "hairStyle": "bowl",
+    "glasses": "#52616D",
+    "hood": true,
+    "shoe": "#f6f5f1"
+   },
+   "shout": [
+    "（小聲）差一點就想起來了。",
+    "（小聲）我沒有睡。"
+   ],
+   "idle": [
+    [
+     "圖書館好安靜。",
+     "安靜到我聽得見自己忘記題目的聲音。"
+    ],
+    [
+     "我把便條紙貼在最不會弄丟的地方。",
+     "……是哪裡啊？"
+    ]
+   ],
+   "doneIdle": [
+    [
+     "你回去看看那片草地。",
+     "我跟小遲把你的答案鋪上去了。（小聲）很好踩。"
+    ],
+    [
+     "今天有三個人站在展板前面看。",
+     "其中一個，穿紅鞋子。"
+    ],
+    [
+     "題目我背起來了。",
+     "這次貼在額頭上。"
+    ],
+    [
+     "下一個題目我想好了：為什麼這張椅子永遠有人？",
+     "……因為我一直坐在這裡。"
+    ]
+   ]
+  },
+  {
+   "id": "culture-academy-chi",
+   "place": "academy-chi",
+   "name": "小遲",
+   "tag": "小遲．快遲到了",
+   "title": "快遲到的小遲",
+   "chapters": [
+    "academy"
+   ],
+   "look": {
+    "top": "#E9B949",
+    "pants": "#3B4A66",
+    "hair": "#4A3329",
+    "hairStyle": "short",
+    "bag": "#3E6FA8",
+    "shoe": "#D8433F"
+   },
+   "shout": [
+    "借過借過！",
+    "幾點了？我的錶不敢看。"
+   ],
+   "idle": [
+    [
+     "我不是喜歡跑步。",
+     "是每一間教室，都離我有點遠。"
+    ],
+    [
+     "這雙紅鞋是新的。",
+     "上一雙是被這條路磨壞的。"
+    ]
+   ],
+   "doneIdle": [
+    [
+     "今天我提早十分鐘到。",
+     "教室沒有人，我以為我走錯了。"
+    ],
+    [
+     "那條路變漂亮了耶！",
+     "……大家都停下來看，現在我又要遲到了。"
+    ]
+   ]
+  }
+ ],
+ "places": {
+  "academy-yuan": {
+   "room": null,
+   "x": 73.7,
+   "y": 0,
+   "z": -80.6,
+   "face": -1.9,
+   "r": 2.4,
+   "name": "行政大樓旁的草地",
+   "checked": true
+  },
+  "academy-lawn": {
+   "room": null,
+   "x": 88,
+   "y": 0,
+   "z": -86.5,
+   "r": 20,
+   "name": "操場旁的草地",
+   "checked": true
+  },
+  "academy-page-eight": {
+   "room": null,
+   "x": 83.5,
+   "y": 0,
+   "z": -80.9,
+   "r": 1.8,
+   "name": "羅馬廣場後面",
+   "checked": true,
+   "look": [
+    82.2,
+    1.55,
+    -82.4,
+    83.5,
+    1.0,
+    -80.9
+   ]
+  },
+  "academy-page-shoe": {
+   "room": null,
+   "x": 80.5,
+   "y": 0,
+   "z": -91.2,
+   "r": 1.8,
+   "name": "跑道外面",
+   "checked": true,
+   "look": [
+    79.7,
+    1.55,
+    -89.3,
+    80.5,
+    1.0,
+    -91.2
+   ]
+  },
+  "academy-page-road": {
+   "room": null,
+   "x": 99.5,
+   "y": 0,
+   "z": -90.6,
+   "r": 1.8,
+   "name": "綜合院館前",
+   "checked": true,
+   "look": [
+    97.8,
+    1.55,
+    -89.6,
+    99.5,
+    1.0,
+    -90.6
+   ]
+  },
+  "academy-flag-a": {
+   "room": null,
+   "x": 67.6,
+   "y": 0,
+   "z": -85,
+   "r": 1.8,
+   "name": "步道的起點",
+   "checked": true,
+   "look": [
+    65.2,
+    2.3,
+    -88.9,
+    67.4,
+    0.75,
+    -85.0
+   ]
+  },
+  "academy-flag-b": {
+   "room": null,
+   "x": 67.6,
+   "y": 0,
+   "z": -58.4,
+   "r": 2,
+   "name": "第一個轉彎",
+   "checked": true
+  },
+  "academy-flag-c": {
+   "room": null,
+   "x": 107,
+   "y": 0,
+   "z": -58.4,
+   "r": 2,
+   "name": "第二個轉彎",
+   "checked": true
+  },
+  "academy-flag-d": {
+   "room": null,
+   "x": 105.6,
+   "y": 0,
+   "z": -85.8,
+   "r": 1.8,
+   "name": "綜合院館門口",
+   "checked": true,
+   "look": [
+    108.2,
+    2.3,
+    -89.5,
+    105.8,
+    0.75,
+    -85.9
+   ]
+  },
+  "academy-chi": {
+   "room": null,
+   "x": 101.5,
+   "y": 0,
+   "z": -82.4,
+   "face": -1.57,
+   "r": 2.4,
+   "name": "小路的另一頭",
+   "checked": true
+  },
+  "academy-lab": {
+   "room": null,
+   "x": 71.6,
+   "y": 0,
+   "z": -88.8,
+   "r": 1.8,
+   "name": "小路的岔路口",
+   "checked": true,
+   "look": [
+    72.1,
+    1.75,
+    -87.4,
+    70.6,
+    0.95,
+    -90.0
+   ]
+  },
+  "academy-board": {
+   "room": "dah-hsian-2f",
+   "x": -10.6,
+   "y": 0,
+   "z": -16,
+   "minY": -0.5,
+   "maxY": 1.5,
+   "face": 0,
+   "r": 2,
+   "name": "達賢 2 樓窗邊",
+   "checked": true
+  },
+  "academy-journal": {
+   "room": "dah-hsian-2f",
+   "x": 9.5,
+   "y": 0,
+   "z": 15.5,
+   "minY": -0.5,
+   "maxY": 1.5,
+   "r": 2,
+   "via": [
+    [
+     -13.2,
+     -11.4
+    ],
+    [
+     -12.7,
+     -6.2
+    ],
+    [
+     -11.5,
+     -3
+    ],
+    [
+     -9,
+     6
+    ],
+    [
+     -6.5,
+     11.5
+    ],
+    [
+     -1,
+     13.3
+    ]
+   ],
+   "name": "達賢 2 樓期刊區",
+   "checked": true,
+   "look": [
+    9.0,
+    1.95,
+    15.0,
+    10.7,
+    0.95,
+    15.5
+   ]
+  },
+  "academy-thanks": {
+   "room": "dah-hsian-2f",
+   "x": -4.8,
+   "y": 0,
+   "z": -13.5,
+   "minY": -0.5,
+   "maxY": 1.5,
+   "r": 2,
+   "name": "達賢 2 樓感恩牆",
+   "checked": true,
+   "look": [
+    -8.3,
+    1.9,
+    -12.2,
+    -3.1,
+    1.6,
+    -13.4
+   ]
+  },
+  "academy-path": {
+   "room": null,
+   "x": 88.6,
+   "y": 0,
+   "z": -87.0,
+   "r": 2.4,
+   "name": "草地上的小路",
+   "checked": true,
+   "look": [
+    79.4,
+    3.3,
+    -81.2,
+    88.2,
+    0.4,
+    -85.8
+   ]
+  }
+ },
+ "cards": [
+  {
+   "id": "ACAD-01",
+   "category": "研究",
+   "title": "踩出來的小路",
+   "tag": "真的有人研究",
+   "photo": "academy-trail#walk",
+   "rumor": "聽說有一條路，地圖上沒有，大家卻都會走。",
+   "reveal": [
+    "culture_academy_pages"
+   ],
+   "deep": [
+    "culture_academy_clues"
+   ],
+   "found": [
+    "沒有人鋪，也沒有人規劃，是大家一步一步踩出來的。",
+    "很多公園和校園的草地上都看得到。"
+   ],
+   "deepText": [
+    "1997 年，三位學者在《Nature》發表研究，用電腦模擬小路怎麼出現。",
+    "遊戲裡綜院前面的這一條是編的。你身邊真的那一條，要自己去找。"
+   ],
+   "sources": [
+    {
+     "title": "Modelling the evolution of human trail systems",
+     "publisher": "《Nature》第 388 卷",
+     "date": "1997-07",
+     "url": "https://arxiv.org/abs/cond-mat/9805158"
+    }
+   ],
+   "related": [
+    {
+     "id": "ACAD-02",
+     "why": "這篇研究，是在圖書館的期刊區找到的。"
+    }
+   ]
+  },
+  {
+   "id": "ACAD-02",
+   "category": "建築",
+   "title": "達賢圖書館",
+   "tag": "史實",
+   "photo": "academy-dah#wall",
+   "rumor": "聽說有一座圖書館，用一位老師的名字當名字。",
+   "reveal": [
+    "culture_academy_sort"
+   ],
+   "deep": [
+    "culture_academy_clues"
+   ],
+   "found": [
+    "由校友捐建，名字是為了感謝司徒達賢老師。",
+    "2 樓到 8 樓是圖書館，湖邊還有一間悅讀小屋。"
+   ],
+   "deepText": [
+    "這塊地以前是國防部的指南山莊營區，2015 年由政大取得。"
+   ],
+   "sources": [
+    {
+     "title": "達賢圖書館館史",
+     "publisher": "政大圖書館",
+     "date": "",
+     "url": "https://www.lib.nccu.edu.tw/p/404-1000-567.php?Lang=zh-tw"
+    }
+   ],
+   "related": [
+    {
+     "id": "ACAD-01",
+     "why": "一個小問題，也值得一座圖書館。"
+    }
+   ]
+  },
+  {
+   "id": "ACAD-03",
+   "category": "研究",
+   "title": "五雙眼睛",
+   "tag": "遊戲編的",
+   "photo": "academy-trail#five",
+   "rumor": "聽說同一條小路，五個系會看到五件不一樣的事。",
+   "reveal": [
+    "culture_academy_match"
+   ],
+   "deep": [
+    "culture_academy_complete"
+   ],
+   "found": [
+    "地政先量，歷史看痕跡，民族聽人說，心理做實驗，新聞先查證。"
+   ],
+   "deepText": [
+    "語安的研究板上，題目是她的，答案是你的。",
+    "綜院前面的那條小路，也照著你的答案長大了。"
+   ],
+   "sources": [
+    {
+     "title": "系所空間與設備",
+     "publisher": "政大地政學系",
+     "date": "",
+     "url": "https://landeconomics.nccu.edu.tw/PageDoc?fid=4476"
+    },
+    {
+     "title": "學士班課程",
+     "publisher": "政大心理學系",
+     "date": "",
+     "url": "https://psy.nccu.edu.tw/PageDoc?fid=2877"
+    }
+   ],
+   "related": [
+    {
+     "id": "ACAD-01",
+     "why": "五雙眼睛看的，就是這條小路。"
+    }
+   ]
+  }
+ ],
+ "activities": {
+  "academy-album": {
+   "type": "timeline",
+   "kicker": "學院探索",
+   "doneLabel": "收下",
+   "title": "小路長大了",
+   "hint": "從最早排到最晚。點兩張，就會交換。",
+   "answer": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "start": [
+    "c",
+    "a",
+    "d",
+    "b"
+   ],
+   "wrong": "再看一次草地。",
+   "cards": {
+    "a": {
+     "title": "整片都是草",
+     "clue": "樹苗才剛種。",
+     "year": "最早",
+     "photo": "academy-trail#day1",
+     "nudge": "草最完整的，是哪一張？"
+    },
+    "b": {
+     "title": "幾個腳印",
+     "clue": "有人走過第一次。",
+     "year": "接著",
+     "photo": "academy-trail#day2",
+     "nudge": "草還很高，只有幾個腳印。"
+    },
+    "c": {
+     "title": "立了牌子",
+     "clue": "「請走步道」。",
+     "year": "後來",
+     "photo": "academy-trail#day3",
+     "nudge": "有人走，才需要立牌子。"
+    },
+    "d": {
+     "title": "變成一條路",
+     "clue": "牌子歪了，樹長高了。",
+     "year": "現在",
+     "photo": "academy-trail#day4",
+     "nudge": "看看樹有多高。"
+    }
+   },
+   "done": "沒有人蓋它。是大家一起踩出來的。"
+  },
+  "academy-lab": {
+   "type": "academy-lab",
+   "kicker": "學院探索",
+   "title": "岔路口實驗",
+   "hint": "先看看平常的樣子",
+   "start": "開始數",
+   "watch": "數一數，有幾個人走小路",
+   "pick": "改一樣東西，只能改一樣",
+   "ask": "你猜，走小路的人會變多還是變少？",
+   "right": "猜對了！",
+   "wrong": "跟你猜的不一樣，這才好玩。",
+   "need": 2,
+   "base": {
+    "name": "平常",
+    "way": "ggpggggg",
+    "say": "8 個人，有 7 個走小路。記下來。"
+   },
+   "tests": [
+    {
+     "id": "cover",
+     "name": "蓋上草皮",
+     "tell": "把小路用草皮蓋起來",
+     "way": "pgppgpgp",
+     "say": "看不到腳印，就沒什麼人敢走。"
+    },
+    {
+     "id": "rain",
+     "name": "下一場雨",
+     "tell": "小路變成一條爛泥巴",
+     "way": "ppgpppgp",
+     "say": "鞋子會髒，繞遠一點也值得。"
+    },
+    {
+     "id": "lead",
+     "name": "有人帶頭",
+     "tell": "請小遲跑在最前面",
+     "way": "gggggggg",
+     "say": "沒有人認識他，還是全部跟上去了。"
+    }
+   ],
+   "done": "換一個樣子，大家就換一種走法。",
+   "doneLabel": "記下來"
+  },
+  "academy-sort": {
+   "type": "bins",
+   "kicker": "學院探索",
+   "doneLabel": "收下",
+   "title": "看到的，猜的",
+   "hint": "這一張，是看到的還是猜的？",
+   "bins": [
+    {
+     "id": "saw",
+     "name": "看到的"
+    },
+    {
+     "id": "guess",
+     "name": "猜的"
+    }
+   ],
+   "cards": [
+    {
+     "id": "a",
+     "title": "17 個人走草地",
+     "text": "早上 8 點，數的",
+     "bin": "saw",
+     "nudge": "數得出來的，是看到的。"
+    },
+    {
+     "id": "b",
+     "title": "他們都很懶",
+     "text": "感覺啦",
+     "bin": "guess",
+     "nudge": "懶不懶，數不出來。"
+    },
+    {
+     "id": "c",
+     "title": "下雨少人走",
+     "text": "8 個裡面只有 2 個",
+     "bin": "saw",
+     "nudge": "有人數，就是看到的。"
+    },
+    {
+     "id": "d",
+     "title": "草地比較浪漫",
+     "text": "我自己覺得",
+     "bin": "guess",
+     "nudge": "誰覺得？只有語安覺得。"
+    },
+    {
+     "id": "e",
+     "title": "小遲穿紅鞋子",
+     "text": "我親眼看到的",
+     "bin": "saw",
+     "nudge": "看到什麼，就寫什麼。"
+    },
+    {
+     "id": "f",
+     "title": "小路有魔法",
+     "text": "凌晨 4 點寫的",
+     "bin": "guess",
+     "nudge": "凌晨 4 點寫的，先不要相信。"
+    }
+   ],
+   "done": "看到的放左邊，猜的放右邊，清楚多了。"
+  },
+  "academy-match": {
+   "type": "pair",
+   "kicker": "學院探索",
+   "doneLabel": "收下",
+   "title": "這頁是誰寫的",
+   "hint": "點左邊一張，再點右邊一張。",
+   "left": [
+    {
+     "id": "measure",
+     "title": "先量一量"
+    },
+    {
+     "id": "trace",
+     "title": "看痕跡排先後"
+    },
+    {
+     "id": "listen",
+     "title": "問他剛剛做的"
+    },
+    {
+     "id": "test",
+     "title": "一次改一樣"
+    },
+    {
+     "id": "check",
+     "title": "看到跟猜分開"
+    }
+   ],
+   "right": [
+    {
+     "id": "land",
+     "title": "地政系",
+     "text": "土地多大、在哪裡",
+     "after": "他的系館就在綜院，那條小路的盡頭。"
+    },
+    {
+     "id": "history",
+     "title": "歷史系",
+     "text": "跟老東西打交道",
+     "after": "難怪手上都是灰塵。是檔案的灰塵。"
+    },
+    {
+     "id": "ethnos",
+     "title": "民族系",
+     "text": "到現場，聽人說話",
+     "after": "他說「為什麼」常常問不出來，故事可以。"
+    },
+    {
+     "id": "psy",
+     "title": "心理系",
+     "text": "設計實驗看反應",
+     "after": "他還偷偷數我眨了幾次眼睛。"
+    },
+    {
+     "id": "news",
+     "title": "新聞系",
+     "text": "查清楚才寫出來",
+     "after": "他連我的名字都查證了兩次。"
+    }
+   ],
+   "answer": {
+    "measure": "land",
+    "trace": "history",
+    "listen": "ethnos",
+    "test": "psy",
+    "check": "news"
+   },
+   "wrong": {
+    "measure": "跟土地最熟的是誰？",
+    "trace": "誰最會看老照片？",
+    "listen": "誰會跑到現場聽人說話？",
+    "test": "誰最常做實驗？",
+    "check": "誰寫之前一定要查證？"
+   },
+   "done": "五頁筆記，五個系，都對上了。"
+  },
+  "academy-answer": {
+   "type": "choose",
+   "kicker": "學院探索",
+   "doneLabel": "收下",
+   "title": "為什麼走小路",
+   "hint": "沒有標準答案。挑一個你相信的。",
+   "stamp": "我的答案",
+   "go": "寫上去",
+   "options": [
+    {
+     "id": "near",
+     "title": "因為比較近",
+     "text": "93 跟 37，腳會算",
+     "photo": "academy-trail#near",
+     "after": "腳比腦袋先算完了。"
+    },
+    {
+     "id": "steps",
+     "title": "因為有腳印",
+     "text": "有人走過就敢走",
+     "photo": "academy-trail#steps",
+     "after": "第一個人最勇敢，第二個人最重要。"
+    },
+    {
+     "id": "late",
+     "title": "因為快遲到了",
+     "text": "省下來的是時間",
+     "photo": "academy-trail#late",
+     "after": "小遲看到這個答案，會哭出來。"
+    },
+    {
+     "id": "along",
+     "title": "因為有人一起",
+     "text": "前面有人就跟上",
+     "photo": "academy-trail#along",
+     "after": "一起走，就不覺得是繞路。"
+    }
+   ],
+   "done": "寫好了。這是你的答案。"
+  }
+ },
+ "extras": [
+  {
+   "id": "academy-path",
+   "flag": "culture_academy_seen",
+   "chapter": "academy",
+   "place": "academy-path",
+   "needs": [
+    "culture_academy_complete"
+   ],
+   "label": "看小路",
+   "speaker": "草地上的小路",
+   "lines": [
+    "（小路不一樣了。是照著你的答案鋪的。）",
+    "（穿紅鞋子的人跑過去，又跑回來，多踩了兩次。）",
+    "（旁邊的牌子還是寫著「請走步道」。沒有人理它。）"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "_說明": "青春政大用到的史實。查核過的網址 → 發表日期（沒有就空字串）；years 是文字裡出現的年份。每一句對到哪個來源，看 README.md。",
+  "sources": {
+    "https://www.alumni.nccu.edu.tw/news/view/1067": "2025-12-17",
+    "https://oic.nccu.edu.tw/Upload/FileManager/695a5ac2-c0a7-448e-961e-feb3eb8b2f33.pdf": "2020-11-26",
+    "https://comm.nccu.edu.tw/upload/75/doc/19169/campusdorm.pdf": "2015-07-01",
+    "https://aff.nccu.edu.tw/PageDoc?fid=8612": ""
+  },
+  "years": [1996, 2011, 2015],
+  "measures": []
+}

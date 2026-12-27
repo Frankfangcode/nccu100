@@ -910,6 +910,15 @@
       "dialog": [
         {
           "when": {
+            "culture_sport_photo": true
+          },
+          "lines": [
+            "雄鷹回來了！聽說是你從屋頂上找到的。",
+            "下禮拜主場，你一定要來。"
+          ]
+        },
+        {
+          "when": {
             "gymWon": true
           },
           "lines": [
@@ -984,6 +993,15 @@
         "hairStyle": "short"
       },
       "dialog": [
+        {
+          "when": {
+            "culture_sport_photo": true
+          },
+          "lines": [
+            "原來那個影子不是我眼花。",
+            "雄鷹回來就好。牠剛剛跟我擊掌，翅膀好軟。"
+          ]
+        },
         {
           "when": {
             "eagleMissing": true
@@ -1076,6 +1094,15 @@
         "hairStyle": "bowl"
       },
       "dialog": [
+        {
+          "when": {
+            "culture_sport_photo": true
+          },
+          "lines": [
+            "雄鷹又站在這裡了，還是比我高一顆頭。",
+            "牠說頭上那幾根毛不能算。"
+          ]
+        },
         {
           "when": {
             "eagleMissing": true

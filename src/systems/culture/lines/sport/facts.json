@@ -1,0 +1,9 @@
+{
+  "_說明": "雄鷹傳說用到的史實。查核過的網址 → 發表日期（沒有就空字串）；years 是文字裡出現的年份。每一句對到哪個來源，看 README.md。",
+  "sources": {
+    "https://nccuwiki.lib.nccu.edu.tw/index.php/%E9%AB%94%E8%82%B2%E9%A4%A8": "",
+    "https://www.alumni.nccu.edu.tw/uploads/MyNCCU/VOL-7.pdf": "2021-04-22"
+  },
+  "years": [1977, 1980, 2015, 2016, 2017, 2018],
+  "measures": []
+}

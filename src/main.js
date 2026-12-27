@@ -68,6 +68,7 @@ import './systems/baozhong/festival-arch.js'; // 會場開時四維堂前的氣�
 import './systems/baozhong/entry-radio.js'; // v1.69：邀請人泡泡、開始畫面「參加包種茶節」、政大之聲電台棚
 import './systems/baozhong/programs-partners.js'; // v1.70：跨域學程帳篷（校內雙主修）與友校交流大使
 import './systems/baozhong/stage2/index.js'; // 兩階段攤位（T074）：預設開啟，?bz26stage2=0 可暫時關閉
+import './systems/culture/index.js'; // 百年主線《失落的百年記憶》：任務人物、步驟、標記；網址加 ?culture=0 可關閉
 import './systems/save.js'; // 存檔：進度存在玩家瀏覽器，要在所有任務系統之後載入
 import './ui/recovery.js';
 import './systems/wardrobe/index.js'; // 明確選用的四角色換裝，獨立於遊戲存檔

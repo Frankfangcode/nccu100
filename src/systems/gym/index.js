@@ -55,7 +55,8 @@ towelChip.innerHTML = `<span class="ico">◎</span>${G.gift.chip}`;
 const questChip = document.createElement('div'); questChip.className = 'chip'; questChip.id = 'sideQuest'; questChip.hidden = true;
 questChip.innerHTML = `<span class="tag">${G.sideQuest.tag}</span><span class="q">${G.sideQuest.text}</span>`;
 { const col = $('letterItem') ? $('letterItem').parentNode : document.querySelector('#hud .col.r'); col && col.append(towelChip, questChip); }
-function syncHud() { towelChip.hidden = !state.gymWon; questChip.hidden = !state.eagleMissing; }
+// culture_sport_photo：支線《雄鷹傳說》已經把雄鷹找回來了（systems/culture/lines/sport）
+function syncHud() { towelChip.hidden = !state.gymWon; questChip.hidden = !state.eagleMissing || !!state.culture_sport_photo; }
 // 讀存檔時旗標已經恢復，按「開始冒險／繼續冒險」時把道具和任務顯示出來
 syncHud();
 $('go') && $('go').addEventListener('click', () => setTimeout(syncHud, 0));
@@ -79,6 +80,7 @@ const captain = npc('gym-captain');
 const fillR = (lines, r) => lines.map(s => s.replace('{makes}', r.makes));
 function talk(lines, then) { if (captain) captain.state = 'talk'; openDialog(C.title, lines, () => { if (captain) captain.state = 'idle'; then && then(); }); }
 function askMascot() {
+  if (state.culture_sport_photo) { talk(C.afterGift.slice(0, 1)); return; }   // 先找到雄鷹、後來才贏投籃的人，只聽送毛巾那一句
   talk(C.afterGift, () => openChoice(C.acceptChoices, () => {
     setFlag('eagleMissing'); syncHud(); AU.sfx('chime'); toast(C.acceptToast);
     talk(C.accepted);
@@ -167,7 +169,7 @@ GROUPS.forEach(gr => gr.mem.forEach(n => { n.after = dribbleArm; }));
 /* ---------- 每一幀（只在體育館裡跑） ---------- */
 if (def) {
   const roomUpdate = def.update;
-  def.update = dt => { roomUpdate && roomUpdate(dt); updateBalls(dt); };
+  def.update = dt => { roomUpdate && roomUpdate(dt); updateBalls(dt); if (!questChip.hidden) syncHud(); };   // 雄鷹找回來的當下，右上角的支線任務就收起來
 }
 
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) {

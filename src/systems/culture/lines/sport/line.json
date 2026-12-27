@@ -1,0 +1,222 @@
+{
+  "chapters": [
+    {
+      "id": "sport", "side": true, "kicker": "支線", "title": "雄鷹傳說", "requires": [],
+      "summary": "主場比賽快到了，吉祥物雄鷹卻不見了。海報上寫著「雄鷹飛進場」，可是從來沒有人看過牠飛。",
+      "steps": [
+        {
+          "id": "asked", "flag": "culture_sport_asked", "part": "一根羽毛", "kind": "talk", "place": "sport-xiaoen",
+          "goal": "問問體育館門口的小恩", "hint": "拿著一根大羽毛，穿橘色上衣",
+          "lines": [
+            "你聽說了嗎？我們的吉祥物，雄鷹，不見了。",
+            "那麼大一隻耶。牠每天站在大廳跟人合照，一站就是一整天。",
+            "我去倒個水，一轉頭，合照區就空了。只剩下這個。",
+            "（她攤開手。是一根金色的羽毛，比手掌還長。）",
+            "隊長在練球，我又走不開。你眼睛很亮，幫我找好不好？"
+          ],
+          "choices": { "options": ["好，我去找", "等一下再說"], "accept": 0, "decline": ["沒關係，我先去把燈關掉，省電。", "啊，不行。關掉牠就更找不到路了。"] },
+          "after": ["太好了！我叫小恩，是場館志工。", "大廳我不敢亂動，你先進去看看。", "牠走過的地方，應該都會掉一點毛。"]
+        },
+        {
+          "id": "lobby", "flag": "culture_sport_lobby", "part": "一根羽毛", "kind": "find", "need": 3, "found": "找到一個線索",
+          "goal": "看看大廳的線索", "hint": "走進體育館，一樓大廳就有", "label": "看一看",
+          "items": [
+            { "id": "corner", "place": "sport-corner", "label": "看合照區", "speaker": "合照區", "lines": ["（牌子寫著：「和雄鷹合照，請排隊。」）", "（地墊上有兩個爪子的凹痕，站了很久的那種。）", "（今天只有一個人在旁邊。他是來量身高的。）"] },
+            { "id": "poster", "place": "sport-poster", "label": "看海報", "speaker": "主場海報", "lines": ["（下禮拜主場比賽的海報，印得很大張。）", "（標題寫著：「雄鷹飛進場！」）", "（「飛」這個字，被爪子圈起來，旁邊畫了三個問號。）"] },
+            { "id": "pole", "place": "sport-pole", "label": "看旗桿", "speaker": "空的旗桿", "lines": ["（旗桿還在，隊旗不見了。）", "（地上有一排爪印，往大門外面去。）", "（一步跨得好大。牠是用跑的。）"] }
+          ],
+          "after": ["（爪印出了體育館，往田徑場去了。）", "（牠到底在急什麼？）"],
+          "remind": ["大廳都看過了嗎？合照區、海報，還有門口的旗桿。", "我什麼都沒碰，怕留下指紋。"]
+        },
+        {
+          "id": "track", "flag": "culture_sport_track", "part": "偷偷練習", "kind": "find", "need": 3, "found": "找到一塊隊旗",
+          "goal": "跟著爪印走", "hint": "出體育館，往田徑場的草地去", "label": "看一看",
+          "items": [
+            { "id": "run", "place": "sport-run", "label": "看爪印", "speaker": "跑道邊", "lines": ["（爪印一步比一步遠。這是助跑。）", "（跑到這裡，爪印忽然沒有了。）"], "after": ["（草裡掉了一塊紫色的布，是隊旗的一角。）"] },
+            { "id": "splat", "place": "sport-splat", "label": "看草地", "speaker": "草地上", "lines": ["（草地上有一個很大的「大」字。）", "（翅膀張得很開，肚子先著地。）", "（旁邊又有一個。再旁邊，又有一個。）"], "after": ["（最後一個「大」字的肚子上，黏著一塊隊旗。）"] },
+            { "id": "mat", "place": "sport-mat", "label": "看軟墊", "speaker": "立著的軟墊", "lines": ["（一塊練習用的軟墊，中間破了一個洞。）", "（洞的形狀是一隻鷹，連頭上的毛都有。）"], "after": ["（洞的邊邊，勾著一大塊隊旗。）"] }
+          ],
+          "after": ["（牠把隊旗當披風，結果扯破了。）", "（碎片的背面，好像有人畫了東西。）"],
+          "remind": ["爪印往草地那邊去了，你追得上的。", "我剛剛聽到「噗」的一聲。希望不是牠。"]
+        },
+        {
+          "id": "flag", "flag": "culture_sport_flag", "part": "偷偷練習", "kind": "activity", "activity": "sport-flag", "place": "sport-grass",
+          "label": "拼隊旗", "speaker": "隊旗的背面", "goal": "把隊旗拼回來", "hint": "軟墊旁邊的草地，攤開來拼",
+          "intro": ["（你把碎片攤在草地上，翻到背面。）", "（滿滿的蠟筆，看起來是用爪子握著畫的。）"],
+          "outro": ["（是一張飛行訓練計畫。）", "（第一關，跑步。第二關，游泳。）", "（第三關，站到一個長長的、藍藍紅紅的東西上面。）", "（最下面寫著：「不要告訴隊長。」）"],
+          "remind": ["旗子破了沒關係，我會縫。", "先在草地上拼起來，看看背面畫了什麼。"]
+        },
+        {
+          "id": "pool", "flag": "culture_sport_pool", "part": "偷偷練習", "kind": "find", "need": 3, "found": "找到一個線索",
+          "goal": "看游泳館的線索", "hint": "校園另一頭，法學院後面", "label": "看一看",
+          "items": [
+            { "id": "book", "place": "sport-book", "label": "看登記簿", "speaker": "入場登記簿", "lines": ["（今天的第一個名字，寫著：「鷹」。）", "（泳帽：有。泳鏡：有，戴在嘴巴上。）", "（想學什麼：蝶式。為什麼：「蝴蝶會飛。」）"] },
+            { "id": "board", "place": "sport-board", "label": "看浮板", "speaker": "浮板架", "lines": ["（浮板排得整整齊齊，只有一塊被咬了一口。）", "（上面貼著紙條：「對不起。我喝了很多水。」）"] },
+            { "id": "diary", "place": "sport-diary", "label": "看日記", "speaker": "晾著的紙", "lines": ["（繩子上晾著四張紙，還在滴水。）", "（是雄鷹的練習日記，順序全亂了。）"], "activity": "sport-diary", "after": ["（四張排好了。最後一張的背面，畫著一個屋頂。）", "（長長的，藍藍紅紅的。這個屋頂，你好像看過。）"] }
+          ],
+          "after": ["（濕濕的爪印出了門，又往田徑場那邊去了。）", "（跑步、游泳。接下來，牠要去高的地方。）"],
+          "remind": ["游泳館？牠明明最怕洗澡。", "在校園的另一頭，法學院後面。"]
+        },
+        {
+          "id": "roof", "flag": "culture_sport_roof", "part": "下不來", "kind": "activity", "activity": "sport-roof", "place": "sport-view",
+          "label": "拿起相機", "speaker": "田徑場中間", "outroLook": [66.6, 12.6, -120.2, 61.6, 11.75, -116.8], "goal": "拍藍藍紅紅的長屋頂", "hint": "站到田徑場中間，往司令台看",
+          "intro": ["（長長的、藍藍紅紅的屋頂。原來就是司令台。）", "（你把相機舉起來。）"],
+          "outro": ["（你把照片放大。屋頂上站著一隻胖胖的鷹。）", "（牠在揮手。你每次從下面走過去，牠都在揮。）", "（等一下。牠不是在打招呼，是在求救。）"],
+          "remind": ["藍藍紅紅的長屋頂？啊，司令台！", "我每天都經過，從來沒有抬頭看過。"]
+        },
+        {
+          "id": "flap", "flag": "culture_sport_flap", "part": "下不來", "kind": "activity", "activity": "sport-flap", "place": "sport-stand",
+          "label": "叫雄鷹", "speaker": "司令台前", "outroLook": [72.9, 1.9, -123.3, 70.8, 0.95, -119.6], "goal": "去司令台底下叫牠", "hint": "站到司令台正前方，抬頭",
+          "intro": ["「雄鷹！你怎麼在上面！」", "「嘎！」（牠比了比翅膀。是飛上去的。）", "「那你飛下來啊！」", "「……」（牠看了看下面，搖頭搖得很快。）", "（牠只練了起飛，沒有練降落。）", "（你舉起雙手，決定陪牠練一次。）"],
+          "outro": ["（還是肚子先著地。不過這次，有人在旁邊。）", "（牠從翅膀底下，拿出一張小卡片給你看。）", "（是蠟筆字：「雄鷹，你會飛嗎？」）", "（寫的人才五歲，是第一個幫牠加油的人。）", "（牠不知道怎麼回答，所以才偷偷跑去練習。）", "「嘎。」（0.8 秒，算會飛嗎？）"],
+          "remind": ["牠在司令台的屋頂上？牠怎麼上去的？", "……等一下，牠怎麼下來？"]
+        },
+        {
+          "id": "back", "flag": "culture_sport_back", "part": "歡迎回來", "kind": "talk", "place": "sport-marcus",
+          "goal": "帶雄鷹回去找隊長", "hint": "體育館球場，旁邊圍著隊友的那位",
+          "look": [8.0, 2.0, -7.9, 7.86, 0.95, -13],
+          "lines": ["（雄鷹比你先到。牠怕路上有人叫牠飛，用跑的。）", "雄鷹！你去哪裡了？……司令台的屋頂？", "我們也出去找過你，就在那底下喊了半小時耶。", "（雄鷹把小卡片拿給隊長看，頭低低的。）", "喔。你怕大家發現，你不會飛。"],
+          "after": ["跟你說，我昨天投了一百球，進三十一球。", "沒有人叫我不要投。", "你會不會飛都沒關係。你在旁邊，我們就敢投。", "不過海報印好了，「飛進場」。這個要想一下。"],
+          "remind": ["牠下來了？太好了！快帶牠去球場找隊長。", "慢慢走，牠剛剛跑得很累。"]
+        },
+        {
+          "id": "photo", "flag": "culture_sport_photo", "part": "歡迎回來", "kind": "activity", "activity": "sport-enter", "place": "sport-marcus", "closing": true,
+          "label": "拍合照", "look": [8.0, 2.0, -7.9, 7.86, 0.95, -13], "goal": "決定雄鷹怎麼進場", "hint": "隊長和大家都在等你",
+          "intro": ["大家都過來！先拍一張合照！", "是你找到牠的，你來決定，牠怎麼進場。"],
+          "outro": ["（喀嚓。每個人都在笑，雄鷹笑得最大聲。）", "那個小朋友說，下禮拜要坐第一排。", "（「嘎！」雄鷹立刻站直。）", "（牠好像又要去練習了。）"],
+          "remind": ["隊長說要拍合照！等我一下，我把燈全部打開。"]
+        }
+      ],
+      "closing": {
+        "stamp": "雄鷹應援隊",
+        "photo": "sport-team#fly",
+        "photos": ["sport-gym#build", null, null, "sport-team#court", null],
+        "facts": [
+          "體育館 1977 年 8 月 6 日舉行開工典禮，1980 年 3 月 3 日竣工，同年 6 月啟用。",
+          "那塊地的土質不好，只好先改設計，所以到 1977 年 9 月 22 日才正式動工。",
+          "2015 年，校友尹衍樑捐款整修體育館。工程在 2016 年 7 月開始，2017 年 8 月完工。",
+          "雄鷹籃球隊是 2017 年政大 90 週年校慶時，由校友姜豐年捐助成立的。",
+          "新生訓練和畢業典禮，也在體育館舉行。"
+        ],
+        "fiction": "小恩、Marcus、會走路的吉祥物和飛行日記都是虛構的。這是遊戲裡的雄鷹，不是校隊真正的吉祥物。",
+        "sources": [
+          { "title": "體育館", "publisher": "政大記憶網", "date": "", "url": "https://nccuwiki.lib.nccu.edu.tw/index.php/%E9%AB%94%E8%82%B2%E9%A4%A8" },
+          { "title": "政大人 第 7 期 雄鷹冠軍特輯", "publisher": "政大校友服務網", "date": "2021-04-22", "url": "https://www.alumni.nccu.edu.tw/uploads/MyNCCU/VOL-7.pdf" }
+        ]
+      }
+    }
+  ],
+  "extras": [
+    { "id": "sport-wave", "chapter": "sport", "flag": "culture_sport_wave", "place": "sport-stand", "needs": [], "unless": ["culture_sport_roof"], "label": "抬頭看", "speaker": "司令台前", "lines": ["（屋頂上，有一隻很大的鷹在揮手。）", "（應該是新的裝飾吧。做得真像。）"] },
+    { "id": "sport-highfive", "chapter": "sport", "flag": "culture_sport_highfive", "place": "sport-corner", "needs": ["culture_sport_photo"], "label": "跟牠擊掌", "speaker": "雄鷹", "lines": ["（啪！翅膀比想像中軟。）", "「嘎。」（翻譯：今天是 0.9 秒。）"] }
+  ],
+  "npcs": [
+    {
+      "id": "culture-xiaoen", "place": "sport-xiaoen", "name": "小恩", "tag": "小恩．場館志工", "title": "場館志工．小恩", "chapters": ["sport"],
+      "look": { "top": "#E0813A", "pants": "#2F3A6B", "hair": "#4A2F26", "hairStyle": "bowl", "watch": true, "bag": "#F2C84B" },
+      "shout": ["今天也要雄起來！", "地上有羽毛，小心滑！"],
+      "idle": [
+        ["場館志工的工作是開燈、關燈，還有撿羽毛。", "上個月還沒有撿羽毛這一項。"],
+        ["雄鷹抱起來很軟。", "可是不要從後面抱。牠會嚇到，然後你也會。"],
+        ["身高牆旁邊的合照區，假日要排二十分鐘。"]
+      ],
+      "doneIdle": [
+        ["雄鷹今天又去練習了。這次有先跟我說。"],
+        ["軟墊上的洞，我們決定不補了。", "現在那裡是第二個合照區。"],
+        ["那個小朋友昨天來了，又帶了一張卡片。", "上面寫：「我也不會飛。沒關係。」"]
+      ]
+    },
+    { "id": "gym-captain", "adopt": true, "place": "sport-marcus", "title": "政大雄鷹隊長．Marcus", "chapters": ["sport"], "label": "聊雄鷹" }
+  ],
+  "places": {
+    "sport-xiaoen": { "room": null, "x": 100.5, "y": 1.6, "z": -147, "face": -1.25, "r": 2.4, "name": "體育館門口" },
+    "sport-corner": { "room": "gym", "x": 8.6, "y": 0, "z": 3.4, "r": 1.8, "name": "大廳的合照區", "look": [7.3, 2.1, 5.6, 10.3, 0.75, 1.4] },
+    "sport-poster": { "room": "gym", "x": 1.6, "y": 0, "z": 0.8, "r": 1.8, "name": "大廳的海報", "look": [1.5, 1.75, 2.4, 2.6, 1.45, -1.5] },
+    "sport-pole": { "room": "gym", "x": 4.6, "y": 0, "z": 8, "r": 1.8, "name": "大廳門口的旗桿", "look": [2.6, 2.3, 9.6, 6.2, 1.2, 6.6] },
+    "sport-run": { "room": null, "x": 85.5, "y": 0, "z": -138.5, "r": 2.2, "name": "跑道邊", "look": [89.6, 3.1, -143.6, 83.2, 0.2, -135.2] },
+    "sport-splat": { "room": null, "x": 78.6, "y": 0, "z": -131, "r": 2.2, "name": "田徑場的草地", "look": [83.6, 4.4, -136.4, 77.6, 0.1, -128.6] },
+    "sport-mat": { "room": null, "x": 75.6, "y": 0, "z": -119.6, "r": 2.2, "name": "立著的軟墊", "look": [76.6, 2.3, -123.6, 73.5, 1.25, -117.2] },
+    "sport-grass": { "room": null, "x": 80.6, "y": 0, "z": -118.6, "r": 2.2, "name": "軟墊旁的草地", "look": [81.7, 3.1, -120.2, 79.9, 0.1, -116] },
+    "sport-view": { "room": null, "x": 82, "y": 0, "z": -125, "r": 2.4, "name": "田徑場中間", "view": [82, 2, -125, 61.5, 9.8, -119.8], "look": [88.5, 2.6, -127, 62, 8.4, -120] },
+    "sport-stand": { "room": null, "x": 69.6, "y": 0, "z": -122.4, "r": 2.4, "name": "司令台前", "look": [68.6, 6.2, -120.9, 61.7, 11.9, -116.8] },
+    "sport-book": { "room": "swimming-hall", "x": 7, "y": 0, "z": 13, "r": 1.8, "name": "游泳館的登記簿", "look": [6.4, 2.0, 14.4, 8.5, 0.85, 12.4] },
+    "sport-board": { "room": "swimming-hall", "x": -7, "y": 0, "z": 13, "r": 1.8, "name": "游泳館的浮板架", "look": [-5.5, 1.8, 14.3, -7.9, 0.75, 11.8] },
+    "sport-diary": { "room": "swimming-hall", "x": 0, "y": 0, "z": 13.6, "r": 1.8, "name": "游泳館大廳", "look": [0.5, 1.75, 15.6, 0, 1.3, 12] },
+    "sport-marcus": { "room": "gym", "x": 9, "y": 0, "z": -13.5, "r": 2.4, "name": "體育館球場" }
+  },
+  "cards": [
+    {
+      "id": "SPORT-01", "category": "建築", "title": "體育館", "tag": "史實", "photo": "sport-gym#build",
+      "rumor": "聽說學校最大的那間屋子，動工前先改了一次設計。",
+      "reveal": ["culture_sport_lobby"], "deep": ["culture_sport_photo"],
+      "found": ["1977 年動工，1980 年 6 月啟用。", "它蓋在大操場的南端，靠近景美溪的堤防。"],
+      "deepText": ["那塊地的土質不好，所以先改設計，才開始蓋。", "整修過後，2017 年 8 月重新完工。"],
+      "sources": [{ "title": "體育館", "publisher": "政大記憶網", "date": "", "url": "https://nccuwiki.lib.nccu.edu.tw/index.php/%E9%AB%94%E8%82%B2%E9%A4%A8" }],
+      "related": [{ "id": "SPORT-02", "why": "雄鷹隊的主場，就在這裡。" }]
+    },
+    {
+      "id": "SPORT-02", "category": "記憶", "title": "雄鷹籃球隊", "tag": "史實", "photo": "sport-team#court",
+      "rumor": "聽說有一位學長，送給學校的生日禮物是一整支球隊。",
+      "reveal": ["culture_sport_back"], "deep": ["culture_sport_photo"],
+      "found": ["2017 年，政大 90 週年校慶。", "校友姜豐年決定捐一支籃球隊給學校。"],
+      "deepText": ["2018 年，他又號召大家組成了政大雄鷹會。"],
+      "sources": [{ "title": "政大人 第 7 期 雄鷹冠軍特輯", "publisher": "政大校友服務網", "date": "2021-04-22", "url": "https://www.alumni.nccu.edu.tw/uploads/MyNCCU/VOL-7.pdf" }],
+      "related": [{ "id": "SPORT-01", "why": "球隊成立那一年，體育館剛好整修完。" }]
+    },
+    {
+      "id": "SPORT-03", "category": "傳說", "title": "飛行日記", "tag": "遊戲創作", "photo": "sport-diary#fly",
+      "rumor": "聽說有一隻鷹，被問了一個牠答不出來的問題。",
+      "reveal": ["culture_sport_pool"], "deep": ["culture_sport_photo"],
+      "found": ["第 17 次，飛了 0.8 秒。", "寫日記的是遊戲裡的雄鷹。"],
+      "deepText": ["後來每次有人問牠會不會飛，牠都回答：「正在會。」"],
+      "sources": [],
+      "related": [{ "id": "SPORT-02", "why": "牠練習，是為了幫大家加油。" }]
+    }
+  ],
+  "activities": {
+    "sport-flag": {
+      "type": "assemble", "kicker": "雄鷹傳說", "title": "隊旗的背面", "hint": "把碎片放回去，看看背面畫了什麼。",
+      "photo": "sport-flag#back", "cols": 3, "rows": 3, "turn": false, "done": "拼好了。這是……飛行計畫？", "doneLabel": "看清楚了"
+    },
+    "sport-diary": {
+      "type": "timeline", "kicker": "雄鷹傳說", "title": "雄鷹的練習日記", "hint": "從第一次練習，排到最近一次。",
+      "answer": ["run", "flop", "swim", "fly"], "start": ["swim", "fly", "run", "flop"],
+      "cards": {
+        "run": { "title": "用跑的", "clue": "先跑跑看。身上還沒有 OK 繃。", "year": "第 1 次", "photo": "sport-diary#run", "nudge": "數數看，牠身上有幾個 OK 繃？" },
+        "flop": { "title": "跳起來", "clue": "用肚子落地。OK 繃，一個。", "year": "第 5 次", "photo": "sport-diary#flop", "nudge": "OK 繃只有一個，是很前面的事。" },
+        "swim": { "title": "學蝶式", "clue": "喝了很多水。OK 繃，兩個。", "year": "第 9 次", "photo": "sport-diary#swim", "nudge": "OK 繃有兩個了。" },
+        "fly": { "title": "飛了", "clue": "0.8 秒！OK 繃三個，不痛。", "year": "第 17 次", "photo": "sport-diary#fly", "nudge": "OK 繃最多的那一張，是最近的事。" }
+      },
+      "done": "第 17 次，牠真的飛起來了。", "doneLabel": "翻到背面"
+    },
+    "sport-roof": {
+      "type": "frame", "kicker": "時光相機", "title": "司令台", "hint": "把長屋頂移進虛線框。", "shot3d": true,
+      "aim": {
+        "hint": "拖曳畫面，把長屋頂移進虛線框。", "ready": "對準了，按快門！",
+        "miss": ["拍到一朵雲。再靠近虛線一點。", "拍到行政大樓。再靠近虛線一點。", "拍到自己的手指。慢慢來。"],
+        "points": [[65.29, 10.55, -108.31], [57.63, 10.55, -131.37]], "into": [44, 236, 356, 236], "from": [-0.4, 0.22],
+        "outline": [[[65.29, 9.95, -108.31], [65.29, 11.18, -108.31], [57.63, 11.18, -131.37], [57.63, 9.95, -131.37], [65.29, 9.95, -108.31]]]
+      },
+      "done": "拍好了。屋頂上，好像有什麼。", "doneLabel": "放大看"
+    },
+    "sport-flap": {
+      "type": "flap", "kicker": "雄鷹傳說", "title": "一起拍翅膀", "hint": "圈圈碰到翅膀的時候，按一下。",
+      "beats": 6,
+      "says": ["再來一次！", "0.5 秒。", "0.8 秒，追平了。", "1.2 秒！新紀錄！", "1.8 秒！牠睜開眼睛了。", "好，牠準備好了。"],
+      "miss": ["沒關係，等圈圈縮到翅膀這麼大。", "差一點點。跟著牠的翅膀一起。", "慢慢來，牠也在深呼吸。"],
+      "easy": "圈圈會停下來等你，隨時按都可以。",
+      "jump": { "hint": "換牠了。你數，牠跳。", "say": "牠站到邊邊了，看著你。", "label": "三、二、一" },
+      "land": { "hint": "快到地上了，叫牠把腳伸出來。", "say": "牠在飛！真的在飛！", "label": "伸腳！" },
+      "done": "噗。安全降落，用肚子。", "doneLabel": "扶牠起來"
+    },
+    "sport-enter": {
+      "type": "choose", "kicker": "雄鷹傳說", "title": "雄鷹怎麼進場", "hint": "挑一種，下禮拜就這樣進場。", "stamp": "全員到齊", "go": "就這樣進場",
+      "options": [
+        { "id": "fly", "title": "飛進場", "text": "滯空 0.8 秒", "photo": "sport-team#fly", "after": "0.8 秒，全場一起幫牠數。" },
+        { "id": "lift", "title": "抬進場", "text": "大家一起舉高", "photo": "sport-team#lift", "after": "大家一起舉，這是牠飛得最高的一次。" },
+        { "id": "run", "title": "跑進場", "text": "翅膀張開往前衝", "photo": "sport-team#run", "after": "跑得夠快，看起來就像在飛。" }
+      ],
+      "done": "就這樣進場。", "doneLabel": "拍下來"
+    }
+  }
+}

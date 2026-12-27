@@ -1,0 +1,41 @@
+/* 做茶、泡茶、挑扁擔：外框和機身借時光相機的（camera.css），這裡只有按鈕、進度和六個動作的牌子 */
+.lc .cu-hint{min-height:22px}
+.lc .cu-foot{display:flex;justify-content:center;align-items:center;gap:12px;min-height:66px;padding:9px 12px;margin-top:8px}
+.lc .cu-foot .cu-btn{min-width:min(150px,38vw);min-height:50px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lc .cu-foot .cu-btn:only-child{min-width:min(230px,60vw)}
+.lc-steps{display:flex;justify-content:center;gap:6px;margin:8px 0 6px;padding:0;list-style:none}
+.lc-steps li{position:relative;display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--ink);border-radius:50%;background:#fff;color:#7b7c90;font-size:17px;font-weight:900;line-height:1}
+.lc-steps li.on{background:#FFD779;color:var(--ink);box-shadow:0 3px 0 rgba(42,44,74,.32);transform:translateY(-2px)}
+.lc-steps li.ok{background:#74AD55;color:#fff}
+.lc-steps li.ok::after{content:"✓";position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:17px;height:17px;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font-size:10px;line-height:1}
+.lc-bar{position:absolute;left:16px;right:16px;bottom:14px;height:18px;border:2px solid var(--ink);border-radius:10px;background:rgba(251,248,240,.92);overflow:hidden}
+.lc-bar i{position:absolute;inset:0;width:100%;background:#FFD779;border-right:2px solid var(--ink);transform:translateX(-100%)}
+.lc-bar b{position:absolute;top:0;bottom:0;border:solid var(--ink);border-width:0 2px;background:rgba(116,173,85,.55)}
+.lc-bar[hidden]{display:none}
+.lc-name{position:absolute;left:14px;top:14px;padding:3px 12px 4px;border:2px solid var(--ink);border-radius:10px;background:var(--cream);color:var(--ink);font-size:15px;font-weight:900;line-height:22px;box-shadow:0 2px 0 rgba(42,44,74,.3)}
+.lc-name:empty{display:none}
+.lc-ghost{position:absolute;left:50%;top:52%;width:54px;height:62px;margin:-20px 0 0 -20px;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(42,44,74,.3))}
+.lc-ghost svg{width:100%;height:100%}
+.lc-ghost[hidden]{display:none}
+.lc-ghost.wipe{animation:lc-wipe 1.8s ease-in-out infinite}
+.lc-ghost.swing{animation:lc-swing 1.5s ease-in-out infinite}
+.lc-ghost.flick{animation:lc-flick 1.4s ease-out infinite}
+.lc-ghost.circle{animation:lc-circle 2s linear infinite}
+.lc-ghost.press,.lc-ghost.hold{animation:lc-press 1.1s ease-in-out infinite}
+@keyframes lc-wipe{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{transform:translate(110px,-26px);opacity:1}100%{transform:translate(116px,-28px);opacity:0}}
+@keyframes lc-swing{0%,100%{transform:translateX(-80px)}50%{transform:translateX(80px)}}
+@keyframes lc-flick{0%{transform:translateY(36px);opacity:0}20%{opacity:1}70%{transform:translateY(-70px);opacity:1}100%{transform:translateY(-78px);opacity:0}}
+@keyframes lc-circle{0%{transform:translate(56px,0)}25%{transform:translate(0,34px)}50%{transform:translate(-56px,0)}75%{transform:translate(0,-34px)}100%{transform:translate(56px,0)}}
+@keyframes lc-press{0%,100%{transform:scale(1)}50%{transform:scale(.8) translateY(6px)}}
+.lc .cam-frame .cu-stamp{right:14px;top:46px}
+.lc-hands[data-stage=drink] .cam-frame .cu-stamp{right:auto;left:16px;top:56px}
+/* 挑扁擔 */
+.lc-road{position:absolute;left:16px;right:16px;bottom:14px;height:10px;border:2px solid var(--ink);border-radius:8px;background:rgba(251,248,240,.92)}
+.lc-road i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:6px;background:#74AD55;transform-origin:left;transform:scaleX(0)}
+.lc-road b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+.lc-push{position:relative;white-space:nowrap}
+.lc-push.now{background:#FFD779;color:var(--ink);animation:lc-now .5s ease-in-out infinite alternate}
+@keyframes lc-now{to{transform:translateY(-4px) scale(1.04)}}
+@media (orientation:landscape){.lc .cu-foot{min-height:70px!important;padding:10px;flex-wrap:wrap}.lc .cu-foot .cu-btn{min-width:0;flex:1 1 40%}.lc .cu-foot .cu-btn:only-child{min-width:0;flex:1 1 100%}.lc-steps{gap:4px}.lc-steps li{width:32px;height:32px;font-size:15px}}
+@media (orientation:landscape) and (max-height:520px){.lc-steps{gap:3px}.lc-steps li{width:28px;height:28px;font-size:14px}.lc-steps li.ok::after{right:-5px;top:-9px;width:12px;height:12px;border-width:1.5px;font-size:8px}.lc .cu-foot .lc-push{padding-left:4px;padding-right:4px;font-size:15px}.lc .cu-foot{min-height:58px!important;padding:6px;margin-top:6px;gap:8px}.lc-name{left:10px;top:10px;font-size:13px;line-height:18px}}
+@media (prefers-reduced-motion:reduce){.lc-ghost,.lc-push.now{animation:none!important}.lc-ghost.wipe{transform:translate(60px,-14px)}}

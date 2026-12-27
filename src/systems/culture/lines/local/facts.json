@@ -1,0 +1,17 @@
+{
+ "_說明": "木柵時光旅行用到的史實。查核過的網址 → 發表日期；每一句對到哪個來源，看 README.md。",
+ "sources": {
+  "https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=68495F0579AC8882&sms=3A0FD6D3764BFBA7": "2021-03-26",
+  "https://wsdo.gov.taipei/cp.aspx?n=3D33E9D6085135B8": "2026-12-14",
+  "https://www-ws.gov.taipei/Download.ashx?u=LzAwMS9VcGxvYWQvcHVibGljL01NTy8vV1NETy9ib29rNC5wZGY%3D&n=Ym9vazQucGRm": "",
+  "https://tcmb.culture.tw/zh-tw/detail?id=343865&indexCode=Culture_Object": "2006-12",
+  "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Object&id=226593": "2006",
+  "https://fae.moa.gov.tw/redirect_files.php?id=40383": "2024-09",
+  "https://kmweb.moa.gov.tw/knowledge_view.php?id=2422": "2008-10-30"
+ },
+ "years": [
+  1935,
+  1984
+ ],
+ "measures": []
+}

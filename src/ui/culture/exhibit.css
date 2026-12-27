@@ -1,0 +1,219 @@
+/* 百年展。外殼、按鈕、印章在 culture.css，色票在 ui/journal/journal.css 的 :root。
+   每種玩法各自下載，樣式載入的先後不一定，所以要蓋過外殼的規則一律從 .ex 開始寫。 */
+
+/* 句子照標點斷行（exhibit.js 的 phrases） */
+.ph{display:inline-block}
+.ex{--wall:#3B4263;--wood:#C49A66;--vh:100vh}
+@supports (height:100dvh){.ex{--vh:100dvh}}
+.ex .cu-card>*{position:relative;z-index:1}
+/* 換牆色：舊的顏色從下面收掉，看起來像新的漆從上面刷下來 */
+.ex .cu-card>.ex-coat{position:absolute;inset:0;z-index:0;transform-origin:bottom}
+.ex .cu-pic svg{border-radius:inherit}
+/* 海報：3：4，字的大小跟著海報寬度走 */
+.ex-art{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;border-radius:2px;background:#1F3C8F;container-type:inline-size;color:#FBF8F0}
+.ex-art .cu-photo{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+.ex-win{position:absolute;display:block;overflow:hidden}
+.ex-head{position:absolute;left:7cqw;right:5cqw;bottom:5cqw;display:flex;align-items:flex-end;gap:4cqw;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;text-align:left;font-style:normal}
+.ex-head b{font-size:22cqw;line-height:1;letter-spacing:.02em}
+.ex-head span{font-size:max(11.5px,7.2cqw);white-space:nowrap;line-height:1.32}
+.ex-note-tag{position:absolute;right:0;top:0;padding:0 5px 1px;border-radius:0 0 0 6px;background:rgba(251,248,240,.92);color:var(--j-ink);font-size:11.5px;font-weight:700;line-height:1.4}
+/* 抬頭：金框的八角窗，最下面那一面是你 */
+.look .w0{left:6cqw;top:7cqw;width:88cqw;height:88cqw;background:#C69B3C;clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}
+.look .w0 .cu-photo{position:absolute;inset:2.6cqw;width:auto;height:auto;clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}
+.ex-you{position:absolute;left:50%;top:80cqw;width:20cqw;height:20cqw;display:grid;place-items:center;border:1.2cqw solid #1F3C8F;border-radius:50%;background:#FFD779;color:var(--j-ink);font:900 10.5cqw/1 "Noto Serif TC","Songti TC",serif;transform:translateX(-50%)}
+/* 一百：1 是校牌，兩個 0 是亭子和溪 */
+.ex-art.hundred{background:#2A7F75}
+.ex-art.hundred .ex-win{top:11cqw;height:84cqw;border:1.6cqw solid #FBF8F0}
+.hundred .w0{left:6cqw;width:20cqw;border-radius:3cqw}
+.hundred .w1{left:30cqw;width:31cqw;border-radius:15.5cqw}
+.hundred .w2{left:64cqw;width:31cqw;border-radius:15.5cqw}
+/* 接住：整張滿版 */
+.ex-art.hold{background:#A94B3A}
+.hold .w0{inset:0}
+.hold .w0::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#A94B3A 62%)}
+.ex .ex-back{flex:0 1 auto}
+.ex .fresh:disabled{opacity:1;box-shadow:0 3px 0 rgba(42,44,74,.3)}   /* 剛換好、還沒開始收點擊，看起來跟平常一樣 */
+/* 下面是地板；前三步映書站在按鈕後面說話 */
+.ex .cu-foot{padding-top:12px;border-top:3px solid var(--j-ink);background:var(--wood)}
+.ex-guide.ex-ying{position:absolute;left:16px;bottom:100%;width:84px}
+.hanging .ex-guide{display:none}
+.ex:not(.hanging) .cu-said,.ex-desk p{position:relative;padding:8px 13px;border:2.5px solid var(--j-ink);border-radius:12px;background:var(--j-card);color:var(--j-ink);font-size:15px;font-weight:700;line-height:1.5;text-wrap:pretty}
+.ex:not(.hanging) .cu-said{display:flex;align-items:center;margin:0 18px 12px 108px;min-height:50px}
+.ex:not(.hanging) .cu-said[data-tone=no]{color:#A8372B}
+.ex:not(.hanging) .cu-said::before,.ex-desk p::before{content:"";position:absolute;left:-9px;bottom:14px;width:12px;height:12px;border:solid var(--j-ink);border-width:0 0 2.5px 2.5px;background:var(--j-card);transform:rotate(45deg)}
+.ex .cu-card::after{content:"";position:absolute;inset:0;z-index:9;background:#14171F;opacity:0;transition:opacity .28s;pointer-events:none}
+.ex.dim .cu-card::after{opacity:.72}
+/* 挑好封面以後，整張紙卡就是漆好的牆 */
+.ex.painted .cu-card{background:var(--wall);color:var(--j-card)}
+.ex.painted .cu-words small{color:#FFE08F}
+.ex.painted :is(.cu-close,.cu-btn){color:var(--j-ink)}
+
+/* 一、挑卡：上面是牆，下面是手上的卡 */
+.ex-pick{display:flex;flex-direction:column;gap:14px}
+.ex-rack{position:relative;display:flex;justify-content:center;gap:10px;padding:26px 12px 16px;border:2px solid var(--j-ink);border-radius:14px;background:#D3C7AE}
+.ex-rack::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--j-ink);opacity:.35}
+.ex-slot{position:relative;flex:0 1 calc((100% - 20px)/3);aspect-ratio:4/3;display:grid;place-items:center;padding:0;border:2px dashed #8B8068;border-radius:8px;background:rgba(251,248,240,.35)}
+.ex-slot b{font:900 24px "Noto Serif TC","Songti TC",serif;color:#7A705A}
+.ex-slot.on{padding:4px;border:2px solid var(--j-ink);background:var(--j-gold)}
+.ex-slot.on::before,.ex-frame::before{content:"";position:absolute;left:50%;top:0;width:20px;height:20px;border:solid var(--wire,#7A705A);border-width:2px 0 0 2px;transform:translate(-50%,-50%) scaleY(.62) rotate(45deg);clip-path:polygon(0 0,100% 0,0 100%)}
+.ex-slot .cu-pic,.ex-frame .cu-pic{position:relative;width:100%;border:2px solid var(--j-ink);border-radius:3px;overflow:hidden;background:var(--j-card)}
+.ex-tray{--n:3;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ex-card{position:relative;flex:0 0 calc((100% - 10px*(var(--n) - 1))/var(--n));display:flex;flex-direction:column;gap:4px;padding:5px 5px 6px;border:2px solid var(--j-ink);border-radius:10px;background:var(--j-card);box-shadow:0 3px 0 rgba(42,44,74,.22)}
+.ex-card .cu-pic{border-radius:5px;overflow:hidden}
+.ex-card span{font-size:14px;font-weight:900;line-height:1.35;text-align:center;white-space:nowrap}
+.ex-card[aria-pressed=true]{box-shadow:none;background:#EFE8D8;border-style:dashed;border-color:#8B8068}
+.ex-card[aria-pressed=true]>*{opacity:.4}
+.ex-card[aria-pressed=true]::after{content:attr(data-at);position:absolute;right:-6px;top:-8px;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--j-ink);border-radius:50%;background:var(--j-gold);font-size:14px;font-weight:900}
+
+/* 二、封面：挑中的站在前面；後面兩張的正中央要露出來，手指才點得到 */
+.ex-covers{display:grid;justify-items:center;align-items:center;gap:14px;padding:10px 0 4px;touch-action:pan-y}
+.ex-poster{display:block;padding:5px;border:2.5px solid var(--j-ink);border-radius:6px;background:var(--j-card);box-shadow:0 5px 0 rgba(20,23,31,.28)}
+.ex-poster .cu-pic{border-radius:2px;overflow:hidden}
+.ex-covers .ex-poster{grid-area:1/1;width:min(50vw,calc((var(--vh) - 350px)*.75));transition:transform .32s cubic-bezier(.2,1.2,.4,1)}
+.ex-covers .ex-poster[data-at="0"]{z-index:2}
+.ex-covers .ex-poster[data-at="1"]{transform:translateX(56%) scale(.7)}
+.ex-covers .ex-poster[data-at="2"]{transform:translateX(-56%) scale(.7)}
+.ex-words{margin:0;min-height:66px;text-align:center}
+.ex-words b{display:block;font:900 22px/1.4 "Noto Serif TC","Songti TC",serif;letter-spacing:.12em;color:#FFE08F}
+.ex-words>span{display:block;font-size:15px;font-weight:700;line-height:1.55}
+
+/* 三、結語：一張一張的展牌 */
+.ex-slips{display:grid;gap:12px;padding:4px 0}
+.ex-slip{position:relative;min-height:64px;padding:12px 26px;border:2.5px solid var(--j-ink);border-radius:10px;background:var(--j-card);color:var(--j-ink);box-shadow:0 4px 0 rgba(20,23,31,.28);transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
+.ex .ex-slip{font:700 18px/1.5 "Noto Serif TC","Songti TC",serif}
+.ex-slip::before,.ex-slip::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#B7AC94}
+.ex-slip::before{left:10px}.ex-slip::after{right:10px}
+.ex-slip[aria-pressed=true]{background:#FFE9AE;transform:scale(1.02)}
+.ex-slip[aria-pressed=true]::before,.ex-slip[aria-pressed=true]::after{background:var(--j-ink)}
+
+/* 四、展板 */
+.ex.hanging .cu-card{height:100%;max-height:840px}
+.ex.hanging .cu-main{display:flex;padding:0}
+.ex.hanging .cu-foot{padding-top:6px;border-top:0}
+.ex.done .cu-words h2{font-size:27px}
+.ex-wall{--wire:rgba(251,248,240,.75);--fans:80px;position:relative;flex:1;min-height:min-content;display:grid;gap:16px 14px;padding:26px 16px 0;overflow:hidden;
+  grid-template:"poster side" minmax(150px,1fr) "row row" auto "note note" auto "floor floor" calc(var(--fans) + 14px)/minmax(0,1.6fr) minmax(0,1fr)}
+.ex-wall::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--j-ink)}
+.ex-spot{grid-area:poster;display:grid;place-items:center;container-type:size}
+.ex-spot .ex-poster{width:min(100%,150px);width:min(100cqw,75cqh)}
+.ex-piece{position:relative;display:block;transform:rotate(var(--tilt,0deg));transform-origin:50% -9px;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.ex-piece:disabled{opacity:1}
+.ex-row{grid-area:row;display:flex;justify-content:center;gap:10px}
+.ex-frame{flex:0 1 calc((100% - 20px)/3);min-width:0;padding:5px 5px 0;border:2.5px solid var(--j-ink);border-radius:5px;background:var(--j-gold);box-shadow:0 4px 0 rgba(20,23,31,.28)}
+.ex-frame span{position:relative;display:block;width:max-content;max-width:100%;margin:-7px auto 5px;padding:1px 8px;border:2px solid var(--j-ink);border-radius:6px;background:var(--j-card);color:var(--j-ink);font-size:13px;font-weight:900;line-height:1.4}
+.ex-mail{grid-area:side;align-self:center;position:relative;min-width:0;padding:10px 12px 12px;border:2.5px solid var(--j-ink);border-radius:6px;background:#FFFDF5;color:var(--j-ink);box-shadow:0 4px 0 rgba(20,23,31,.28)}
+.ex-mail::after{content:"";position:absolute;right:8px;top:8px;width:20px;height:24px;border:2px solid var(--j-ink);background:linear-gradient(#D95F45 60%,#F2C84B 60%)}
+.ex-mail small{display:block;padding-bottom:5px;margin-bottom:6px;border-bottom:2px solid #D8CDB4;font-size:12px;font-weight:900;color:#7A5A12}
+.ex-mail p{margin:0;text-wrap:pretty;font:700 14px/1.55 "Noto Serif TC","Songti TC",serif}
+.ex-note{grid-area:note;position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px;border:2.5px solid var(--j-ink);border-radius:8px;background:var(--j-card);color:var(--j-ink);text-align:center;box-shadow:0 4px 0 rgba(20,23,31,.28)}
+.ex-note div:first-child{flex:1;min-width:0}
+.ex-note p{margin:0;font:900 17px/1.5 "Noto Serif TC","Songti TC",serif}
+.ex-note small{font-size:12px;font-weight:700;color:var(--j-soft)}
+/* 蓋章的地方：開燈之前是一個虛線框 */
+.ex-seal{position:relative;flex:none;width:76px;height:76px;margin:-4px 0}
+.ex-seal::before{content:"";position:absolute;inset:6px;border:2px dashed #C9BDA2;border-radius:12px}
+.ex-seal .cu-stamp{inset:0;width:auto;height:auto;background:#FFF7E0;border-radius:14px}
+.ex .ex-seal .s5{font-size:19px}
+.ex-floor{grid-area:floor;position:relative;margin:0 -16px}
+.ex-floor::before{content:"";position:absolute;inset:auto 0 0;height:32px;border-top:3px solid var(--j-ink);background:var(--wood);box-shadow:0 -9px 0 rgba(251,248,240,.16)}
+.ex-floor small{position:absolute;inset:auto 0 0;font-size:12px;font-weight:700;line-height:15px;text-align:center;color:var(--j-ink)}
+.ex-crowd{position:absolute;inset:auto 0 16px;display:none}
+.ex-fan{flex:none;height:var(--fans);width:calc(var(--fans)*4.5*var(--w)/100);background:var(--crowd) var(--x) 0/calc(10000%/var(--w)) 100% no-repeat}
+.ex-fan:nth-child(3){margin-left:calc(var(--fans)*.3)}
+/* 映書：兩張疊在一起，掛正了換成笑臉 */
+.ex-ying{position:relative;aspect-ratio:1}
+.ex-ying .cu-photo{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ex-ying .yingshu-smile,.happy .yingshu{opacity:0}
+.happy .yingshu-smile{opacity:1}
+.ex-wall.open .ex-crowd{display:flex;justify-content:center}
+/* 投射燈：燈頭一直在，光用 opacity 打開 */
+.ex-lamp{position:absolute;top:0;width:46%;height:86%;pointer-events:none}
+.ex-lamp.l0{left:0}.ex-lamp.l1{left:27%}.ex-lamp.l2{left:54%}
+.ex-lamp::before{content:"";position:absolute;left:50%;top:-2px;width:26px;height:12px;margin-left:-13px;border:2.5px solid var(--j-ink);border-radius:0 0 8px 8px;background:#59616A}
+.ex-lamp::after{content:"";position:absolute;inset:9px 0 0;background:linear-gradient(rgba(255,244,205,.6),rgba(255,244,205,0));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:0;transition:opacity .16s}
+.ex-lamp.on::after,.still .ex-lamp::after{opacity:1}
+/* 映書與水平儀 */
+.ex-desk{position:absolute;inset:auto 12px 0;display:flex;align-items:flex-end;gap:12px}
+.open .ex-desk,.open .ex-level{display:none}
+.ex-yingshu{flex:0 0 84px;margin-bottom:14px}
+.ex-desk p{flex:1;min-height:46px;margin:0 0 14px}
+.ex-desk p:empty{visibility:hidden}
+.ex-level{position:absolute;left:12px;bottom:12px;z-index:3;width:88px;height:24px;display:grid;place-items:center;border:2.5px solid var(--j-ink);border-radius:7px;background:#F2C84B;box-shadow:0 3px 0 rgba(20,23,31,.28);transform:var(--go,translate(0,0)) rotate(var(--tilt,0deg));transition:transform .3s cubic-bezier(.3,1.2,.5,1);pointer-events:none}
+.ex-level i{position:relative;width:52px;height:13px;border:2px solid var(--j-ink);border-radius:7px;background:linear-gradient(90deg,#CFEAA6 34%,var(--j-ink) 34% 37%,#DDF3BB 37% 63%,var(--j-ink) 63% 66%,#CFEAA6 66%)}
+.ex-level b{position:absolute;left:50%;top:50%;width:13px;height:8px;margin:-4px 0 0 -6.5px;border:1.5px solid var(--j-ink);border-radius:6px;background:#fff;transform:translateX(var(--x,0px));transition:transform .5s cubic-bezier(.3,2,.5,1)}
+/* 還有一張沒正：閃一圈金框，海報本身不動，才點得準 */
+.ex-poster.look::after{content:"";position:absolute;inset:-9px;border:4px solid var(--j-gold);border-radius:12px;animation:exLook .6s ease-in-out 8 alternate}
+@keyframes exLook{from{opacity:.15}}
+.party .ex-fan{animation:exHop .42s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i)*90ms)}
+.open:not(.party,.still) .ex-fan{opacity:0}
+@keyframes exHop{from{transform:translateY(40px);opacity:0}}
+.ex-clap{position:absolute;left:50%;bottom:calc(var(--fans) - 3px);margin:0;padding:2px 14px;border:2.5px solid var(--j-ink);border-radius:999px;background:var(--j-card);color:var(--j-ink);font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap;transform:translateX(-50%);animation:exClap 2.6s both;pointer-events:none}
+@keyframes exClap{0%{opacity:0;transform:translate(-50%,8px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+
+/* 直拿手機：每一步的紙卡一樣高，下面的按鈕不會跳來跳去 */
+@media (orientation:portrait){
+  .ex .cu-card{height:100%;max-height:860px}
+  .ex .cu-main{display:flex;flex-direction:column}
+  .ex:not(.hanging) .cu-main>*{margin:auto 0;width:100%}
+  .ex.picking .cu-main>*{margin:clamp(4px,4.5vh,44px) 0 0}
+  .ex-pick{gap:18px}
+  .alone .ex-spot{grid-column:1/-1}
+  .ex-row{justify-self:center;width:100%;max-width:540px}
+}
+@media (orientation:portrait) and (max-height:760px){
+  .ex-wall{--fans:62px;gap:11px 12px;padding-top:20px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .ex-note{padding:6px 8px 6px 10px}.ex-note p{font-size:16px;line-height:1.42}
+  .ex-seal{width:70px;height:70px}.ex .ex-seal .s5{font-size:17px}
+  .ex-pick{gap:12px}.ex-tray{--n:4}.ex-card span{font-size:13px}
+}
+@media (orientation:portrait) and (max-height:600px){.ex-wall{--fans:46px;gap:8px 10px;padding-top:14px}.ex-note p{font-size:15px}}
+/* 橫拿手機：高度很小，牆往兩旁展開 */
+@media (orientation:landscape) and (max-height:520px){
+  .ex{--pw:calc((var(--vh) - 178px)*.75)}   /* 海報那一欄的寬度 */
+  .ex .cu-card{height:100%}
+  .ex .cu-main{display:flex}
+  .ex:not(.hanging) .cu-main>*{margin:auto 0;width:100%}
+  .ex:not(.hanging) .cu-said{min-height:36px;margin:0 18px 8px 96px;padding:4px 13px;font-size:14px}.ex-guide.ex-ying{width:70px}
+  .ex .cu-foot{padding-top:7px}
+  .ex-pick{flex-direction:row;align-items:center;gap:16px}
+  .ex-rack{flex:0 0 42%}.ex-tray{--n:4;flex:1;gap:8px}
+  .ex-card{padding:4px 4px 3px;gap:1px;flex-basis:calc((100% - 24px)/4)}.ex-card span{font-size:13px}
+  .ex-card .cu-pic{width:82%;margin:0 auto}
+  .ex-covers{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);padding:2px 0}
+  .ex-covers .ex-poster{width:calc((var(--vh) - 196px)*.75);padding:4px}
+  .ex-covers .ex-poster[data-at="1"]{transform:translateX(104%) scale(.82)}
+  .ex-covers .ex-poster[data-at="2"]{transform:translateX(-104%) scale(.82)}
+  .ex-words{grid-area:1/2;min-height:0;text-align:left}
+  .ex-slips{grid-template-columns:1fr 1fr;gap:10px 14px}.ex .ex-slip{min-height:58px;padding:6px 24px;font-size:16px}
+  .ex.hanging .cu-foot{padding:2px 18px 8px}
+  .ex-wall{--fans:52px;gap:9px 16px;padding:17px 18px 0;grid-template:"poster row side" auto "poster note side" minmax(0,1fr) "poster floor floor" calc(var(--fans) + 12px)/var(--pw) minmax(0,1.5fr) minmax(0,1fr)}
+  .ex-spot{margin-bottom:34px}
+  .ex-frame{padding:4px 4px 0}.ex-frame span{font-size:12px;margin-bottom:3px}.ex-frame .cu-pic svg{margin:-4% 0}
+  .ex-note{align-self:start;padding:4px 10px}.ex-note p{font-size:15px;line-height:1.4}
+  .ex-seal{width:62px;height:62px}.ex .ex-seal .s5{font-size:15px;border-width:3px}
+  .alone :is(.ex-row,.ex-note){grid-column:2/-1;justify-self:center;width:min(100%,400px)}
+  .ex-floor{margin:0 -18px 0 calc(-34px - var(--pw))}
+  .ex-crowd,.ex-floor small{left:var(--pw)}.ex-clap{left:calc(50% + var(--pw)/2)}
+  .ex-desk{left:calc(var(--pw) + 40px)}.ex-desk p{margin-bottom:18px;min-height:0;padding:5px 12px;font-size:14px}.ex-yingshu{flex-basis:62px;margin-bottom:12px}
+  .ex-level{left:calc(var(--pw) + 24px);bottom:3px;height:20px}.ex-level i{height:11px}.ex-level b{height:7px;margin-top:-3.5px}
+  .ex.done .cu-words h2{font-size:21px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:740px){.ex-note p{font-size:14px}}
+/* 橫的平板與電腦 */
+@media (min-width:761px) and (min-height:521px) and (min-aspect-ratio:1/1){
+  .ex .cu-card{width:min(100%,900px);height:min(100%,690px)}
+  .ex .cu-main{display:flex}
+  .ex:not(.hanging) .cu-main>*{margin:auto 0;width:100%}
+  .ex-rack{align-self:center;width:min(100%,560px)}.ex-tray{--n:7}.ex-pick{gap:26px}
+  .ex-covers{padding-bottom:0}
+  .ex-covers .ex-poster{width:min(250px,calc((var(--vh) - 370px)*.75))}
+  .ex-covers .ex-poster[data-at="1"]{transform:translateX(103%) scale(.84)}
+  .ex-covers .ex-poster[data-at="2"]{transform:translateX(-103%) scale(.84)}
+  .ex-slips{grid-template-columns:1fr 1fr;gap:18px}.ex .ex-slip{min-height:96px;font-size:20px}
+  .ex-wall{--fans:88px;gap:20px 22px;padding:30px 26px 0;grid-template:"poster row row" minmax(min-content,1fr) "poster note side" auto "floor floor floor" calc(var(--fans) + 14px)/minmax(0,.8fr) minmax(0,1.02fr) minmax(0,.62fr)}
+  .ex-row{align-items:center;gap:16px}.ex-frame{flex-basis:calc((100% - 32px)/3);padding:7px 7px 0}.ex-frame span{font-size:15px}
+  .ex-note p{font-size:18px}.alone .ex-note{grid-column:2/-1;justify-self:center;width:min(100%,440px)}
+  .ex-floor{margin:0 -26px}.ex-desk{left:26px;right:26px}.ex-desk p{flex:0 1 380px}.ex-yingshu{flex-basis:96px}.ex-level{left:30px}
+}
+
+@media (prefers-reduced-motion:reduce){.ex *{transition:none!important;animation:none!important}.ex-clap{display:none}}
