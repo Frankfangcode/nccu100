@@ -163,6 +163,14 @@ function update(dt){
   placePrompt();
   cullOffscreenActors();   // 鏡頭位置決定之後：畫面外的角色整個跳過（render/actor-shadows.js）
 }
+/* 開始畫面的校園一直在轉。很慢的手機畫一格要好幾百毫秒，手指按下去要等很久才有反應；
+   所以一格超過 250 毫秒時，畫完就休息三倍的時間（畫面停在上一格），「開始」才按得到。順的裝置不受影響。 */
+let titleRest=0;
+function titleResting(dt){
+  if(state.started||performanceMonitor.enabled) return false;
+  if(dt>0.25) titleRest=performance.now()+Math.min(4000,dt*3000);
+  return performance.now()<titleRest;
+}
 // 畫目前所在的場景：戶外是校園，室內是那個房間自己的場景（core/rooms.js）
 function loop(){
   // 3D 畫面不可用時不讓角色在看不見的狀態繼續移動；回復首幀不污染畫質量測。
@@ -181,7 +189,7 @@ function loop(){
   // LOOK_RO 戶外的鏡頭離主角至少八公尺：畫這一幀時把近平面拉遠，深度精度提高約三倍，疊在一起的地面不會閃爍；畫完還原，室內鏡頭不受影響
   const near0=camera.near, farView=LOOK_RO&&s===scene&&!state.driving&&state.camD>4;
   if(farView){ camera.near=0.8; camera.updateProjectionMatrix(); }
-  try { if(POST) POST.render(s,camera,state.time,indoor()); else renderer.render(s,camera); late.roAfterRender?.(); }
+  try { if(!titleResting(frame.measurementDt)){ if(POST) POST.render(s,camera,state.time,indoor()); else renderer.render(s,camera); late.roAfterRender?.(); } }
   finally { if(farView){ camera.near=near0; camera.updateProjectionMatrix(); } performanceMonitor.endFrame(); }
   requestAnimationFrame(loop);
 }
