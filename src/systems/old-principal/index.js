@@ -73,16 +73,16 @@ function makeHorse(c) {
 }
 const horse = makeHorse(D.horse);
 npc.g.add(horse.g);
-// 公仔風的馬：裝在同樣的關節上，舊網格留著但不畫；騎的人膝蓋彎一點、腿張開一點，才不會陷進馬肚子（actors/toy）
+// 公仔風的馬：裝在同樣的關節上，舊網格留著但不畫（actors/toy）
 installToyCreature({ id: 'old-principal.horse', kind: 'horse', root: horse.g, base: horse.g, size: 1.7, joints: { head: horse.neck, armL: horse.legs[0], armR: horse.legs[1], legL: horse.legs[2], legR: horse.legs[3], tail1: horse.tail } });
-npc.toyPose = { knee: 0.75, speed: 0 };
-const SPREAD = TOY_ENABLED ? 0.92 : 0.5;
+// 騎的人：公仔的馬比較圓，要坐高一點、坐在馬鞍中間，腿跨到馬肚子外面，小腿再垂下來（fold）
+const SEAT = TOY_ENABLED ? { y: 0.805, z: -0.05, tilt: -0.22, spread: 1.25, arm: -0.86 } : { y: 0.75, z: 0, tilt: -0.55, spread: 0.5, arm: -0.95 };
+npc.toyPose = { knee: 0.12, fold: 0.62, speed: 0 };
 registerNativeCharacter({ id: 'old-principal.horse', label: '老校長的馬', kind: 'horse', root: horse.g, sources: { accessory: horse.accessory }, anchors: { neck: horse.neck, tail: horse.tail } });
 
 // 騎在馬上：人往上抬、腿跨開、手往前拉韁繩、白手套、黑馬靴、皮帶、白鬍子
-const RIDE_Y = 0.75;
 [P.shL, P.shR].forEach(sh => { const hand = sh.children[2]; if (hand) hand.material = toon('#f4f4ee'); });
-[P.hipL, P.hipR].forEach(h => { part(new THREE.CylinderGeometry(0.068, 0.065, 0.16, 10), '#1d1d1f', 0, -0.17, 0.01, h, 0.01); });
+[P.hipL, P.hipR].forEach(h => { part(new THREE.CylinderGeometry(0.068, 0.065, 0.16, 10), '#1d1d1f', 0, -0.17, 0.01, h, 0.01).userData.toyGrow = 1.3; });
 part(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 18), '#6b4a2a', 0, 0.44, 0, rig).scale.z = 0.88;
 { const belt = part(new THREE.BoxGeometry(0.035, 0.42, 0.012), '#6b4a2a', 0.02, 0.56, 0.155, rig); belt.rotation.z = 0.6; }
 { const m = part(SPH, '#e4e4e0', 0, -0.1, 0.268, P.head); m.scale.set(0.09, 0.025, 0.03); outlineU(m, 1.2); }
@@ -146,9 +146,9 @@ npc.after = (n, dt) => {
   horse.tail.rotation.x = gallop ? -0.6 + Math.sin(ph * 2) * 0.15 : Math.sin(state.time * 2) * 0.12;
   horse.tail.rotation.y = Math.sin(state.time * 1.7) * 0.2;
   // 人：坐在馬鞍上
-  rig.position.y = RIDE_Y + bob * 0.8 + (gallop ? Math.abs(Math.sin(ph + 0.4)) * 0.03 : 0);
-  P.hipL.rotation.set(-0.55, 0, -SPREAD); P.hipR.rotation.set(-0.55, 0, SPREAD);
-  if (!talking) { P.shL.rotation.set(-0.95, 0, -0.15); P.shR.rotation.set(-0.95, 0, 0.15); }
+  rig.position.z = SEAT.z; rig.position.y = SEAT.y + bob * 0.8 + (gallop ? Math.abs(Math.sin(ph + 0.4)) * 0.03 : 0);
+  P.hipL.rotation.set(SEAT.tilt, 0, -SEAT.spread); P.hipR.rotation.set(SEAT.tilt, 0, SEAT.spread);
+  if (!talking) { P.shL.rotation.set(SEAT.arm, 0, -0.15); P.shR.rotation.set(SEAT.arm, 0, 0.15); }
   else { P.shL.rotation.set(-0.3, 0, -0.12); P.shR.rotation.set(-0.3, 0, 0.12); }
   // 跑步的蹄聲（離主角近才放）
   if (gallop) { clopT -= dt; if (clopT <= 0) { clopT = 0.23; if (Math.hypot(pos.x - p.x, pos.z - p.z) < 22) AU.sfx('clop'); } }

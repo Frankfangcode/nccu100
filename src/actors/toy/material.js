@@ -5,6 +5,7 @@
  * 光照沿用場景的太陽與天空光，只把卡通色階換成柔和的漸層，暗部往同色系走，不變灰。
  */
 import * as THREE from 'three';
+import { BONE_COLS } from './bones.js';
 
 const PARS = `
 varying float vKind; varying vec3 vRest; varying vec3 vRestN;
@@ -54,15 +55,22 @@ const SHADOW = `#include <shadowmap_vertex>
 /* 站在樹蔭或建築陰影裡：角色保留四成日光，臉才看得清楚（地面和建築的陰影不變） */
 const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getShadow( directionalShadowMap[ i ]', '.42 + .58 * getShadow( directionalShadowMap[ i ]');
 
-/* 每個頂點最多跟兩根骨頭，three.js 預設算四根；拿掉另外兩根，手機的頂點計算少一半。顏色和影子兩個材質都要換 */
-const TWO = ['skinbase_vertex', 'skinning_vertex', 'skinnormal_vertex'].map(n => [`#include <${n}>`, THREE.ShaderChunk[n].split('\n').filter(l => !/boneMat[ZW]/.test(l)).join('\n')]);
-const twoBones = src => TWO.reduce((s, [a, b]) => s.replace(a, b), src);
+/* 骨頭：每個頂點最多跟兩根，three.js 預設算四根，還會多乘兩次矩陣。改成只算兩根、直接讀共用的骨頭貼圖（bones.js），手機的頂點計算少一半以上。
+   顏色、影子、描邊三個材質都要換 */
+const SKIN = {
+  skinning_pars_vertex: `uniform mat4 bindMatrixInverse; uniform highp sampler2D boneTexture; uniform int boneTextureSize;
+vec4 boneRow( float bone, float k ) { float s = float( boneTextureSize ), h = floor( s / 1024. ); return texture2D( boneTexture, vec2( ( bone * 3. + k + .5 ) / ${BONE_COLS}., ( s - h * 1024. + .5 ) / h ) ); }`,
+  skinbase_vertex: ['A', 'B', 'C'].map((n, k) => `vec4 bone${n} = boneRow( skinIndex.x, ${k}. ) * skinWeight.x + boneRow( skinIndex.y, ${k}. ) * skinWeight.y;`).join('\n'),
+  skinnormal_vertex: 'objectNormal = mat3( bindMatrixInverse ) * vec3( dot( boneA.xyz, objectNormal ), dot( boneB.xyz, objectNormal ), dot( boneC.xyz, objectNormal ) );',
+  skinning_vertex: '{ vec4 p = vec4( transformed, 1. ); transformed = ( bindMatrixInverse * vec4( dot( boneA, p ), dot( boneB, p ), dot( boneC, p ), 1. ) ).xyz; }',
+};
+const twoBones = src => Object.entries(SKIN).reduce((s, [n, code]) => s.replace(`#include <${n}>`, code), src);
 let depth = null;
 /** 影子用的材質 */
 export function toyDepthMaterial() {
   if (depth) return depth;
   depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.name = 'toy-depth';
-  depth.onBeforeCompile = s => { s.vertexShader = twoBones(s.vertexShader); }; depth.customProgramCacheKey = () => 'toy-depth-1';
+  depth.onBeforeCompile = s => { s.vertexShader = twoBones(s.vertexShader); }; depth.customProgramCacheKey = () => 'toy-depth-2';
   return depth;
 }
 
@@ -83,6 +91,6 @@ export function toyMaterial() {
       .replace('#include <lights_fragment_begin>', LIGHTS)
       .replace('#include <output_fragment>', LIT);
   };
-  m.customProgramCacheKey = () => 'toy-actor-3';
+  m.customProgramCacheKey = () => 'toy-actor-4';
   return m;
 }
