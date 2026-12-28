@@ -223,7 +223,12 @@ function loop(){
 document.addEventListener('visibilitychange',()=>{
   frameTiming.resetMeasurement(); resetQualityMeasurement(); performanceMonitor.reset();
 });
-addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(POST) POST.size(); });
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); if(POST) POST.size();
+  // 旋轉手機會清空畫布，靜止的開始畫面也要補畫一次。
+  if (!state.started) painted=false;
+});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ scene.traverse(o=>{ const m=o.material; if(m&&m.map&&m.map.redraw) m.map.redraw(); }); });
 player.userData.noOcc=true;
 pang.userData.noOcc=true;

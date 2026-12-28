@@ -7,10 +7,11 @@
  * 讀取：載入時就恢復狀態（不播音效、不跳提示），開始畫面的按鈕會變成「繼續冒險」，
  * 下面多一個「重新開始」可以清掉存檔。
  *
- * 只在同一台裝置、同一個瀏覽器有效；無痕模式或清除網站資料後存檔會消失。
+ * 訪客進度只在本機有效。Google 帳號另由雲端存檔模組同步，這裡不發送網路請求。
  * 不認識的舊格式保留原檔，本次停用自動存檔，除非玩家明確選擇重新開始。
  */
 import { state } from '../core/state.js';
+import { late } from '../core/late.js';
 import { $ } from '../core/dom.js';
 import { pos, groundH, placeInRoom, sheltered, canStand, restoreOutdoorSpot } from '../core/gameplay.js';
 import { crystals } from './stories.js';
@@ -18,17 +19,21 @@ import { toast } from '../ui/dialog.js';
 import { setFlag } from '../content/index.js';
 import { bubble } from '../actors/pangolin.js';
 import { becomeEagle } from '../actors/player.js';
+import { appearanceOwnership } from '../actors/appearance-ownership.js';
 import { giveMap, giveBadge } from './items.js';
 import { giveLetter } from './old-principal/index.js';
 import { moveWenzToRoof, wenzCaught, restoreWenzCaught } from './eagle/index.js';
+import { playerStorage, profiles } from './cloud-save/profiles.js';
+import { GAME_KEY as KEY, playerKeys } from './cloud-save/snapshot.js';
 
-const KEY = 'nccu100-save';
 const VERSION = 1;
 
 // 無法讀取的格式或暫時不可用的 localStorage 不應被新遊戲覆寫。
+let loadedRaw;
 function readRaw() {
   try {
-    const raw=localStorage.getItem(KEY);
+    const raw=playerStorage.getItem(KEY);
+    loadedRaw = raw;
     if(raw===null) return {saved:null,unreadable:false};
     const d=JSON.parse(raw);
     if(!d||d.v!==VERSION) return {saved:null,unreadable:true};
@@ -47,8 +52,27 @@ function sanitize(d) {
     ? { x: s.x, z: s.z, yaw: finite(s.yaw) ? s.yaw : 0, ...(isName(s.room) ? { room: s.room } : {}) } : null;   // 舊存檔沒有 room，就是山下
   return { ...d, flags: list(d.flags), stories: list(d.stories), spot };
 }
-function writeRaw(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* 存不了就算了 */ } }
-function clearSave() { try { localStorage.removeItem(KEY); } catch { /* 同上 */ } }
+let writeFailed = false;
+function writeRaw(d) {
+  try {
+    if (profiles?.active) profiles.saveProgress(d);
+    else playerStorage.setItem(KEY, JSON.stringify(d));
+    writeFailed = false;
+    return true;
+  } catch {
+    if (!writeFailed) toast(profiles?.conflict ? '其他分頁已更新進度，請重新載入。' : '未能儲存這局，請檢查瀏覽器空間。');
+    writeFailed = true;
+    return false;
+  }
+}
+function clearSave() {
+  if (profiles?.active) return false;
+  try {
+    if (playerStorage.getItem(KEY) !== loadedRaw) return false;
+    playerStorage.removeItem(KEY);
+    return true;
+  } catch { return false; }
+}
 
 /* ---------- 存 ---------- */
 // 只記錄「站在戶外地面上、沒在忙」的位置，避免讀檔時出現在水裡、半空中或車上
@@ -65,9 +89,9 @@ function rememberSpot() {
   }
 }
 function saveGame() {
-  if (!state.started || saveBlocked) return;
+  if (!state.started || saveBlocked || profiles?.blocked || profiles?.holding) return false;
   rememberSpot();
-  writeRaw({
+  return writeRaw({
     v: VERSION,
     t: Date.now(),
     haveMap: !!state.haveMap,
@@ -99,7 +123,39 @@ function loadGame(d) {
   // 進度已還原，先不把舊座標寫到玩家位置。
 }
 
-const {saved,unreadable}=readRaw();
+let {saved,unreadable}=readRaw();
+
+// loadGame 只會加入道具與旗標。已有進度、造型或已開始的場景必須透過重載切換。
+function untouchedTitle() {
+  return !state.started && !state.busy && !saveBlocked && !saved && loadedRaw === null &&
+    !state.haveMap && !state.haveBadge && !state.haveLetter && !state.dogTalked &&
+    !state.isEagle && !state.found && !state.flags?.size && !crystals.some(c => c.got) &&
+    !appearanceOwnership.ownerOf('player') && typeof late.restoreFreshWardrobe === 'function';
+}
+
+export function canApplyFreshSave() {
+  if (!profiles || profiles.active || profiles.blocked || profiles.conflict || !untouchedTitle()) return false;
+  // 先記住訪客各鍵的空值，adopt 時會再確認沒有其他分頁寫入。
+  try { return playerKeys.every(key => playerStorage.getItem(key) === null); }
+  catch { return false; }
+}
+
+export function applyFreshSave() {
+  try {
+    if (!profiles?.active || profiles.blocked || profiles.conflict || !untouchedTitle()) {
+      throw new Error('需重新載入才能切換存檔。');
+    }
+    saved = profiles.inspect(profiles.active).current.game;
+    loadGame(saved);
+    late.restoreFreshWardrobe();
+  } catch (error) {
+    // 交由登入流程重載，不能把只還原了一部分的場景寫回帳號。
+    saveBlocked = true;
+    throw error;
+  }
+}
+
+const go = $('go');
 if(unreadable) saveBlocked=true;
 if (saved||unreadable) {
   try { if(saved)loadGame(saved); }
@@ -109,22 +165,26 @@ if (saved||unreadable) {
     console.warn('[存檔] 未能完整還原，已保留原始存檔',e);
   }
   // 開始畫面：繼續冒險＋重新開始
-  const go = $('go');
   if(saved)go.firstChild.textContent='繼續冒險';
   if(unreadable)go.firstChild.textContent='暫時遊玩（不存檔）';
   const again = document.createElement('button');
-  again.type = 'button'; again.id = 'newGame'; again.textContent = '重新開始（清除存檔）';
-  again.addEventListener('click', () => {
+  again.type = 'button'; again.id = 'newGame';
+  again.textContent = profiles ? '刪除訪客存檔' : '重新開始（清除存檔）';
+  if (!profiles) again.addEventListener('click', () => {
     if (!confirm('確定要清除存檔、從頭開始嗎？')) return;
-    clearSave(); location.reload();
+    if (clearSave()) location.reload();
+    else alert('無法清除存檔，原進度仍保留。');
   });
-  go.after(again);
+  if (!profiles?.active) go.after(again);
+}
+if (saved || unreadable || profiles) {
   // input.js 的開始處理先跑（state.started 已經是 true），這裡再換到山上
   go.addEventListener('click', () => {
     if(saveBlocked){
       toast(unreadable?'存檔格式無法辨識，本次暫停自動存檔，原存檔仍保留。':'讀取未完成，本次暫停自動存檔，原存檔仍保留。');
       return;
     }
+    if (!saved) return;
     if(saved.spot?.room){
       let restored=false;
       try { restored=placeInRoom(saved.spot.room,saved.spot); }
@@ -150,8 +210,15 @@ if (saved||unreadable) {
 }
 
 setInterval(saveGame, 3000);
+// 其他分頁刪掉訪客進度時，舊場景不可再把它寫回。
+window.addEventListener('storage', event => {
+  if (profiles?.active || event.storageArea !== localStorage || event.newValue !== null ||
+      (event.key !== KEY && event.key !== null)) return;
+  saveBlocked = true;
+  if (state.started) toast('其他分頁已刪除訪客存檔，請重新載入。');
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
 window.addEventListener('pagehide', saveGame);
 window.addEventListener('nccu-context-lost', saveGame);
 
-export { saveGame, clearSave };
+export { saveGame, clearSave, saveBlocked, writeFailed };

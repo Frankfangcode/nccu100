@@ -9,3 +9,5 @@ test-results/
 
 v2-landing-save-results.json
 tests/poster-sightline-results.json
+.env.local
+.env.*.local

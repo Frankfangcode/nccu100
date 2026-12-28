@@ -126,6 +126,9 @@ function sync() {
 function action(text, fn, className = 'j-btn') { return button(className, text, fn); }
 const proxy = (id, text) => { const real = $(id); return real && !real.hidden ? action(text, () => { close(); real.click(); }, 'j-btn plain') : null; };
 
+let saveCard;
+export function mountSaveCard(card) { saveCard = card; }
+export { close as closeJournal, canOpen as canOpenJournal };
 function renderQuest(j) {
   const nodes = [];
   if (j.festival) {
@@ -151,6 +154,7 @@ function renderQuest(j) {
   const done = section('主線進度');
   for (const s of j.main.steps) done.append(row(s.title, '', s.done ? '已完成' : '還沒完成', s.done));
   nodes.push(done);
+  if (saveCard) nodes.unshift(saveCard);
   pages.quest.replaceChildren(...nodes);
 }
 /* 百年主線《失落的百年記憶》 */
