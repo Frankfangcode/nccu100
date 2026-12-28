@@ -62,6 +62,8 @@ function inScene(p,options=null){
   if(clamp) return !validate||validate(p);
   return p.x>=-265&&p.x<=212&&p.z>=-242&&p.z<=zLimit(p.x);
 }
+/** 這一點在不在目前場景可以走的範圍裡（不看碰撞體）。屋頂規則用它分辨「落在天井」和「飛出地圖外才落地」。 */
+const insideScene=p=>inScene(p);
 const point=p=>({x:p.x,y:p.y,z:p.z});
 // 初次載入已重疊時，只在原位附近找可站的點，不跨越整張地圖，也不取代手動脫困。
 function nearbyEscape(p,rad){for(const dist of [rad,rad*2,rad*3,rad*4,rad*5]) for(let i=0;i<16;i++){const a=i*Math.PI/8,q={x:p.x+dist*Math.cos(a),y:p.y,z:p.z+dist*Math.sin(a)}; if(isPositionClear(q,rad)) return q;}return null;}
@@ -122,4 +124,4 @@ function resolveLegacy(p,R){
 }
 
 
-export { addWalkArea, boxC, circC, colliders, obbC, resolve, isPositionClear, resetCollisionHistory, resolveLanding, setActiveColliders, setRoomClamp };
+export { addWalkArea, boxC, circC, colliders, obbC, resolve, insideScene, isPositionClear, resetCollisionHistory, resolveLanding, setActiveColliders, setRoomClamp };
