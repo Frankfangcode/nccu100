@@ -109,8 +109,9 @@ test('平台挖槽後，射線地表高度符合平台、階梯與坡道查詢',
     const bank = [[0,0],[0.5,0],[-0.5,0],[0,0.5],[0,-0.5]].some(([dx,dz]) => ['bank', 'grass-slope'].includes(landscapeAt(x + dx, z + dz)?.kind));
     // 2026-10-28 山坡（hillside.js）以 2 公尺網格建模，查詢用同一份網格雙線性內插；格內對角切成三角形最多差約 0.15 公尺。
     const hill = landscapeAt(x, z)?.kind === 'hillside';
-    // 樹林底下的深色草地比平台高 1.2 公分，遠看才不會和平台閃爍。
-    const tolerance = stair ? 0.31 : hill ? 0.15 : bank ? 0.1 : ramp ? 0.06 : inGrove(x, z) ? 0.013 : 0.01;
+    // 樹林底下的深色草地比平台高 1.2 公分，遠看才不會和平台閃爍；取樣點剛好在林地邊線上也算。
+    const grove = [[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].some(([dx, dz]) => inGrove(x + dx, z + dz));
+    const tolerance = stair ? 0.31 : hill ? 0.15 : bank ? 0.1 : ramp ? 0.06 : grove ? 0.013 : 0.01;
     assert(Math.abs((hits[0].point.y - (hits[0].object.userData.surfaceOffset ?? 0)) - heightAt(x, z)) <= tolerance,
       `地表不合：${x},${z}，模型 ${hits[0].point.y}，高度 ${heightAt(x, z)}`);
     samples++;

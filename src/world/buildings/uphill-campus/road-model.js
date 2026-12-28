@@ -106,8 +106,8 @@ function aroundHairpin(list) {
   if (i < 0) return poly;
   const angle = p => Math.atan2(p[1] - z, p[0] - x), a = angle(poly[(i + poly.length - 1) % poly.length]);
   const turn = Math.atan2(Math.sin(angle(poly[(i + 1) % poly.length]) - a), Math.cos(angle(poly[(i + 1) % poly.length]) - a)), n = Math.max(1, Math.ceil(Math.abs(turn) / 0.23));
-  // 多退 5 公分，圓形路面的邊和接角之間不露縫。
-  const arc = Array.from({ length: n + 1 }, (_, k) => [x + Math.cos(a + turn * k / n) * (r - 0.05), z + Math.sin(a + turn * k / n) * (r - 0.05)]);
+  // 往圓裡多退 0.3 公尺，圓形路面的折線邊和接角之間不露縫。
+  const arc = Array.from({ length: n + 1 }, (_, k) => [x + Math.cos(a + turn * k / n) * (r - 0.3), z + Math.sin(a + turn * k / n) * (r - 0.3)]);
   return [...poly.slice(0, i), ...arc, ...poly.slice(i + 1)].filter((p, k, list) => { const q = list[(k + 1) % list.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.03; });
 }
 
@@ -145,7 +145,7 @@ export function roadSurfaces() {
   const rim = k => {
     const a = k / n * Math.PI * 2, at = d => [x + Math.cos(a) * d, z + Math.sin(a) * d];
     let d = r;
-    while (d > 3 && !onHairpin(...at(d))) d -= 0.1;
+    while (d > 3 && !onHairpin(...at(d), 1e-6)) d -= 0.1;
     const [px, pz] = at(d); return [px, h + LIFT.road, pz];
   };
   for (let k = 0; k < n; k++) put(slope, [x, h + LIFT.road, z], rim(k), rim(k + 1));
