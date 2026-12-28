@@ -111,7 +111,7 @@ async function studio() {
   /** 藏起會動的、會洩漏的、只有近看才對的東西；回傳還原的函式 */
   function tidy(sc) {
     const undo = [], hide = o => { if (o?.visible) { o.visible = false; undo.push(() => { o.visible = true; }); } };
-    movers().forEach(hide); sc.children.forEach(o => { if (o.userData.far?.includes('dorm') && mapOf(state.room) !== 'dorm') hide(o); });   // 宿舍區的遠看版只有朝向另外兩張地圖的那幾面，從正上方看會缺牆
+    movers().forEach(hide); sc.children.forEach(o => { if (Array.isArray(o.userData.far) && o.userData.far.includes('dorm')) hide(o); });   // 宿舍區的遠看版只有朝向另外兩張地圖的那幾面，從正上方看會缺牆
     sc.children.forEach(o => { if (o.isMesh && o.geometry?.type === 'SphereGeometry') hide(o); }); sc.traverse(o => { if (o.isSprite || o.isPoints) hide(o); });
     const { fog, background } = sc; sc.fog = null; sc.background = null; undo.push(() => { sc.fog = fog; sc.background = background; });
     return () => undo.forEach(f => f());
