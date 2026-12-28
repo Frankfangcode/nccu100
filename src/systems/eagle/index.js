@@ -1,6 +1,6 @@
 /**
  * 雄鷹吉祥物：三個校園故事都交給校長之後，校長問你要不要自由，
- * 答應的話會有一個特效畫面，之後永久變成政大雄鷹吉祥物（不會變回人類），
+ * 答應的話會有一個特效畫面，送一套雄鷹裝並自動穿上（在換衣間可以穿脫，固定整套），
  * 到戶外按住空白鍵（手機按跳躍鍵）就能持續飛高，放開緩緩下降，可以飛到空中俯視校園。
  *
  * 全遊戲只有一個遊戲製作人 Wenz：變身的瞬間（畫面轉場變黑時）直接把他原本站在四維堂
@@ -16,6 +16,7 @@
  * 台詞在 src/content/eagle.json。
  */
 import { state } from '../../core/state.js';
+import { late } from '../../core/late.js';
 import { AU } from '../audio.js';
 import { STORIES } from '../../content/index.js';
 import { NPCS } from '../../actors/npc.js';
@@ -35,7 +36,7 @@ function offerFreedom() {
   openDialog(E.offerTitle, E.ask, () => openChoice(E.choices, i => {
     if (i === 0) {
       openDialog(E.offerTitle, E.grant, () => {
-        transition(() => { becomeEagle(); if (wenz) moveWenzToRoof(); });
+        transition(() => { state.hasEagle = true; if (late.wearSuit) late.wearSuit('eagle'); else becomeEagle(); if (wenz) moveWenzToRoof(); });
         setTimeout(() => toast(E.afterToast), 900);
       });
     } else {
@@ -45,7 +46,7 @@ function offerFreedom() {
 }
 if (principal) {
   const defaultFn = principal.spot.fn;
-  principal.spot.fn = () => { if (state.found >= STORIES.length && !state.isEagle) offerFreedom(); else defaultFn(); };
+  principal.spot.fn = () => { if (state.found >= STORIES.length && !state.hasEagle) offerFreedom(); else defaultFn(); };
 }
 
 /* ---------- 四維堂頂樓：Wenz 搬過去躲著跑 ---------- */

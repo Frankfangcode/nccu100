@@ -73,7 +73,7 @@ const stepDef = (chapterId, stepId) => { const chapter = chapterDefs.find(c => c
 // focus：兩章同時能做時，帶路給最近碰的那一章，只在記憶體。version：旗標總數沒變、內容換了（展覽重選）時加一
 const input = { flags: state.flags, stories: crystals, haveMap: false, haveLetter: false, isEagle: false, festival: false, focus: null, version: 0 };
 function read() {
-  input.haveMap = !!state.haveMap; input.haveLetter = !!state.haveLetter; input.isEagle = !!state.isEagle; input.festival = festivalStoriesPaused(state);
+  input.haveMap = !!state.haveMap; input.haveLetter = !!state.haveLetter; input.isEagle = !!(state.hasEagle || state.isEagle); input.festival = festivalStoriesPaused(state);
   return derive(input);
 }
 let now = null;

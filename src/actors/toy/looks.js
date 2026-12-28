@@ -73,14 +73,20 @@ export const HERO_COLORS = { skin: SKIN, hair: '#5a3c2c' };
 export const HERO_OUTFITS = {
   tee: { parts: ['head.player', 'face.player', 'p_tee'], palette: { TOP: '#58aee8', TOP2: '#4a97cc', PANTS: '#33447a', SHOE: '#f8f7f3', SOLE: '#e2554a', TRIM: '#e9574c', BAG: '#ffc23a', BAG2: '#eb9f2c' } },
   hood: { parts: ['head.player', 'face.player', 'p_hood'], palette: { TOP: '#2f6be0', TOP2: '#2558c0', PANTS: '#353b52', SHOE: '#f8f7f3', SOLE: '#f1f1ec', TRIM: '#2f74e0', BAG: '#ffc23a', BAG2: '#eb9f2c' } },
+  /** 學士服：袍子、V 形領巾、方帽是一整套，不跟其他衣服混搭 */
+  gown: { parts: ['head.gcap', 'face.player', 'p_gown'], palette: { TOP: '#2b2d38', TOP2: '#24252e', TIE: '#7e5bb8', PANTS: '#30323e', SHOE: '#2f313b', SOLE: '#4a4c58', TRIM: '#3d3f4c', CAP: '#2b2d38', BAG: '#e9b43c', BAG2: '#c8952a' } },
   eagle: { parts: ['head.eagle', 'face.eagle', 'top.eagle', 'bottom.eagle'], palette: { TOP: '#2a55b5', TOP2: '#f4b83c', PANTS: '#7d5538', HAIR: '#f7f5ef', SKIN: '#fbf9f3', BROW: '#2a2326' } },
   swim: { parts: ['head.swim', 'face.player', 'top.bare', 'bottom.trunks'], palette: { CAP: '#e8463c', PANTS: '#1f6fd0' } },
 };
-/** @param {{ outfit?: string, top?: string, bottom?: string, hair?: string, bag?: string, hat?: boolean, bald?: boolean }} pick bag 可以是顏色或 'none'（不背書包） */
-export function heroLook({ outfit = 'tee', top, bottom, hair, bag, hat = false, bald = false } = {}) {
+/** NCCU 棒球帽的顏色 */
+export const CAPS = { navy: '#25386e', white: '#f4f2ea' };
+/** @param {{ cap?: 'navy'|'white', outfit?: string, top?: string, bottom?: string, hair?: string, bag?: string, hat?: boolean, bald?: boolean }} pick bag 可以是顏色或 'none'（不背書包） */
+export function heroLook({ outfit = 'tee', top, bottom, hair, bag, cap, hat = false, bald = false } = {}) {
   const o = HERO_OUTFITS[outfit], p = { SKIN: HERO_COLORS.skin, HAIR: hair || HERO_COLORS.hair, BROW: hair || '#4a3226', SHIRT: '#fbfaf6', SOCK: '#fdfdfa', CAP: '#e8463c', TIE: '#6b3f8f', GLASS: '#2a2c4a', ...o.palette };
-  const own = outfit === 'swim' || outfit === 'eagle';
-  if (own) { if (outfit === 'eagle') Object.assign(p, o.palette); } else { if (top) { p.TOP = top; p.TOP2 = shade(top, 0.82); } if (bottom) p.PANTS = bottom; if (bag && bag !== 'none') { p.BAG = bag; p.BAG2 = shade(bag, 0.8); } }
-  const swap = n => (n === 'head.player' ? (bald ? 'head.bald' : hat ? 'head.flat' : n) : bag === 'none' && n.startsWith('p_') ? n + '0' : n);
-  return { parts: own ? o.parts : o.parts.map(swap), palette: p, npcBody: own };
+  const own = outfit === 'swim' || outfit === 'eagle', gown = outfit === 'gown', capped = !own && !gown && !bald && CAPS[cap]; if (capped) p.CAP = capped;
+  if (own) { if (outfit === 'eagle') Object.assign(p, o.palette); } else if (!gown) { if (top) { p.TOP = top; p.TOP2 = shade(top, 0.82); } if (bottom) p.PANTS = bottom; if (bag && bag !== 'none') { p.BAG = bag; p.BAG2 = shade(bag, 0.8); } }
+  const swap = n => (n === 'head.player' ? (bald ? 'head.bald' : capped ? 'head.ncap' : hat ? 'head.flat' : n) : bag === 'none' && n.startsWith('p_') ? n + '0' : n);
+  /* 貼在衣服和帽子上的字（prints.js）：背書包時字縮小，才不會被背帶擋住 */
+  const print = gown ? 'emblem' : outfit === 'hood' ? (bag === 'none' ? 'hood' : 'hoodBag') : '';
+  return { parts: own || gown ? o.parts : o.parts.map(swap), palette: p, npcBody: own, print, capPrint: !!capped };
 }

@@ -73,9 +73,9 @@ export class ToyActor {
 
   /**
    * 每一幀，在舊動畫與各系統都擺好姿勢之後呼叫。
-   * speed 移動速度（公尺／秒）、air 騰空、swim 游泳、knee 膝蓋至少彎多少（騎馬、坐椅子）、fold 兩腿往外跨開時小腿垂下來多少（騎馬）、y 身體的高度（頭髮跟著上下晃；沒給就自己查）
+   * speed 移動速度（公尺／秒）、air 騰空、swim 游泳、knee 膝蓋至少彎多少（騎馬、坐椅子）、fold 兩腿往外跨開時小腿垂下來多少（騎馬）、arms 直接指定兩邊手肘 [左, 右]，每邊是 [往前彎, 往旁彎] 或 null（自拍比 YA）、y 身體的高度（頭髮跟著上下晃；沒給就自己查）
    */
-  update(dt, { speed = 0, air = false, swim = false, near = true, talking = false, knee = 0, fold = 0, y = null } = {}) {
+  update(dt, { speed = 0, air = false, swim = false, near = true, talking = false, knee = 0, fold = 0, arms = null, y = null } = {}) {
     const { b, joints: J } = this; this.t += dt;
     const k = 1 - Math.exp(-dt * 16), move = soft(0.3, 3, speed), floor = this.rig.position.y < -0.15;   // 身體放得這麼低就是坐在地上，腿往前伸直
     /* 膝蓋：腿往前擺的時候彎起來，往後蹬的時候伸直；坐下（兩腿都抬高）時小腿垂下來 */
@@ -84,6 +84,7 @@ export class ToyActor {
       const sit = floor ? 0.1 : Math.max(knee, a < -1.05 ? clamp((-a - 1.05) * 4, 0, 1) * 1.15 : 0), step = move * clamp(-va / (5 + speed * 1.5), 0, 1) * 0.95 + Math.max(0, a) * 0.55 * (swim ? 1.3 : 1) + (air ? 0.5 : 0);
       this.bend[i] += (Math.max(sit, step) - this.bend[i]) * k; b['shin' + s].rotation.set(this.bend[i], 0, i ? -fold : fold);
       /* 手肘：平常微彎，跑起來彎多一點；手舉高的時候伸直 */
+      const set = arms?.[i], fr = b['fore' + s].rotation; if (set) { this.arm[i] = 0; fr.x += (set[0] - fr.x) * k; fr.z += (set[1] - fr.z) * k; return; }
       const r = J['sh' + s].rotation, raised = soft(0.7, 1.8, Math.abs(r.z)), e = swim ? 0.2 + 0.75 * Math.max(0, Math.sin(r.x)) : (0.16 + move * 0.5 + 0.35 * Math.max(0, -r.x) * move) * (1 - raised) + 0.22 * raised;
       this.arm[i] += (e - this.arm[i]) * k; b['fore' + s].rotation.x = -this.arm[i] * (1 - raised); b['fore' + s].rotation.z = (i ? 1 : -1) * this.arm[i] * raised * 0.8;
     });

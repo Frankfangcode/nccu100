@@ -1,6 +1,6 @@
 /** Loaded after all real actors/custom costumes and the legacy save restoration. */
 import {NPCS} from '../../actors/npc.js';
-import {player,rig,H,headCenter,heroStyle} from '../../actors/player.js';
+import {player,rig,H,headCenter,heroStyle,becomeEagle,leaveEagle} from '../../actors/player.js';
 import {createWardrobeActor} from '../../actors/wardrobe-factory.js';
 import {appearanceOwnership,ownAppearanceAdapter} from '../../actors/appearance-ownership.js';
 import {createGameWardrobeStore} from '../../actors/wardrobe-config.js';
@@ -15,8 +15,8 @@ import {STD_CATALOG,STD_SLOT_NAMES,STD_SLOT_FRAMES,createStdLookStore,validateSt
 import {state} from '../../core/state.js';
 import {late} from '../../core/late.js';
 import {resetHeldInput} from '../../core/input.js';
-import {vel} from '../../core/gameplay.js';
-import {dlg} from '../../ui/dialog.js';
+import {groundH,pos,vel} from '../../core/gameplay.js';
+import {dlg,toast} from '../../ui/dialog.js';
 import './panel.css';
 import {isActorToolsEnabled} from '../dev-tools-gate.js';
 import {isCardGamePreviewEnabled} from '../character-cards/gate.js';
@@ -26,6 +26,7 @@ function resolveActor(id){if(id==='player')return {id,root:player,body:rig,joint
 const controller=createGameWardrobeController({store,createAdapter:input=>ownAppearanceAdapter(appearanceOwnership,input.id,'wardrobe-v1',()=>createWardrobeActor(input)),isEagle:()=>state.isEagle,
  resolveActor,
 });
+if(TOY_ENABLED)leaveEagle();   // 穿什麼由衣櫃決定，先回到人形
 const errors=controller.restore();
 // 換衣間的角色預覽；建立失敗（例如沒有 WebGL）就只用文字格子
 let preview=null;try{preview=createWardrobePreview({renderer,resolveActor:id=>{const actor=resolveActor(id);if(actor)refreshToyFor(actor.root);return actor;}});}catch(error){console.warn('[wardrobe preview]',error);}
@@ -33,7 +34,11 @@ let preview=null;try{preview=createWardrobePreview({renderer,resolveActor:id=>{c
 const closets=[];
 // 公仔主角：衣服、顏色、帽子、背心、手持物都在同一個衣櫃
 if(TOY_ENABLED){
- const closet=createToyCloset({storage,controller,store,heroStyle});closets.push(closet);
+ const closet=createToyCloset({storage,controller,store,heroStyle,suits:{
+  owned:id=>id==='eagle'?!!state.hasEagle:!!state.flags?.has('suit_'+id),
+  hint:(id,full)=>id==='eagle'?'找齊三個校園故事，回去找校長':full?'去八角亭找風雩學長阿楠，幫他完成畢業任務就能解鎖。任務即將推出！':'找阿楠解鎖',
+  eagle:on=>on?becomeEagle():leaveEagle(),
+ }});closets.push(closet);late.wearSuit=id=>closet.wearSuit(id);
  try{closet.restore();}catch(error){errors.push(`主角造型未載入：${error.message}`);}
 }
 if(NEW_PLAYER_ENABLED&&stdActorFor(rig)){
@@ -44,8 +49,8 @@ if(NEW_PLAYER_ENABLED&&stdActorFor(rig)){
   reset(){looks.clear();actor.setLook({});}});
  try{actor.setLook(lookFromConfig(looks.read()));}catch(error){errors.push(`主角造型未載入：${error.message}`);}
 }
-mountGameWardrobePanel({controller,store,state,closets,playerOnly:!isActorToolsEnabled(location.search),canOpen:()=>state.started&&!state.busy&&!state.bzBoothBrowsing&&dlg.hidden&&document.getElementById('mapw').hidden,
- resetInput(){resetHeldInput();vel.set(0,0,0);},initialMessage:errors.join('\n'),preview});
+mountGameWardrobePanel({controller,store,state,closets,playerOnly:!isActorToolsEnabled(location.search),canOpen:()=>{if(state.isEagle&&(!state.grounded||pos.y-groundH(pos.x,pos.z)>1)){toast('先飛回地面，再打開換衣間');return false;}return state.started&&!state.busy&&!state.bzBoothBrowsing&&dlg.hidden&&document.getElementById('mapw').hidden;},
+ resetInput(){resetHeldInput();vel.set(0,0,0);if(TOY_ENABLED)refreshToyFor(player);},initialMessage:errors.join('\n'),preview});
 
 // 存檔系統比衣櫃早載入。全新裝置在開始畫面接續進度時，只還原主角，不回寫存檔。
 late.restoreFreshWardrobe = () => {
