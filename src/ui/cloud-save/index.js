@@ -1,5 +1,4 @@
 import './style.css';
-import mascot from './pangolin.svg';
 import { state } from '../../core/state.js';
 import { keys } from '../../core/input.js';
 import { saveBlocked, saveGame, writeFailed } from '../../systems/save.js';
@@ -22,10 +21,7 @@ const heading = element('strong', '');
 const hint = element('small', '');
 login.append(heading, hint);
 intro.classList.add('sv-preview');
-const buddy = element('img', 'sv-friend');
-buddy.src = mascot;
-buddy.alt = '';
-go.before(login, buddy);
+go.before(login);
 const help = element('div', 'sv-help');
 const accountMenu = button('存檔管理', manage);
 help.append(button('操作說明', instructions), button('存檔說明', info), accountMenu);

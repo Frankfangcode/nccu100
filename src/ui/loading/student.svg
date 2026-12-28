@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#2a2c4a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 黃書包、藍上衣 -->
+  <path fill="#ffbc35" d="M70 88Q48 81 43 97L34 121Q31 132 43 136L67 142L83 96Z"/>
+  <path fill="#ee8b34" d="M42 109L58 114L51 134L36 130Q30 127 34 117Z"/>
+  <path fill="#334870" d="M68 132L109 140L104 155L63 149Z"/>
+  <path fill="#63bffa" d="M81 94Q103 89 119 106L112 147L60 137L69 111Z"/>
+  <path fill="#ffcb45" d="M65 110Q73 76 95 103L86 109Q80 99 75 113Z"/>
+  <!-- 頭髮、臉 -->
+  <path fill="#ffe1c6" d="M74 54Q91 19 136 35L153 57L154 76Q162 89 145 99Q117 114 82 94L66 78Z"/>
+  <path fill="#55352e" d="M73 85Q57 82 53 72L60 71Q46 62 45 49L56 51Q48 33 66 21L62 32Q74 14 94 18L84 8Q100 5 112 18Q125 5 139 12L129 20Q153 20 161 37L152 35Q164 50 156 62L137 45L139 58L115 44Q109 57 91 62L94 52L83 72L79 72Z"/>
+  <path fill="#915940" stroke="none" d="M66 46Q77 22 109 27L95 31L99 34Q81 33 66 46M122 28Q138 26 145 39Z"/>
+  <path fill="#ffdbbc" d="M81 75C75 62 57 72 68 85Q73 90 82 86"/>
+  <path fill="none" stroke-width="3" d="M102 63L115 67M136 64L146 61"/>
+  <g fill="#2a2c4a" stroke="none">
+    <ellipse cx="111" cy="76" rx="5.6" ry="7.5"/><ellipse cx="143" cy="74" rx="4.6" ry="7"/>
+    <circle fill="white" cx="113" cy="73" r="2.2"/><circle fill="white" cx="144" cy="71" r="2"/>
+    <ellipse fill="#ff9b85" cx="97" cy="84" rx="8" ry="4"/>
+  </g>
+  <path fill="#fa725d" stroke-width="2.7" d="M121 86Q129 89 135 84Q129 101 121 86Z"/>
+  <!-- 小穿的尾巴、鱗片、長鼻和爪子 -->
+  <path fill="#c98a56" d="M120 115Q96 104 82 124Q62 146 32 137Q55 161 98 142L121 135Z"/>
+  <path fill="none" stroke="#805137" stroke-width="2.6" d="M54 142L59 147M66 139L73 147M76 133L84 142"/>
+  <path fill="#ffdaa0" d="M90 126Q99 101 125 102L151 103Q160 100 170 113L187 120Q187 129 160 128Q141 153 103 139Z"/>
+  <path fill="#b67747" d="M81 124Q101 87 133 99Q146 101 151 109Q143 108 145 121L135 118L134 128L122 122L113 133L101 127L92 134Z"/>
+  <path stroke="#73462f" stroke-width="2.6" fill="#e4a568" d="M95 112L103 119L111 109L122 115L128 105L139 110M110 102L117 107L124 100"/>
+  <path fill="#edb57a" stroke-width="2.7" d="M144 117Q135 105 146 107M158 129Q161 140 152 138L147 134"/>
+  <circle fill="#2a2c4a" cx="160" cy="115" r="3"/>
+  <circle fill="#2a2c4a" cx="186" cy="121" r="3"/>
+  <path stroke="#ed8d68" stroke-width="4" d="M155 121h4"/>
+  <path fill="#ffe1c6" d="M75 122Q86 150 122 146Q139 150 141 138Q142 129 131 131Q128 126 122 131L114 134Q95 135 92 117Z"/>
+  <path fill="#63bffa" d="M81 101Q68 104 70 117L79 133L99 120L91 106"/>
+  <path fill="none" stroke="#fff" stroke-width="3" d="M79 126L93 117"/>
+  <path fill="#81def1" stroke-width="2.8" d="M42 64Q42 88 30 81Q19 71 42 64Z"/>
+</svg>

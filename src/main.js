@@ -80,8 +80,20 @@ import './ui/install-hint.js'; // 手機開始畫面：「加到主畫面，全�
 import './systems/police-drive.js';
 import './systems/camera-occlusion.js';
 import './systems/feel.js';
-import './core/loop.js';
+import { showTitle } from './core/loop.js';
 import './core/debug.js';
-import './render/warmup.js'; // 開始畫面時先編譯材質、上傳貼圖，進遊戲後轉頭比較不會頓（放最後，等所有東西都蓋好）
+import { prepareTitle } from './render/warmup.js';
 import { savesEnabled } from './systems/cloud-save/config.js';
-if (savesEnabled) import('./ui/cloud-save/index.js');
+
+export async function openTitle() {
+  // 選單下載和材質編譯並行。Google SDK 仍等玩家按登入才下載。
+  const menu = savesEnabled ? import('./ui/cloud-save/index.js') : null;
+  if (!savesEnabled) {
+    // 只有未開啟帳號功能的入口需要單機版文案。保留讀檔時已設定的按鈕。
+    document.querySelector('#go .ready').textContent ||= '開始冒險';
+    document.querySelector('#go small').textContent = 'PRESS START';
+    document.querySelector('#intro .howto').hidden = false;
+  }
+  await Promise.all([menu, prepareTitle()]);
+  showTitle();
+}

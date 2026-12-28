@@ -5,6 +5,8 @@
 .sv-preview .kicker,.sv-preview .note,#intro.sv-preview .ver{color:white;text-shadow:0 2px 2px var(--ink),0 0 8px var(--ink)}
 .sv-preview .kicker{font-size:clamp(10px,2.8vw,13px);letter-spacing:.23em}
 .sv-preview h1{font-size:min(16.8vw,13vh,106px);-webkit-text-stroke-width:.13em}
+/* 從追逐動畫切入時，標題整體輕浮動，避免逐字上跳遮住校名。 */
+.sv-preview .card h1 span{animation:none}
 .sv-preview .ribbon{margin-bottom:clamp(16px,3.6vh,34px)}
 .sv-preview h1:before,.sv-preview h1:after{content:"";position:absolute;width:.27em;height:.36em;top:29%;left:-.36em;background:#ffdf84;clip-path:polygon(50% 0,65% 36%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,35% 36%)}
 .sv-preview h1:after{left:auto;right:-.32em;top:57%;scale:.75}
@@ -32,8 +34,6 @@
 .sv-preview.sv-returning #go{background:#fff0cf;box-shadow:inset 0 -4px #f3dcae,0 4px 0 var(--ink),0 10px 20px #232a4d30}
 .sv-preview .sv-choice:after,.sv-preview #go:after{content:"";position:absolute;right:24px;width:9px;height:9px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg)}
 .sv-choice small,.sv-preview #go small{font:700 13px/1.4 var(--sans);letter-spacing:.02em;color:var(--ink2);margin:0;opacity:1}
-body.loading .sv-choice{pointer-events:none;opacity:.75}
-.sv-friend{position:absolute;pointer-events:none;width:190px;top:38%;left:calc(50% + 182px);filter:drop-shadow(0 6px 0 #232a4d50);transform:rotate(5deg)}
 .sv-preview #bzGo{margin:17px 0 0;min-height:46px;padding:9px 28px;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:#28784c}
 .sv-preview #newGame{background:#232a4dc9;margin-top:12px;padding:6px 18px;min-height:44px}
 .sv-help{display:flex;align-items:center;background:var(--paper);margin-top:16px;border-radius:30px;box-shadow:var(--lift)}
@@ -80,8 +80,6 @@ body.loading .sv-choice{pointer-events:none;opacity:.75}
 .sv-file-actions{grid-area:1/3/3;display:flex;align-items:center;gap:6px}
 .sv-file-actions .sv-button{margin:0;min-width:48px;min-height:44px;font-size:14px}
 .sv-file-actions .sv-button:first-child{color:#24438d}
-.sv-buddy{width:105px}
-@media(max-width:800px){.sv-friend{display:none}}
 @media(max-width:420px){
   .sv-preview .sv-choice,.sv-preview #go{font-size:17px;padding-left:59px;min-height:68px}
   .sv-preview .sv-choice:before,.sv-preview #go:before{left:16px;width:28px;height:28px}
@@ -123,7 +121,6 @@ body.loading .sv-choice{pointer-events:none;opacity:.75}
   .sv-preview #go{grid-area:3/2}
   .sv-preview #bzGo{grid-area:4/2}
   .sv-preview #newGame{grid-area:5/2/7}
-  .sv-friend{display:none}
 }
 .sv-button:disabled{opacity:.6;cursor:wait}
 .sv-client{box-sizing:border-box;width:100%;font:600 15px/1.5 var(--sans);color:var(--ink);margin:14px 0 6px;padding:12px;border:2px solid var(--ink);border-radius:12px}

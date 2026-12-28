@@ -183,7 +183,7 @@ function prepare() {
   }
   return false;
 }
-/** 開始畫面只畫一次就停住（core/loop.js）。公仔準備好之後補畫一次：背景的人換成新造型，三個材質也趁這時候編譯好，按下開始才不會卡一下 */
+/** 公仔準備好之後補畫一次，讓環視暫停時也能更新背景造型，並預先編譯材質。 */
 async function repaintTitle() {
   const { POST } = await import('../../render/post.js'); if (state.started) return;   // 要用的時候才載：單元測試沒有真的繪圖器
   const { mesh, line } = hero.toy, seen = line.visible;

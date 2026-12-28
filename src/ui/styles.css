@@ -117,10 +117,6 @@ button.chip:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(35,42,77,.2
 .card h1 span{display:inline-block;animation:drop .7s cubic-bezier(.2,1.5,.4,1) both}
 .card h1 span:nth-child(2){animation-delay:.08s}.card h1 span:nth-child(3){animation-delay:.16s}.card h1 span:nth-child(4){animation-delay:.24s}
 @keyframes drop{40%{transform:translateY(-22px)}}
-/* 還在載入：標題字先站好不動，開始鈕顯示「載入中」不能按（loop.js 畫出第一個畫面後拿掉 body.loading） */
-body.loading .card h1,body.loading .card h1 span,body.loading #go{animation:none}
-body.loading #go{background:#e9dcc0;box-shadow:0 6px 0 #c9b992;pointer-events:none}
-body.loading #go .ready,body.loading #go small,body:not(.loading) #go .wait{display:none}
 @keyframes float{50%{transform:translateY(-6px)}}
 .ribbon{position:relative;margin-top:14px;background:var(--coral);color:#fff;font-weight:900;font-size:clamp(17px,4.6vw,22px);letter-spacing:.32em;padding:8px 26px 8px 34px;box-shadow:0 5px 0 rgba(35,42,77,.3)}
 .ribbon::before,.ribbon::after{content:"";position:absolute;top:8px;width:22px;height:100%;background:#d94b3a;z-index:-1}

@@ -8,6 +8,7 @@ import { MOBILE, camera, contextRecovery, renderer, scene } from './engine.js';
 import { AU } from '../systems/audio.js';
 import { POST, qualityTick, resetQualityMeasurement } from '../render/post.js';
 import { createFrameTiming } from './frame-timing.js';
+import { createTitleOrbit, setTitleCamera } from './title-orbit.js';
 import { performanceMonitor } from '../ui/performance.js';
 import { updateInteraction } from '../ui/interaction.js';
 import { resolve, resolveLanding } from './collision.js';
@@ -36,7 +37,9 @@ import { updateFoliage } from '../systems/foliage-fade.js';
 import { cameraFov, drawMini, heroJuice, placePrompt, puff, updatePuffs } from '../systems/feel.js';
 
 /* ---------- 標題畫面環繞鏡頭 ---------- */
-function titleCamera(t){ const a=t*0.07+0.6; camera.position.set(Math.sin(a)*58,22+Math.sin(t*0.13)*3,-38+Math.cos(a)*58); camera.lookAt(0,7,-48); }
+const orbit = createTitleOrbit(MOBILE);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let titleVisible = false;
 state.time=0;
 const clock=new THREE.Clock(), frameTiming=createFrameTiming();
 let nextMusicSample=0;
@@ -142,7 +145,7 @@ function update(dt){
   da.needsUpdate=true;
   skyU.t.value=state.time;   // 雲慢慢飄
 
-  if(!state.started){ titleCamera(state.time); sky.position.copy(camera.position); sun.position.set(SUN.x*70,SUN.y*70,-40+SUN.z*70); sun.target.position.set(0,0,-40); return; }
+  if(!state.started){ setTitleCamera(camera, orbit.time); sky.position.copy(camera.position); sun.position.set(SUN.x*70,SUN.y*70,-40+SUN.z*70); sun.target.position.set(0,0,-40); return; }
   if(state.driving&&Math.abs(state.carSpeed)>1&&state.camPtr===null) state.yaw=lerpA(state.yaw,state.carYaw+(state.carSpeed>0?Math.PI:0),1-Math.exp(-dt*2.5));
   const tf=(!dlg.hidden&&state.talkFocus)?state.talkFocus:null;
   camT.lerp(tf?new THREE.Vector3((pos.x+tf.x)/2,pos.y+1.05,(pos.z+tf.z)/2):new THREE.Vector3(pos.x,pos.y+(state.driving?1.5:0.9),pos.z),1-Math.exp(-dt*(tf?3:8)));
@@ -178,12 +181,10 @@ let shadowTick=0, shadowScene=null;
 if(MOBILE) renderer.shadowMap.autoUpdate=false;
 function shadowTurn(s){ if(!MOBILE) return; if(s!==shadowScene){ shadowScene=s; shadowTick=0; } renderer.shadowMap.needsUpdate=shadowTick++%2===0; }
 // 對話、小遊戲、護照等全畫面介面打開時，3D 場景被蓋住，不必每幀重畫。
-// 模擬仍繼續跑，關掉介面後下一幀恢復繪製。開始畫面第一幀畫完後也暫停，避免 SwiftShader／手機主執行緒被長幀卡住，開始鈕才能穩定點到。
+// 模擬仍繼續跑，關掉介面後下一幀恢復繪製。
 const COVER_IDS=['choice','bz-matching','bz-stage','bz-passport-overlay','bz-activity-map','quiz','shoot','gymGift','ending','installHelp'];
 function overlayVisible(id){ const el=document.getElementById(id); return !!(el&&!el.hidden); }
 function sceneCoveredByUi(){
-  // ?perf 要在開始畫面持續量到真實渲染幀，所以效能量測開啟時不暫停標題畫面。
-  if(!state.started) return !performanceMonitor.enabled;
   // 原生 dialog 關閉後要再畫一幀，close 事件才會解鎖；全角色面板等開著時不能停畫。
   if(state.bzBoothBrowsing||document.querySelector('dialog[open]')) return false;
   if(!dlg.hidden||state.busy||state.recoveryOpen) return true;
@@ -203,15 +204,18 @@ function loop(){
   }
   const frame=frameTiming.sample(clock.getDelta(),document.hidden);
   performanceMonitor.beginFrame(frame.measurementDt);
+  const pauseTitle = !state.started && (!titleVisible || document.hidden || reducedMotion.matches ||
+    state.bzBoothBrowsing || overlayVisible('installHelp'));
+  const drawTitle = !state.started && orbit.tick(frame.measurementDt, pauseTitle && !performanceMonitor.enabled);
   simulate(frame);
-  qualityTick(frame.measurementDt);
+  if (!pauseTitle || performanceMonitor.enabled) qualityTick(frame.measurementDt);
   const s=ROOMS.activeScene();
-  shadowTurn(s);
   performanceMonitor.beginRender(renderer);
   late.toyTick?.(frame.simulationDt);   // 公仔角色：手肘、膝蓋、表情，跟著剛擺好的關節（actors/toy）
   late.actorPartsRefresh?.(); // 動作完成後同步已裝配原生部件，沒有設定時是空集合
   try {
-    if(!painted||!sceneCoveredByUi()){
+    if(!painted || (state.started ? !sceneCoveredByUi() : drawTitle || performanceMonitor.enabled)){
+      shadowTurn(s);
       if(POST) POST.render(s,camera,state.time,sheltered()); else renderer.render(s,camera);
       painted=true;
     }
@@ -226,10 +230,9 @@ document.addEventListener('visibilitychange',()=>{
 addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight); if(POST) POST.size();
-  // 旋轉手機會清空畫布，靜止的開始畫面也要補畫一次。
+  // 旋轉手機會清空畫布，就算環視暫停也要補畫一次。
   if (!state.started) painted=false;
 });
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ scene.traverse(o=>{ const m=o.material; if(m&&m.map&&m.map.redraw) m.map.redraw(); }); });
 player.userData.noOcc=true;
 pang.userData.noOcc=true;
 driveCar.userData.noOcc=true;
@@ -239,4 +242,15 @@ const OUTDOOR_OCC=buildOccluders();
 state.OCC=OUTDOOR_OCC;
 late.onSceneChange=()=>{ const r=ROOMS.current; if(!r){ state.OCC=OUTDOOR_OCC; return; } if(!r.occ) r.occ=buildOccluders(r.scene); state.OCC=r.occ; };
 loop();
-requestAnimationFrame(()=>document.body.classList.remove('loading'));   // 第一個畫面出來了，開始鈕才能按
+// 在載入幕下補畫一次，完成後讓選單和校園在同一幀出現。
+export function showTitle() {
+  painted = false;
+  requestAnimationFrame(function reveal() {
+    if (!painted || contextRecovery.lost) return requestAnimationFrame(reveal);
+    document.querySelector('#intro .card').hidden = false;
+    $('introLoading').hidden = true;
+    document.body.classList.remove('loading');
+    frameTiming.resetMeasurement();
+    titleVisible = true;
+  });
+}

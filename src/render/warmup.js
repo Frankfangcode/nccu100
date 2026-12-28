@@ -1,26 +1,51 @@
-/**
- * 預熱：停在開始畫面時，先把看得到的材質編譯好、貼圖送進顯示卡。
- * 不然第一次轉頭看到新東西時才編譯、才上傳，手機上會一頓一頓的。
- * 貼圖上傳完，kit.js 的畫布貼圖會自動釋放畫布記憶體。每一幀只送一小批，不會卡住開始畫面。
- */
+/** 首次登入前編譯材質。非必要的貼圖上傳拆成小批，避免搶走選單的操作時間。 */
 import { camera, renderer, scene } from '../core/engine.js';
 
 const KEYS = ['map', 'alphaMap', 'emissiveMap', 'normalMap', 'gradientMap'];
 let done = false;
-function warm() {
-  try { renderer.compile(scene, camera); } catch { /* 編譯失敗就照舊等用到再編 */ }
-  const seen = new Set(), list = [];
-  scene.traverseVisible(o => {
-    const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
-    for (const m of ms) for (const k of KEYS) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && !seen.has(t)) { seen.add(t); list.push(t); } }
-  });
+export const warmupDone = () => done;
+
+function inBatches(textures, redraw = false) {
   let i = 0;
-  const step = () => {
-    const end = Math.min(list.length, i + 12);
-    for (; i < end; i++) { try { renderer.initTexture(list[i]); } catch { /* 單張失敗不影響其他 */ } }
-    if (i < list.length) requestAnimationFrame(step); else done = true;
-  };
+  function step() {
+    const end = Math.min(textures.length, i + 12);
+    const deadline = performance.now() + 2;
+    while (i < end) {
+      const texture = textures[i++];
+      try {
+        if (redraw) texture.redraw();
+        renderer.initTexture(texture);
+      } catch { /* 單張失敗不影響其他貼圖 */ }
+      if (performance.now() >= deadline) break;
+    }
+    if (i < textures.length) requestAnimationFrame(step);
+    else if (!redraw) done = true;
+  }
   requestAnimationFrame(step);
 }
-setTimeout(warm, 300);
-export const warmupDone = () => done;
+
+export async function prepareTitle() {
+  // 字型真的載入後才補畫。多棟建築可能共用貼圖，每張只畫一次。
+  document.fonts?.addEventListener('loadingdone', event => {
+    if (!event.fontfaces.length) return;
+    const maps = new Set();
+    scene.traverse(o => {
+      const map = o.material?.map;
+      if (map?.redraw) maps.add(map);
+    });
+    inBatches([...maps], true);
+  }, { once: true });
+
+  await new Promise(requestAnimationFrame);
+  try { renderer.compile(scene, camera); } catch { /* 需要時由繪圖器再編譯 */ }
+  const textures = new Set();
+  scene.traverseVisible(o => {
+    if (!o.material) return;
+    const materials = Array.isArray(o.material) ? o.material : [o.material];
+    for (const material of materials) for (const key of KEYS) {
+      const t = material[key];
+      if (t?.isTexture && !t.isRenderTargetTexture) textures.add(t);
+    }
+  });
+  inBatches([...textures]);
+}
