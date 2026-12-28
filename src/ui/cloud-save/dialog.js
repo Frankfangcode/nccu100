@@ -9,7 +9,6 @@ import { profiles } from '../../systems/cloud-save/profiles.js';
 import { googleEnabled } from '../../systems/cloud-save/config.js';
 import { googleDialogs, messages, cloud, cloudStatus } from './google.js';
 import { GAME_KEY, snapshot, sameProgress } from '../../systems/cloud-save/snapshot.js';
-import mascot from './pangolin.svg';
 
 export function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -149,11 +148,8 @@ export function info() {
       '登入會保留原本的訪客存檔。每個模擬帳號各自保留最近三份存檔，可在「存檔管理」刪除。'), button('知道了', close));
 }
 export function remind() {
-  const buddy = element('img', 'sv-buddy');
-  buddy.src = mascot;
-  buddy.alt = '小穿';
-  show('小穿的存檔提醒', '你累積了一些冒險進度！現在只存在這個瀏覽器，要試試看登入後存檔嗎？',
-    buddy, button(googleEnabled ? '登入 Google 存檔' : '模擬登入 Google', connect, 'sv-google'), secondary('繼續當訪客', close));
+  show('要把進度存到帳號嗎？', '目前進度只存在這個瀏覽器。你也可以稍後從冒險手帳登入存檔。',
+    button(googleEnabled ? '登入 Google 存檔' : '模擬登入 Google', connect, 'sv-google'), secondary('繼續當訪客', close));
 }
 export function connect() {
   if (googleEnabled) return login();

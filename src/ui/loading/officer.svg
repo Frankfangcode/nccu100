@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#2a2c4a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 制服、對講機、腰帶 -->
+  <path fill="#354b7c" d="M72 131L112 140L105 155L61 148Z"/>
+  <path fill="#4a70ae" d="M80 91Q108 85 128 111L111 145L63 136Z"/>
+  <path fill="#fff6dc" d="M98 99L104 121L120 105Z"/>
+  <path fill="#2a2c4a" d="M106 112L101 130L95 125L104 110Z"/>
+  <path fill="#334468" d="M64 129L114 139L110 148L61 139Z"/>
+  <path fill="#ffd553" stroke-width="2.5" d="M97 136L107 138L105 146L95 144ZM82 111L94 114L92 123L85 126L80 120Z"/>
+  <path fill="#334468" d="M56 126L69 129L65 143L52 140ZM59 126L62 111"/>
+  <!-- 往後擺的手 -->
+  <path fill="#ffdab6" d="M55 107L36 114L23 134C18 145 32 151 39 140L47 126L64 124Z"/>
+  <path fill="#527dba" d="M78 100L49 106L55 129L79 121"/>
+  <path fill="#ffcd4a" stroke-width="2.6" d="M56 112L67 110L68 119L64 123L58 120Z"/>
+  <!-- 臉與大盤帽 -->
+  <path fill="#ffdbb8" d="M64 63Q68 30 124 36L146 53L150 74Q162 89 142 102Q116 114 81 97Q62 93 64 63Z"/>
+  <path fill="#373045" d="M54 55L86 49L81 82L61 91Q49 79 54 55Z"/>
+  <path fill="#ffdbb8" d="M80 76C74 64 56 72 66 85Q71 92 81 88"/>
+  <path fill="none" stroke-width="4.2" d="M94 63L111 69M132 68L142 64"/>
+  <g stroke="none" fill="#2a2c4a">
+    <ellipse cx="107" cy="77" rx="5" ry="7"/><ellipse cx="139" cy="76" rx="4.5" ry="6.5"/>
+    <circle fill="white" cx="108" cy="74" r="1.7"/><circle fill="white" cx="140" cy="74" r="1.7"/>
+    <ellipse fill="#f5957b" cx="93" cy="86" rx="7" ry="4"/>
+  </g>
+  <path fill="#fd7666" d="M115 97Q110 83 124 85Q134 86 132 97Z" stroke-width="2.8"/>
+  <path fill="#4468a8" d="M48 55Q17 31 48 23L106 6Q118 3 129 11L155 29Q165 37 145 46L135 53L54 64Z"/>
+  <path fill="#769ad3" stroke="none" d="M41 37Q30 30 73 21L106 12L95 20Z"/>
+  <path fill="#293858" d="M46 49L141 36L144 49L51 65Z"/>
+  <path fill="none" stroke="#ffc541" stroke-width="4" d="M77 52L136 44"/>
+  <circle fill="#ffca41" cx="69" cy="54" r="5" stroke-width="2.5"/>
+  <path fill="#2b3659" d="M86 59Q112 69 163 50Q173 45 157 44L137 45Z"/>
+  <path fill="#ffd04c" d="M101 25L117 18L132 23L131 36Q127 44 120 46Q107 43 104 36Z"/>
+  <path fill="#fff5cb" stroke="none" d="M117 23L120 28L127 28L122 33L124 39L118 36L113 40L114 33L109 30L115 29Z"/>
+  <path fill="#86dfea" stroke-width="2.8" d="M43 65Q43 86 31 81Q22 72 43 65Z"/>
+  <path fill="none" stroke="#f35e46" stroke-width="5" d="M147 10L143 18M163 16L154 24M174 30L164 33"/>
+</svg>

@@ -1,0 +1,72 @@
+/* 這份樣式隨 HTML 先到。各段用獨立的 HTML 圖層移動，建立 3D 場景時也能繼續跑。 */
+#introLoading{
+  position:fixed;inset:0;z-index:9000;background:#fff6dc;color:#2a2c4a;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  overflow:hidden;font:900 clamp(18px,3.6vw,24px)/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+.chase{
+  position:relative;width:min(94vw,155vh,744px);aspect-ratio:640/268;
+  background:center/contain no-repeat url(./campus.svg);
+}
+.track{position:absolute;inset:95% 3% 0;overflow:hidden;border-radius:50%}
+.track::before{
+  content:"";position:absolute;inset:22% -50% 56% 0;
+  background:linear-gradient(90deg,#dab67c 0 15%,transparent 15% 29%,#dab67c 29% 35%,transparent 35% 79%,#dab67c 79% 96%,transparent 96%) 0 0/16.666667% 100%;
+  animation:track-left .42s linear infinite;
+}
+@keyframes track-left{to{transform:translateX(-16.666667%)}}
+
+/* 人物畫布 200 × 200，髖在 (89,139)，兩隻腳相差半個步伐。 */
+.runner{position:absolute;bottom:6.7164%;width:31.25%;aspect-ratio:1;animation:catch-up 2.6s ease-in-out infinite alternate}
+.officer{left:10%;--cycle:.54s;--phase:-.12s;--calf:url(./boot.svg)}
+.student{left:53%;--cycle:.5s;--phase:-.39s;--calf:url(./shoe.svg);animation-delay:-1.4s;animation-duration:2s}
+@keyframes catch-up{from{transform:translateX(-7%)}to{transform:translateX(10%)}}
+.stride,.torso,.reach{position:absolute;inset:0;background:center/contain no-repeat}
+.stride{animation:run-bounce calc(var(--cycle) / 2) ease-in-out var(--phase) infinite}
+.officer .torso{background-image:url(./officer.svg)}
+.student .torso{background-image:url(./student.svg)}
+.reach{background-image:url(./reach.svg);transform-origin:60% 56%;animation:reach-out var(--cycle) ease-in-out var(--phase) infinite}
+@keyframes reach-out{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-14deg)}}
+@keyframes run-bounce{0%,100%{transform:translateY(0)}56%{transform:translateY(-4.5%)}}
+.leg{
+  --delay:var(--phase);position:absolute;left:38%;top:64.5%;width:13%;height:22%;
+  transform-origin:50% 22.727%;animation:run-hip var(--cycle) linear var(--delay) infinite;
+}
+.leg:first-child{--delay:calc(var(--phase) - var(--cycle) / 2);left:41%}
+.leg::before{
+  content:"";position:absolute;left:0;top:0;width:100%;height:94%;border-radius:40% 40% 28% 28%;
+  background:linear-gradient(#364c77 0 88%,#2a2c4a 88%);box-shadow:inset 0 0 0 min(.55vw,.9vh,4px) #2a2c4a;
+}
+.leg::after{
+  content:"";position:absolute;top:54.545%;left:0;width:184.615%;aspect-ratio:1;
+  background:var(--calf) center/contain no-repeat;transform-origin:27.083% 20.833%;
+  animation:run-knee var(--cycle) linear var(--delay) infinite;
+}
+@keyframes run-hip{
+  0%,100%{transform:rotate(-14deg)}12%{transform:rotate(14deg)}30%{transform:rotate(48deg)}
+  50%{transform:rotate(22deg)}64%{transform:rotate(-14deg)}78%{transform:rotate(-60deg)}88%{transform:rotate(-53deg)}
+}
+@keyframes run-knee{
+  0%,100%{transform:rotate(8deg)}12%{transform:rotate(14deg)}30%{transform:rotate(33deg)}
+  50%{transform:rotate(77deg)}64%{transform:rotate(94deg)}78%{transform:rotate(60deg)}88%{transform:rotate(26deg)}
+}
+.runner::after{
+  content:"";position:absolute;bottom:0;left:20%;width:6%;aspect-ratio:1;background:#fffdf2;
+  border:2px solid #b48651;border-radius:50%;box-shadow:-12px -3px 0 -2px #fffdf2,-23px -9px 0 -4px #d9ab63;
+  animation:foot-dust calc(var(--cycle) / 1.5) ease-out var(--phase) infinite;
+}
+@keyframes foot-dust{
+  from{transform:translate(110%,10%) scale(.4)}to{transform:translate(-230%,-80%) scale(1.1);opacity:0}
+}
+.load-caption{display:flex;align-items:baseline;gap:.35em;letter-spacing:.14em;margin:clamp(12px,3vh,28px) 0 0 .14em}
+.dots{display:flex;gap:.2em}
+.dots i{width:.32em;height:.32em;border-radius:50%;background:currentColor;animation:roll-dot .95s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:-.8s}
+.dots i:nth-child(3){animation-delay:-.65s}
+@keyframes roll-dot{0%,55%,100%{transform:translate(0,0)}14%{transform:translate(-36%,-72%)}28%{transform:translate(0,-145%)}41%{transform:translate(36%,-72%)}}
+#introLoading a{margin-top:12px;color:#24438d;text-underline-offset:4px}
+#introLoading.failed .dots{display:none}
+#introLoading.failed .chase *,#introLoading.failed .chase ::before,#introLoading.failed .chase ::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  #introLoading *,#introLoading ::after,#introLoading ::before{animation-play-state:paused}
+}

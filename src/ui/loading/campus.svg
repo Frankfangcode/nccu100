@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 268">
+  <circle fill="#ffe49a" cx="320" cy="124" r="123"/>
+  <path fill="#fffaea" d="M247 68h111c0-9-8-12-18-11-4-17-25-20-35-10-10-8-28-2-29 11-15-3-25 2-29 10ZM389 40h65q-3-7-14-7c-5-15-24-15-30-2q-16-1-21 9Z"/>
+  <path fill="#cbdb9c" d="M63 222Q91 185 124 183T186 147Q214 130 244 141Q276 148 303 128Q361 78 403 119T473 141Q520 145 576 216L576 250H63Z"/>
+  <path fill="#a8cc90" d="M47 229Q66 203 105 207Q135 186 175 205Q239 207 294 168T360 166Q389 184 438 177Q500 152 541 187L587 239V250H47Z"/>
+  <g fill="none" stroke="#8e7555" stroke-width="3" stroke-linecap="round">
+    <path transform="translate(64 -17)" d="M277 87Q283 85 288 92Q288 84 296 83M305 75Q310 74 313 79Q314 73 319 72"/>
+  </g>
+  <!-- 依遊戲的四維堂外觀，保留平頂門廳、三組格窗、雨簷和由右往左的堂名。 -->
+  <g stroke-linejoin="round">
+    <path fill="#ded3b6" stroke="#978d78" stroke-width="3" d="M158 248V136L320 94L482 136V248Z"/>
+    <path fill="#87918a" d="M153 124L320 89L487 124V142H153Z"/>
+    <path stroke="#ffecc5" stroke-width="4" d="M157 146H483"/>
+    <path stroke="#829899" stroke-width="21" stroke-dasharray="18 7" d="M166 172H475M166 212H475"/>
+    <path fill="#e8dec4" stroke="#938773" stroke-width="3" d="M238 249V84H402V249Z"/>
+    <path stroke="#746e61" stroke-width="5" d="M235 84H405"/>
+    <text x="324" y="114" letter-spacing="9" font-family="Songti TC,PMingLiU,serif" text-anchor="middle" font-size="27" font-weight="900" fill="#46463f">堂維四</text>
+    <path fill="#b9aa91" d="M263 120H377V125H263Z"/>
+    <path stroke="#789699" stroke-width="55" stroke-dasharray="32 5" d="M267 154H373"/>
+    <path stroke="#f9f3db" stroke-width="2" d="M283 126V182M320 126V182M357 126V182M267 135H373M267 144H373M267 153H373M267 162H373M267 171H373"/>
+    <path fill="#967859" d="M267 192H373V243H267Z"/>
+    <path stroke="#536b71" stroke-width="39" stroke-dasharray="13 3 13 8" d="M269 222H371"/>
+    <path fill="#a2947f" d="M238 190H402V202H238Z"/>
+    <path fill="#eee3cb" stroke="#887f71" stroke-width="2" d="M232 182H408V191H232Z"/>
+    <path fill="none" stroke="#bca98a" stroke-width="6" d="M252 243H388M244 248H396"/>
+  </g>
+  <g fill="#629a65">
+    <path fill="#9e7c50" d="M82 243Q74 186 94 131L101 133Q85 197 94 244Z"/>
+    <path d="M94 138Q67 107 40 157Q60 142 82 143Q53 151 65 183Q74 158 95 146Q83 170 108 180Q98 155 101 144Q126 142 143 159Q136 132 111 132Q128 119 149 128Q126 102 104 123Q108 95 75 98Q94 112 94 138Z"/>
+    <path d="M21 250Q16 226 44 228Q43 211 63 212Q79 211 82 226Q105 217 118 250ZM526 250Q518 230 536 230Q546 199 577 218Q592 207 599 229Q619 230 615 250Z"/>
+  </g>
+  <path fill="#8fbd5b" d="M34 250Q40 232 66 240Q77 224 99 233Q116 207 148 239L199 248Q213 214 242 229Q263 222 272 250ZM370 250Q378 226 392 233Q415 211 432 243Q460 221 486 240Q512 228 530 250ZM547 250Q542 228 569 238Q576 224 593 234Q601 239 598 250Z"/>
+  <g fill="#ffb530">
+    <path d="M172 13l4 10 10 4-10 3-4 11-4-11-10-3 10-4ZM523 74l5 12 10 4-10 4-5 13-4-13-11-4 11-4ZM552 57l3 7 7 3-7 2-3 8-2-8-7-2 7-3Z"/>
+    <circle cx="95" cy="57" r="4"/><circle cx="576" cy="114" r="4"/>
+  </g>
+  <path d="M1 250H639" stroke="#2a2c4a" stroke-width="4" stroke-linecap="round"/>
+</svg>

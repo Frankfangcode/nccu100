@@ -18,10 +18,28 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="蓋亞造界">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap">
-<style>[hidden]{display:none!important}</style>
+<link id="gameFonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+  html,body.loading{margin:0;background:#fff6dc}
+  [hidden]{display:none!important}
+  body.loading>:not(#introLoading,#stage,[role="alert"]){visibility:hidden}
+</style>
+<link rel="stylesheet" href="/src/ui/loading/chase.css">
 </head>
 <body class="title loading">
+<div id="introLoading" role="status">
+  <div class="chase" aria-hidden="true">
+    <div class="track"></div>
+    <div class="runner officer">
+      <div class="stride"><div class="leg"></div><div class="leg"></div><div class="reach"></div><div class="torso"></div></div>
+    </div>
+    <div class="runner student">
+      <div class="stride"><div class="leg"></div><div class="leg"></div><div class="torso"></div></div>
+    </div>
+  </div>
+  <div class="load-caption"><span>校園載入中</span><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
+  <a href="" hidden>重新載入</a>
+</div>
 <div id="stage"></div>
 <div id="hud">
   <div class="col">
@@ -66,20 +84,20 @@
 <div id="fade"></div>
 <div id="ride" hidden><div class="r-road"><span class="r-bus"></span></div><div class="r-text"></div><div class="r-sub">公車行駛中…</div></div>
 <div id="intro">
-  <div class="card">
+  <div class="card" hidden>
     <div class="kicker">NCCU 1927–2027．國立政治大學</div>
     <h1><span>蓋</span><span>亞</span><span>造</span><span>界</span></h1>
     <div class="ribbon">政大百年慶版</div>
-    <div class="howto">
+    <div class="howto" hidden>
       <div class="hint-key">WASD 移動．Shift 奔跑．Space 跳躍．E 互動．拖曳滑鼠轉視角</div>
       <div class="hint-touch">左下搖桿移動．右側拖曳轉視角．按鈕跳躍與互動</div>
     </div>
-    <button id="go" type="button"><span class="ready">開始冒險</span><span class="wait">載入中</span><small>PRESS START</small></button>
+    <button id="go" type="button"><span class="ready"></span><small></small></button>
     <div class="note">© 2026 GaiaCraft．依照片手工建模，建築比例與距離為示意</div>
-    <div class="ver">v2.32</div>
+    <div class="ver">v2.33</div>
     <a class="save-policy" href="./save-privacy.html" target="_blank" rel="noopener noreferrer">存檔與隱私權政策</a>
   </div>
 </div>
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/boot.js"></script>
 </body>
 </html>
