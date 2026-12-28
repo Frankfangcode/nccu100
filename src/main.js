@@ -83,3 +83,5 @@ import './systems/feel.js';
 import './core/loop.js';
 import './core/debug.js';
 import './render/warmup.js'; // 開始畫面時先編譯材質、上傳貼圖，進遊戲後轉頭比較不會頓（放最後，等所有東西都蓋好）
+import { savesEnabled } from './systems/cloud-save/config.js';
+if (savesEnabled) import('./ui/cloud-save/index.js');
