@@ -201,12 +201,14 @@ function fold(group, from, into) {
 /** 只在通路包圍框附近作精確投影，其餘直接取平台，避免整圖重算階梯。 */
 // 好漢坡兩條支線改由 hillside-model.js 的整塊踏板建模（kind 'hill-stairs' 不再用小格實例）。
 const passages = [...STAIRS.map(p => ({ ...p, kind: p.id === 'jiu-plaza' ? 'jiu-stairs' : HILL_SIDE[p.id] || p.id === 'anjiu-east' ? 'hill-stairs' : 'stairs' })),
-  ...RAMPS.map(p => ({ ...p, kind: 'ramp' }))].map(p => ({ ...p,
-  x0: Math.min(...p.path.map(v => v[0])) - p.width / 2,
-  x1: Math.max(...p.path.map(v => v[0])) + p.width / 2,
-  z0: Math.min(...p.path.map(v => v[1])) - p.width / 2,
-  z1: Math.max(...p.path.map(v => v[1])) + p.width / 2,
-}));
+  ...RAMPS.map(p => ({ ...p, kind: 'ramp' }))]
+  // 安九往十舍的樓梯斜穿平台：多挖 0.16 公尺，平台小格的角不會凸到踏面上，缺口由兩側矮牆蓋住。
+  .map(p => ({ ...p, reach: p.width / 2 + (p.id === 'anjiu-east' ? 0.16 : 0) })).map(p => ({ ...p,
+    x0: Math.min(...p.path.map(v => v[0])) - p.reach,
+    x1: Math.max(...p.path.map(v => v[0])) + p.reach,
+    z0: Math.min(...p.path.map(v => v[1])) - p.reach,
+    z1: Math.max(...p.path.map(v => v[1])) + p.reach,
+  }));
 
 function surfaceAt(x, z) {
   for (const p of passages) {
@@ -217,7 +219,7 @@ function surfaceAt(x, z) {
       const raw = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), t = Math.max(0, Math.min(1, raw));
       // 好漢坡整塊踏板從起點開始、到終點為止，兩端外的半圓由一般地面負責。
       if (p.kind === 'hill-stairs' && ((i === 1 && raw < 0) || (i === p.path.length - 1 && raw > 1))) continue;
-      if (Math.hypot(x - ax - dx * t, z - az - dz * t) <= p.width / 2) {
+      if (Math.hypot(x - ax - dx * t, z - az - dz * t) <= p.reach) {
         // 好漢坡頂落在柏油路面上的部分由山坡路面蓋住，不另外畫台階。
         if (p.id === 'haohanpo' && landscapeAt(x, z)?.road && Math.abs(heightAt(x, z) - landscapeAt(x, z).h) < 1e-9) return { kind: 'hillside', h: 0 };
         return { kind: p.kind, h: heightAt(x, z) };

@@ -69,7 +69,7 @@ export function lawnLevel(x, z) {
 }
 export const lawnField = new MeshField();
 /** 路緣外到草坪之間的平肩，再往外 12 公尺內平順接上草丘。 */
-const LAWN_EDGE = HALF;
+const LAWN_EDGE = HALF - 0.15; // 伸進路面底下一點，彎道的折線和草坪之間不留縫
 {
   const T = [0, 0.03, 0.09, 0.17, 0.27, 0.39, 0.52, 0.66, 0.82, 1], ribs = [];
   // 每 5 公尺一條肋線，從路緣往南到地圖邊；地圖外多鋪一點，圍籬腳下不露縫。
