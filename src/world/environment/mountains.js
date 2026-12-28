@@ -21,7 +21,7 @@ import { DATA, HEIGHTS } from './mountains-data.js';
 const FOG_FAR = 0.58;
 function farToon(extra) {
   const m = new THREE.MeshToonMaterial(Object.assign({ gradientMap: GRAD }, extra));
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', `vFogDepth = -mvPosition.z * mix(1.0, ${FOG_FAR.toFixed(2)}, smoothstep(300.0, 560.0, -mvPosition.z));`); };
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', `#ifdef USE_FOG\nvFogDepth = -mvPosition.z * mix(1.0, ${FOG_FAR.toFixed(2)}, smoothstep(300.0, 560.0, -mvPosition.z));\n#endif`); };
   m.customProgramCacheKey = () => 'far-toon';
   return m;
 }
@@ -120,4 +120,4 @@ for (let k = 0; k < HOUSES * 30 && n < HOUSES; k++) {
 }
 town.count = n; town.name = '木柵市街'; town.userData.noOcc = true; town.frustumCulled = false; scene.add(town);
 
-export { farToon, land, slopeAt };
+export { farToon, land, slopeAt, town };

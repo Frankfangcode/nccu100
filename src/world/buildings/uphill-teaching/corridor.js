@@ -62,7 +62,7 @@ export function buildCorridor(set) {
   run(b, set, R, link, { off: 0, w: 2.3, s0: 0.8, s1: link.at(-1).s, step: 2.7, board: -1, rail: 1 });
   // 入口掛牌
   const p = a.P[0], [x, z] = side(p, -5.7), tex = canvasTex(640, 200, g => { g.fillStyle = '#d9772f'; g.fillRect(0, 0, 640, 200); g.strokeStyle = '#fff3dc'; g.lineWidth = 8; g.strokeRect(12, 12, 616, 176); g.fillStyle = '#fffaf0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 92px "Noto Serif TC","Noto Sans TC",serif'; g.fillText('風雩走廊', 320, 84, 580); g.font = '700 36px "Noto Sans TC",sans-serif'; g.fillText('Fongyu Corridor', 320, 158); });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.625), basic({ map: tex })); m.position.set(x - p.tx * 0.22, p.y + H - 0.28, z - p.tz * 0.22); m.rotation.y = Math.atan2(-p.tx, -p.tz); m.userData.noOcc = true; scene.add(m);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.625), basic({ map: tex })); m.position.set(x - p.tx * 0.22, p.y + H - 0.28, z - p.tz * 0.22); m.rotation.y = Math.atan2(-p.tx, -p.tz); m.name = '風雩走廊掛牌'; m.userData.noOcc = true; scene.add(m);
   b.build('風雨走廊');
   return a.spot;
 }

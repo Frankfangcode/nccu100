@@ -132,10 +132,10 @@ export function hillPoint(a, d) {
   const k = Math.min(1, Math.max(0, Math.max(0, sz) * 1.15 + Math.max(0, sx) * 0.95 - 0.18)), n = 0.75 + 0.25 * Math.sin(a * 9) + 0.2 * Math.sin(a * 17 + 1), f = mix(FALL);
   return [-(cx + sx * (e + d)), edge * (1 - f) + base * f + k * n * mix(RISE), -(cz + sz * (e + d))];
 }
-/** 遠景：北邊河對岸的市區、南邊山上的宿舍、四周山頭 */
+/** 遠景：北邊河對岸的市區、南邊山上的宿舍、四周山頭。這是下載好之前的替身，載好就換成真正的山下校園和宿舍區（world/far） */
 function backdrop() {
   const b = new Batch(), R = rng(99), base = Y(9);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), toon('#8fb96a')); ground.rotation.x = -Math.PI / 2; ground.position.y = base - 1.8; ground.userData.noOcc = true; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), toon('#8fb96a')); ground.rotation.x = -Math.PI / 2; ground.position.y = base - 1.8; ground.name = '山下平地'; ground.userData.noOcc = true; scene.add(ground);
   // 市區：地圖北、西北（遊戲 z 正向）
   for (let i = 0; i < 190; i++) { const mx = -330 + R() * 470, mz = -170 - Math.pow(R(), 1.4) * 230, h = 7 + R() * 15 + (R() < 0.1 ? 16 : 0), w = 9 + R() * 10; const [x, z] = W([mx, mz]); const c = ['#e6ddcc', '#d6cfc6', '#c9d2d6', '#e2cdbb', '#d9d9cf', '#cbb9a8'][Math.floor(R() * 6)]; b.box([x, base - 2 + h / 2, z], [1, 0], w, h, w * 0.8, c, 0.16); for (let k = 1; k < h / 3; k++) b.box([x, base - 2 + k * 3, z], [1, 0], w + 0.06, 0.9, w * 0.8 + 0.06, '#9fb0b8', 0); }
   for (let i = 0; i < 46; i++) { const mx = -240 - R() * 90, mz = -130 + R() * 150, h = 7 + R() * 12, w = 9 + R() * 8; const [x, z] = W([mx, mz]); b.box([x, base - 2 + h / 2, z], [1, 0], w, h, w * 0.8, ['#e6ddcc', '#d6cfc6', '#c9d2d6'][i % 3], 0.16); for (let k = 1; k < h / 3; k++) b.box([x, base - 2 + k * 3, z], [1, 0], w + 0.06, 0.9, w * 0.8 + 0.06, '#9fb0b8', 0); }

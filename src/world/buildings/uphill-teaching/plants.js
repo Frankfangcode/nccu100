@@ -11,7 +11,7 @@ import { hillPoint } from './scenery.js';
 const TRUNK = new THREE.CylinderGeometry(0.11, 0.17, 1, 5, 1, true); TRUNK.translate(0, 0.5, 0);
 const BLOB = SPH;
 /** 遠林與灌木：只看得到上半邊，用比較省的半球 */
-const FAR = new THREE.SphereGeometry(1, 7, 3, 0, Math.PI * 2, 0, Math.PI * 0.62), LOW = new THREE.SphereGeometry(1, 9, 4, 0, Math.PI * 2, 0, Math.PI * 0.66);
+const FAR = new THREE.SphereGeometry(1, 7, 2, 0, Math.PI * 2, 0, Math.PI * 0.62), LOW = new THREE.SphereGeometry(1, 9, 4, 0, Math.PI * 2, 0, Math.PI * 0.66);
 const KINDS = {
   // [樹冠球：x, y, z, 半徑][]、顏色、樹幹高
   broad: { blobs: [[0, 5.6, 0, 2.1], [1.4, 4.9, 0.6, 1.55], [-1.3, 5, -0.8, 1.6]], cols: ['#5d9450', '#6fa55a', '#4e8549', '#7dad60', '#8fae52'], trunk: 4.6 },
