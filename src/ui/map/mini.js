@@ -11,7 +11,7 @@ import { GOLD, INK, PAPER, RED } from './draw.js';
 import { crop, pinOn, toAngle } from './project.js';
 
 const RADIUS = 36, TAU = Math.PI * 2, KEYS = Object.keys(SHOTS), AGAIN = 30000;   // 半徑幾公尺；載不到的話過多久再試（毫秒）
-export const mapFile = file => `${import.meta.env.BASE_URL}maps/${file}`;
+export const mapFile = file => `${import.meta.env?.BASE_URL ?? './'}maps/${file}`;
 const shotOf = room => { for (const k of KEYS) if (SHOTS[k].room === room) return SHOTS[k]; return null; };
 
 const pics = new Map();   // 圖檔 → { img, ok, until }

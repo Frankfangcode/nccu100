@@ -62,6 +62,7 @@ const minic=$('minic'), mg=minic.getContext('2d'), miniNorth=document.querySelec
 const mini={ room:null, x:0, z:0, yaw:0, face:0, quest:null, own:null, area:null, dirty:true };
 let miniT=0, miniName='';
 function drawMini(dt){
+  if(!state.started) return;   // 開始畫面看不到小地圖，圖也等開始玩才下載
   miniT+=dt; if(miniT<0.08) return; miniT=0;
   const def=ROOMS.current?.def;
   mini.room=state.room||null; mini.x=pos.x; mini.z=pos.z; mini.yaw=state.yaw; mini.face=state.driving?state.carYaw:player.rotation.y;

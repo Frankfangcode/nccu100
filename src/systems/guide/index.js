@@ -39,9 +39,12 @@ function plantPost() {
   if (!post && show) { import('./flag.js').then(m => { post = m; plantPost(); }, () => {}); return; }
   post?.setFlag(show ? { x: ownStop.x, z: ownStop.z, room: here() } : null);
 }
+/** 山上兩張圖之間有直達的公車，不用先下山再上來（教學區的兩個站牌，uphill-teaching/index.js） */
+const DIRECT = { from: 'uphill-teaching', to: 'uphill-campus', stops: [{ x: -36.4, z: 28.6 }, { x: 171, z: -97.4 }], name: '公車站', hint: '在站牌旁邊搭公車去宿舍區。' };
 /** 自己選的地方在別張地圖時，現在該先去哪裡 */
-function route(place) {
-  return place && nextStop({ placeId: 'own', room: here(), places: { own: place }, routes: ROUTES, interiors: world.interiors });
+function route(place, room = here()) {
+  if (room === DIRECT.from && place.room === DIRECT.to) { const far = p => Math.hypot(p.x - pos.x, p.z - pos.z), at = DIRECT.stops.reduce((a, b) => (far(b) < far(a) ? b : a)); return { ...at, name: DIRECT.name, hint: DIRECT.hint, final: false }; }
+  return nextStop({ placeId: 'own', room, places: { own: place }, routes: ROUTES, interiors: world.interiors });
 }
 function resolve() { room = here(); const own = arbiter.own; ownStop = own && { ...route(own), own: true }; if (ownStop && !Number.isFinite(ownStop.x)) ownStop = null; }
 /** 任務和自己選的誰在帶路變了：重算 */
@@ -92,7 +95,7 @@ export const questLeads = () => !!questStop;
 export const questSpot = () => questStop || (goal && Number.isFinite(goal.x) && (goal.room || null) === here() ? goal : null);
 export const ownSpot = () => ownStop;
 /** 從這裡去某個地方，這張地圖上先走到哪裡（地圖上畫路線用） */
-export const stopFor = place => route({ ...place, room: place.room || null });
+export const stopFor = (place, room = here()) => route({ ...place, room: place.room || null }, room);
 /** 給地圖畫路線的算路程式；沒下載到就是 null */
 export async function planner() { load(); for (let k = 0; !nav && asked && k < 100; k++) await new Promise(done => setTimeout(done, 100)); return nav?.navPlan ?? null; }
 
@@ -118,4 +121,4 @@ function arrive() {
   toast(arbiter.lead === 'quest' ? `到了${name}，任務接著帶路` : `到了${name}`);
 }
 
-if (import.meta.env?.DEV || new URLSearchParams(globalThis.location?.search || '').has('debug')) globalThis.__guide = { nav: navDebug, lead: guideLead, own: ownPlace, view: ownGuide, plant, release, spots: () => ({ quest: questSpot(), own: ownSpot() }), post: () => post?.flagInfo() ?? null };
+if (import.meta.env?.DEV || new URLSearchParams(globalThis.location?.search || '').has('debug')) globalThis.__guide = { nav: navDebug, planner, lead: guideLead, own: ownPlace, view: ownGuide, plant, release, spots: () => ({ quest: questSpot(), own: ownSpot() }), post: () => post?.flagInfo() ?? null };

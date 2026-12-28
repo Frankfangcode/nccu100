@@ -345,7 +345,7 @@ function paintGoal() {
   const own = ownPlace(), place = own?.kind === 'flag' ? own : null, same = place && base && samePlace(place, base.at); flagged = place;
   setHidden(goalCard, !base && !place); goalBox.classList.toggle('flag', !!place); setHidden(goalWait, !place);
   write(goalTag, place ? '紅旗帶路中' : base?.label || goalTagText); write(goalTitle, place && !same ? `前往${place.name}` : base?.title || ''); goalHint = place ? '' : base?.hint || '';
-  if (place) { const waits = !!base && !same; goalWait.classList.toggle('bare', !waits); write(waitText, waits ? base.title : ''); write(waitButton, base ? '改回任務' : '收旗'); }
+  if (place) { const waits = !!base && !same; goalWait.classList.toggle('bare', !waits); write(waitText, waits ? base.title : ''); write(waitButton, waits ? '改回任務' : '收旗'); }
   refreshWay(true); measureGoal();
 }
 /** 多一行方向與距離；目標在別張地圖時，提示換成怎麼過去。字沒變時兩邊都會回同一個物件，那就不碰畫面 */

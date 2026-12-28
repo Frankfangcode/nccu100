@@ -7,6 +7,14 @@ const GAP_X = 5, GAP_Y = 3, CLOSER = 1.5;   // 兩個名字之間至少空幾像
 /** 兩個方框有沒有疊到。方框是 [左, 上, 右, 下] */
 export const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
+/** 一張地圖上所有的名字該寫在哪裡（places.json 的一張）：地點寫在那棟樓中間偏下，路名河名照給的位置與角度 */
+export function nameSpots({ places, labels }) {
+  return [...places.map(p => ({ place: p, n: p.n, r: p.r, x: (p.box[0] + p.box[2]) / 2, y: p.box[1] * 0.42 + p.box[3] * 0.58, tall: p.box[3] - p.box[1], deg: 0 })),
+    ...labels.map(l => ({ kind: l.kind, n: l.n, r: 2.5, x: l.at[0], y: l.at[1], tall: 0, deg: l.deg }))];
+}
+/** 轉了 deg 度的字佔多寬、多高 */
+export function turned(w, h, deg) { const a = deg * Math.PI / 180, c = Math.abs(Math.cos(a)), d = Math.abs(Math.sin(a)); return [w * c + h * d, w * d + h * c]; }
+
 const SHIFT = [0, 1, -1, 2, -2, 3];   // 依序試的位置，一格是半個字高
 
 /**

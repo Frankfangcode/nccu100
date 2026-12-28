@@ -21,9 +21,10 @@ const CSS = `
 `;
 /**
  * 呼叫端在會場啟用時掛載、每幀 update、離場 dispose。位置只讀。
- * guide 是帶路的總機（systems/guide）：選了攤位就交給它鋪足跡，沒給就只顯示直線方向。
+ * 選了攤位就交給帶路的總機（systems/guide）鋪足跡，還沒接上就只顯示直線方向。總機由這裡自己去拿：
+ * 掛載這張地圖的 baozhong/index.js 是凍結檔（tests/baozhong-scenery-lock.json），不能加參數；測試用假的 document，不會接上。
  */
-export function mountActivityMap({ layout, content, state, getPosition, fountain = null, exploration, guide = null, document: doc = globalThis.document } = {}) {
+export function mountActivityMap({ layout, content, state, getPosition, fountain = null, exploration, document: doc = globalThis.document } = {}) {
   const entries = activityEntries(layout, content);
   const hud = doc.querySelector('#hud .col.r');
   if (!hud) throw new Error('Activity map requires #hud .col.r');
@@ -66,7 +67,11 @@ export function mountActivityMap({ layout, content, state, getPosition, fountain
   function select(id) { if (disposed || (!active && id !== null)) return false; const e = id === null ? null : entries.find(e => e.id === id); if (id !== null && !e) return false; selected = e; follow(); renderList(); update(); return true; }
   /** 一次只有一條足跡：玩家後來在校園地圖插了旗，這裡的目標就放掉 */
   let asking = false; const follow = () => { asking = true; guide?.visitBooth(selected && { name: `${selected.id} ${selected.name}`, x: selected.anchor[0], z: selected.anchor[1] }); asking = false; };
-  const unguide = guide?.onGuide(() => { if (!asking && selected && guide.ownPlace()?.kind !== 'booth') { selected = null; targetHUD.hidden = true; } });
+  let guide = null, unguide = null;
+  if (doc === globalThis.document) import('../guide/index.js').then(m => {
+    if (disposed) return; guide = m; if (selected) follow();
+    unguide = m.onGuide(() => { if (!asking && selected && m.ownPlace()?.kind !== 'booth') { selected = null; targetHUD.hidden = true; } });
+  });
   function open() {
     if (disposed || !active || opened || state.busy) return false;
     priorFocus = doc.activeElement; hadBusy = Object.hasOwn(state,'busy'); priorBusy = state.busy; state.busy = true;

@@ -17,7 +17,7 @@ import { goalNow, guideLead, ownPlace, plant, planner, questLeads, release, stop
 import SHOTS from './shots.json';
 import PLACES from './places.json';
 import { mapFile } from './mini.js';
-import { placeLabels } from './labels.js';
+import { nameSpots, placeLabels, turned } from './labels.js';
 import { drawPlain } from './plain.js';
 import { toAngle, toWorld, toX, toY } from './project.js';
 import { BLUE, GOLD, INK, RED, bang, dots, face, flag, frog, prints, story, straight, treasure } from './draw.js';
@@ -84,12 +84,12 @@ planner().then(fn => { plan = fn; replan(); });
 function leg(place) {
   const stop = stopFor(place, me.room); if (!stop) return null;
   const from = { x: me.x, z: me.z }, to = { x: stop.x, z: stop.z }, way = plan?.(me.room, from, to) || { done: true, straight: true, meters: Math.max(1, Math.round(Math.hypot(to.x - from.x, to.z - from.z))), pts: [[from.x, from.z], [to.x, to.z]], at: to, step: () => true };
-  return { way, via: stop.final ? '' : stop.name, hint: stop.hint || '' };
+  return { way, to, via: stop.final ? '' : stop.leave ? stop.say || `先離開${stop.name}` : `先到${stop.name}` };
 }
 /** 帶路的是旗子、或正在選地方，任務的路線就變成小點 */
 const flagged = () => pick || (ownPlace() && { ...ownPlace(), kind: ownPlace().kind, map: mapOf(ownPlace().room) });
 function replan() { const target = flagged(); mine = target && target.kind !== 'goal' ? leg(target) : null; waits = goalMark && (questLeads() || pick?.kind === 'goal') ? leg(goalMark) : null; ui(); }
-const far = l => (!l ? '' : !l.way.done ? '找路中' : l.way.none ? '這裡走不到' : `${me.inside ? `先離開${me.inside}，` : ''}${l.via ? `先到${l.via}，` : ''}${l.way.straight ? '直線' : '沿路'} ${l.way.meters} 公尺`);
+const far = l => (!l ? '' : !l.way.done ? '找路中' : l.way.none ? '這裡走不到' : `${me.inside ? `先離開${me.inside}，` : ''}${l.via ? `${l.via}，` : ''}${l.way.straight ? '直線' : '沿路'} ${l.way.meters} 公尺`);
 
 /* ---------- 右上、左上、下面的卡片 ---------- */
 function ui() {
@@ -129,27 +129,26 @@ function start() {
 /* ---------- 地名 ---------- */
 let tags = [];
 function buildNames() {
-  names.replaceChildren(); const { places, labels } = PLACES[map];
-  tags = [...places.map(p => { const to = placeOf(map, p), b = button(`cm-nm r${p.r}`, p.n, () => choose(to)); b.dataset.place = p.id; return { n: b, to, x: (p.box[0] + p.box[2]) / 2, y: p.box[1] * 0.42 + p.box[3] * 0.58, tall: p.box[3] - p.box[1], r: p.r, deg: 0 }; }),
-    ...labels.map(l => ({ n: el('span', `cm-nm ${l.kind}`, l.n), x: l.at[0], y: l.at[1], r: 2.5, deg: l.deg }))];
+  names.replaceChildren();
+  tags = nameSpots(PLACES[map]).map(t => { if (t.kind) return { ...t, n: el('span', `cm-nm ${t.kind}`, t.n) }; const to = placeOf(map, t.place), b = button(`cm-nm r${t.r}`, t.n, () => choose(to)); b.dataset.place = to.id; return { ...t, n: b, to }; });
   names.append(...tags.map(t => t.n)); tags.forEach(t => { t.w = 0; });
 }
 /** 哪些名字放得下。只有縮放、換圖、選了別的地方才重算；拖曳時整層一起移動 */
 function layoutNames() {
   if (!W || !tags.length) return;
-  for (const t of tags) if (!t.w) { const w = t.n.offsetWidth, h = t.n.offsetHeight, c = Math.abs(Math.cos(t.deg * Math.PI / 180)), d = Math.abs(Math.sin(t.deg * Math.PI / 180)); t.bw = w; t.bh = h; t.w = w * c + h * d; t.h = w * d + h * c; }
+  for (const t of tags) if (!t.w) { t.bw = t.n.offsetWidth; t.bh = t.n.offsetHeight; [t.w, t.h] = turned(t.bw, t.bh, t.deg); }
   const at = p => { const x = X0(p) * s, y = Y0(p) * s; return p.kind ? [x - 13, y - 32, x + 13, y + 4] : [x - 17, y - 17, x + 17, y + 17]; };
   const chosen = pick?.id || (!pick && ownPlace()?.name), taken = [...(me.map === map ? [me] : []), ...[goalMark, ...hints, ...things].filter(p => p?.map === map)].map(at);
   const put = placeLabels(tags.map(t => ({ x: t.x, y: t.y, w: t.w, h: t.h, r: t.r, tall: t.tall, keep: !!t.to && (t.to.id === chosen || t.to.name === chosen) })), { s, min, taken });
-  tags.forEach((t, i) => { const on = put[i] !== null; t.n.classList.toggle('on', on); t.n.classList.toggle('sel', !!t.to && (t.to.id === chosen || t.to.name === chosen)); if (t.to) t.n.tabIndex = on ? 0 : -1; t.n.style.transform = `translate(${(t.x * s - t.bw / 2).toFixed(1)}px,${(t.y * s - t.bh / 2 + (put[i] || 0)).toFixed(1)}px)${t.deg ? ` rotate(${t.deg}deg)` : ''}`; });
+  tags.forEach((t, i) => { const on = t.on = put[i] !== null; t.dy = put[i] || 0; t.n.classList.toggle('on', on); t.n.classList.toggle('sel', !!t.to && (t.to.id === chosen || t.to.name === chosen)); if (t.to) t.n.tabIndex = on ? 0 : -1; t.n.style.transform = `translate(${(t.x * s - t.bw / 2).toFixed(1)}px,${(t.y * s - t.bh / 2 + t.dy).toFixed(1)}px)${t.deg ? ` rotate(${t.deg}deg)` : ''}`; });
 }
 
 /* ---------- 鏡頭 ---------- */
-const inset = () => (H < 460 ? 66 : Math.min(150, H * 0.24));   // 下面被卡片蓋住多少，讓最南邊也拉得上來
+const inset = () => (H < 460 && W >= 560 ? 66 : W >= 900 ? 100 : Math.min(150, H * 0.24));   // 下面被卡片蓋住多少，讓最南邊也拉得上來
 function keep() { s = Math.max(min, Math.min(min * ZOOM, s)); tx = Math.min(0, Math.max(W - shot.W * s, tx)); ty = Math.min(0, Math.max(H - inset() - shot.H * s, ty)); dirty = true; }
 function measure() {
   const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return; const d = Math.min(2, devicePixelRatio || 1), was = min; W = w; H = h;
-  root.classList.toggle('narrow', w < 600); root.classList.toggle('short', h < 460); root.classList.toggle('small', w < 600 && h < 620);
+  root.classList.toggle('narrow', w < 600); root.classList.toggle('short', h < 460 && w >= 560); root.classList.toggle('small', w < 600 && h < 620);
   over.width = Math.round(W * d); over.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
   min = Math.max(W / shot.W, H / shot.H); s = was && s > was * 1.001 ? s : min; keep(); layoutNames();
 }
@@ -183,13 +182,15 @@ find.addEventListener('change', () => {
 /* ---------- 手指、滑鼠、鍵盤 ---------- */
 const fingers = new Map(); let moved = 0, pinch = 0;
 const at = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-/** 點到什麼：先看圖釘，再看房子（小的優先），都不是就是空地 */
+/** 點到什麼：先看圖釘，再看名字、房子（小的優先），都不是就是空地。名字的按鈕只給鍵盤和報讀用，手指一律由這裡判斷，從名字上開始拖也拖得動 */
 function hit(px, py) {
   const pins = [goalMark, ...hints, ...things].filter(p => p?.map === map); let best = null, near = touch.matches ? 26 : 20;
   for (const p of pins) { const d = Math.hypot(X(p) - px, Y(p) - (p.kind === 'goal' || p.kind === 'hint' ? 16 : 0) - py); if (d < near) { near = d; best = p; } }
   if (best) return best.kind === 'hint' ? { ...best, name: '校園傳聞', goto: best.name, note: best.rumor } : best;
-  const x = (px - tx) / s, y = (py - ty) / s; let size = Infinity;
+  for (const t of tags) if (t.to && t.on && Math.abs(px - tx - t.x * s) < t.w / 2 + 8 && Math.abs(py - ty - t.y * s - t.dy) < t.h / 2 + 10) return t.to;
+  const x = (px - tx) / s, y = (py - ty) / s, small = 22 / s; let size = Infinity;
   for (const p of PLACES[map].places) { const [a, b, c, d] = p.box, area = (c - a) * (d - b); if (x > a && x < c && y > b && y < d && area < size) { best = p; size = area; } }
+  if (!best) for (const p of PLACES[map].places) { const [a, b, c, d] = p.box, away = Math.max(Math.abs(x - (a + c) / 2), Math.abs(y - (b + d) / 2)); if (away < small && away < size) { best = p; size = away; } }   // 圖上很小的東西，點在旁邊也算
   return best && placeOf(map, best);
 }
 function tap(px, py) {
@@ -198,12 +199,12 @@ function tap(px, py) {
   const height = heightOf(map), w = toWorld(shot, (px - tx) / s, (py - ty) / s, height); choose({ kind: 'spot', map, room: shot.room, name: '你選的位置', ...w, y: height?.(w.x, w.z) || 0 });
 }
 stage.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest?.('.cm-nm')) return; stage.setPointerCapture?.(e.pointerId); fingers.set(e.pointerId, at(e)); if (fingers.size === 1) moved = 0; fly = null;
+  if (e.button > 0) return; stage.setPointerCapture?.(e.pointerId); fingers.set(e.pointerId, at(e)); if (fingers.size === 1) moved = 0; fly = null;
   const t = [...fingers.values()]; pinch = t.length === 2 ? Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]) : 0;
 });
 stage.addEventListener('pointermove', e => {
   const was = fingers.get(e.pointerId), now = at(e);
-  if (!was) { if (e.pointerType === 'mouse') { const p = e.target.closest?.('.cm-nm') ? null : hit(...now); stage.classList.toggle('hand', !!p); const box = p?.box ? p : null; if (box?.id !== hot?.id) { hot = box; dirty = true; } } return; }
+  if (!was) { if (e.pointerType === 'mouse') { const p = hit(...now); stage.classList.toggle('hand', !!p); const box = p?.box ? p : null; if (box?.id !== hot?.id) { hot = box; dirty = true; } } return; }
   const dx = now[0] - was[0], dy = now[1] - was[1]; fingers.set(e.pointerId, now); moved += Math.abs(dx) + Math.abs(dy);
   if (fingers.size === 1) { if (moved > 7) { stage.classList.add('drag'); tx += dx; ty += dy; keep(); } return; }
   const t = [...fingers.values()], d = Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]); moved = 99; tx += dx / 2; ty += dy / 2; if (pinch) zoomAt(d / pinch, (t[0][0] + t[1][0]) / 2, (t[0][1] + t[1][1]) / 2); pinch = d;
@@ -241,7 +242,10 @@ function paint(t) {
   for (const p of things) if (p.map === map) { if (p.kind === 'story') story(g, X(p), Y(p), p.got); else if (p.kind === 'treasure') treasure(g, X(p), Y(p)); else frog(g, X(p), Y(p)); }
   for (const p of hints) if (p.map === map) bang(g, X(p), Y(p), 0.84, BLUE);
   if (goalMark?.map === map) bang(g, X(goalMark), Y(goalMark), 1.25, GOLD, !!target && target.kind !== 'goal');
-  if (target && target.kind !== 'goal') { const spot = target.map === map ? { ...target, ...(mine?.way.done && !mine.via ? mine.way.at : null), y: target.y ?? lift(map, target) } : null; if (spot) flag(g, X(spot), Y(spot), calm.matches ? 1 : Math.min(1, grown), calm.matches ? 0 : Math.sin(t * 4) * 2); }
+  if (target && target.kind !== 'goal') {
+    const spot = target.map === map ? { ...target, ...(mine?.way.done && !mine.via ? mine.way.at : null), y: target.y ?? lift(map, target) } : here && mine?.via ? { ...mine.to, y: lift(map, mine.to) } : null, sway = calm.matches ? 0 : Math.sin(t * 4) * 2;
+    if (spot) flag(g, X(spot), Y(spot), calm.matches ? 1 : Math.min(1, grown), sway, target.map === map ? 1 : 0.72);   // 目的地在別張圖：小一點的旗插在橋頭或站牌
+  }
   if (here) face(g, X(me), Y(me), toAngle(shot, Math.sin(me.dir), Math.cos(me.dir)), !!state.isEagle);
 }
 /** 每一幀：繼續算路、滑動鏡頭，有東西在動才重畫；足跡閃爍一秒畫二十次就夠 */

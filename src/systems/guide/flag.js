@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { camera, scene } from '../../core/engine.js';
 import { rooms } from '../../core/rooms.js';
-import { groundH } from '../../core/gameplay.js';
+import { groundH, pos } from '../../core/gameplay.js';
 import { SUN } from '../../world/environment/sky.js';
 import { basic } from '../../render/kit.js';
 
@@ -31,21 +31,23 @@ function build() {
   const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at, 3)).setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
   const mesh = new THREE.Mesh(geometry, basic({ vertexColors: true })); mesh.name = 'guide-flag'; mesh.userData.noOcc = true; mesh.visible = false; return mesh;
 }
-let mesh = null, born = 0;
+let mesh = null, born = 0, near = 1;
 /** 插在哪裡：{ x, z, room }；null 收起來。同一個地方再叫一次不會重播 */
 export function setFlag(spot) {
   if (!spot) { if (mesh) mesh.visible = false; return; }
   mesh ??= build(); const home = spot.room ? rooms[spot.room]?.scene : scene; if (!home) { mesh.visible = false; return; }
   if (mesh.parent !== home) home.add(mesh);
-  if (!mesh.visible || mesh.position.x !== spot.x || mesh.position.z !== spot.z) born = 0;
+  if (!mesh.visible || mesh.position.x !== spot.x || mesh.position.z !== spot.z) { born = 0; near = 1; }
   mesh.position.set(spot.x, groundH(spot.x, spot.z, spot.room), spot.z); mesh.visible = true;
 }
-/** t 是秒 */
+/** 每一幀；t 是秒 */
 export function waveFlag(t) {
   if (!mesh?.visible) return;
   born ||= t; const p = mesh.position, c = camera.position, grow = calm.matches ? 1 : Math.min(1, (t - born) * 3), pop = 1 - (1 - grow) ** 3;
   mesh.rotation.y = Math.atan2(c.x - p.x, c.z - p.z) + 0.25 + (calm.matches ? 0 : Math.sin(t * 2.2) * 0.12);
-  mesh.scale.setScalar(Math.max(0.01, pop) * Math.max(1, Math.min(2.4, p.distanceTo(c) / 18)));
+  // 站到旗子旁邊（橋頭、站牌不會自動收旗）就縮起來，不要擋住人和按鈕
+  const d = Math.hypot(pos.x - p.x, pos.z - p.z); near += ((d < 3.2 ? 0 : 1) - near) * 0.18;
+  mesh.scale.setScalar(Math.max(0.01, pop * near) * Math.max(1, Math.min(2.4, p.distanceTo(c) / 18)));
 }
 /** 給測試看 */
 export const flagInfo = () => (mesh?.visible ? { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z } : null);

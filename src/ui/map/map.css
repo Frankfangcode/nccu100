@@ -10,21 +10,19 @@
 .cm-btn:hover{background:#fff1d0}
 
 /* ---------- 圖 ---------- */
-.cm-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;outline-offset:-4px!important}
-.cm-stage:focus:not(:focus-visible){outline:0}
+.cm-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+.cm-stage:focus-visible{outline:0}
 .cm-stage.hand{cursor:pointer}.cm-stage.drag{cursor:grabbing}
 .cm-plain,.cm-photo,.cm-names{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
 .cm-photo{opacity:0;transition:opacity .25s}.cm-photo.on{opacity:1}
 .cm-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-/* 地名：字外面一圈紙色，不管底下是草地還是屋頂都看得清楚。按得到的範圍用 ::after 撐到 44 像素高 */
-.cm-nm{position:absolute;left:0;top:0;padding:0;border:0;background:none;white-space:nowrap;font:700 13px/1.25 var(--sans);-webkit-text-stroke:4.5px var(--cm-paper);paint-order:stroke fill;pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
-.cm-nm::after{content:"";position:absolute;inset:-9px -6px}
+/* 地名：字外面一圈紙色，不管底下是草地還是屋頂都看得清楚。手指點的是地圖（view.js 的 hit），這些按鈕給鍵盤用 */
+.cm-nm{position:absolute;left:0;top:0;padding:0;border:0;background:none;white-space:nowrap;font:700 13px/1.25 var(--sans);-webkit-text-stroke:4.5px var(--cm-paper);paint-order:stroke fill;opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
 .cm-nm.on{opacity:1;visibility:visible}
 .cm-nm.r1{font-size:16.5px;font-weight:900;-webkit-text-stroke-width:5.5px}
 .cm button.cm-nm.sel{color:#c02a20;font-weight:900}
-.cm-nm.water{color:#1b638c;letter-spacing:.12em;pointer-events:none}
-.cm-nm.road{color:#474c63;letter-spacing:.1em;pointer-events:none}
-.cm-nm.water::after,.cm-nm.road::after{display:none}
+.cm-nm.water{color:#1b638c;letter-spacing:.12em}
+.cm-nm.road{color:#474c63;letter-spacing:.1em}
 .short .cm-nm{font-size:12px}.short .cm-nm.r1{font-size:14.5px}
 
 /* ---------- 左上：現在的目標 ---------- */
@@ -85,7 +83,8 @@
 .short .cm-goal{padding:6px 13px 7px;max-width:min(300px,46%)}.short .cm-goal b{font-size:15px}.short .cm-far{font-size:13px}.short .cm-wait{margin-top:4px;padding-top:4px;font-size:13px}.short .cm-wait small{display:inline;margin-right:6px}.short .cm-link{margin-top:-6px}
 .short .cm-zoom{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 70px)}.short .cm-north{display:none}.short .cm-zoom button{height:44px}
 /* 手帳裡的橫拿手機最矮：任務那張只留名字和「改回任務」 */
-#journal .short .cm-zoom{top:62px}
+#journal .short .cm-zoom{flex-direction:row;top:12px;right:152px}
+#journal .short .cm-zoom button{height:44px}#journal .short .cm-zoom button+button{border-top:0;border-left:2px solid #e6dcc4}
 #journal .short .cm-goal:not(.flag),#journal .short .cm-far,#journal .short .cm-wait small,#journal .short .cm-wait span{display:none}
 #journal .short .cm-wait{margin-top:2px;padding-top:0;border-top:0}
 @media (prefers-reduced-motion:reduce){.cm *{transition:none!important;animation:none!important}}
