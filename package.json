@@ -9,7 +9,7 @@
     "build": "vite build && vite build --mode wardrobe && vite build --mode cards && node scripts/wardrobe-build-order-check.mjs",
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
-    "smoke": "node scripts/smoke.mjs && node scripts/baozhong-smoke.mjs",
+    "smoke": "node scripts/smoke.mjs && node scripts/map-smoke.mjs && node scripts/baozhong-smoke.mjs",
     "new-building": "node scripts/new-building.mjs",
     "new-interior": "node scripts/new-interior.mjs",
     "test": "node scripts/run-tests.mjs",

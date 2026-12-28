@@ -1,5 +1,5 @@
 /**
- * 地上的金色足跡：像有人走在前面帶路。沿著路線，在玩家前方約 3 到 16 公尺一步一步冒出來，走近就淡掉。
+ * 地上的足跡（任務是金色，玩家自己插的旗是紅色加白邊）：像有人走在前面帶路。沿著路線，在玩家前方約 3 到 16 公尺一步一步冒出來，走近就淡掉。
  *
  * 腳印踩在地上就不動，路線重新拉直時只補前面的，不會滑來滑去；遠的畫大一點，手機上才看得清楚。
  * 全部腳印在同一個網格裡，一次畫完；純色材質，沒有光源、不投影、沒有貼圖。每一幀只改數字，不配置新物件。
@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { basic } from '../../../render/kit.js';
 
 const COUNT = 12, FROM = 3, TO = 16, STRIDE = 1.45, SIDE = 0.24, LIFT = 0.055;
-const GOLD = '#ffc428', EDGE = '#7d4c12';
+const GOLD = '#ffc428', EDGE = '#7d4c12', RED = '#ee3f31', WHITE = '#ffffff';   // 紅的配白邊：配深色邊的話，在四維道的紅磚上看不清楚
 
 /* ---------- 一個腳印的形狀：前掌加腳跟，外圍一圈深色，淺色地磚和草地上都看得到 ---------- */
 const shape = [], faces = [];
@@ -26,6 +26,13 @@ geometry.setAttribute('position', position); geometry.setAttribute('color', colo
 geometry.setIndex(Array.from({ length: COUNT }, (_, k) => faces.map(f => f + k * size)).flat());
 shape.forEach((p, v) => { const c = new THREE.Color(p.color); for (let k = 0; k < COUNT; k++) color.setXYZW(k * size + v, c.r, c.g, c.b, 0); });
 
+/** 換顏色；一樣就不動 */
+let own = false;
+export function tint(mine) {
+  if (own === !!mine) return; own = !!mine;
+  const [fill, edge] = (own ? [RED, WHITE] : [GOLD, EDGE]).map(c => new THREE.Color(c));
+  shape.forEach((p, v) => { const c = p.color === GOLD ? fill : edge; for (let k = 0; k < COUNT; k++) color.setXYZ(k * size + v, c.r, c.g, c.b); }); color.needsUpdate = true;
+}
 export const trail = new THREE.Mesh(geometry, basic({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 trail.name = 'culture-trail'; trail.userData.noOcc = true; trail.frustumCulled = false; trail.visible = false;
 

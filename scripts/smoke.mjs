@@ -44,91 +44,23 @@ async function waitMiniMap() {
 }
 const miniMapImage = () => page.locator('#minic').evaluate(cv => cv.toDataURL());
 
-// 新顯示的文字仍可能要求新的網路字型子集；先讓版面與目前載入完成，
-// 再等小地圖消化最後一次字型失效，不能只檢查某一瞬間的 fonts.status。
-async function settleMapFonts() {
-  await page.waitForFunction(async () => {
-    document.body.getBoundingClientRect();
-    if (document.fonts) await document.fonts.ready;
-    return true;
-  }, null, { timeout: 60000 });
-  await waitGameTime();
-  await page.waitForFunction(() => {
-    const stats = window.__game.miniMapCacheStats();
-    return (!document.fonts || document.fonts.status === 'loaded') &&
-      stats.fontRevision === stats.pendingFontRevision;
-  }, null, { timeout: 60000 });
-}
-
-async function checkCachedMapAndPrompts() {
-  const haveMap = await page.evaluate(() => window.__game.state.haveMap);
-  const viewport = page.viewportSize();
-  const origin = await page.evaluate(() => ({ x: window.__game.pos.x, z: window.__game.pos.z }));
-  await settleMapFonts();
-  const warmupStart = await page.evaluate(() => window.__game.miniMapCacheStats());
-  // 預先顯示之後會測到的地圖、入口文字與兩種尺寸；正式斷言仍要求精確重畫次數。
-  // 不停用網路字型或失效監聽，也不把「多重畫幾次」當成通過。
-  try {
-    await page.evaluate(() => { window.__game.state.haveMap = true; });
-    await page.setViewportSize({ width: viewport.width, height: 720 });
-    await page.keyboard.press('m');
-    await page.locator('#mapw').waitFor({ state: 'visible' });
-    await settleMapFonts();
-    await page.keyboard.press('Escape');
+/** 小地圖：站著不動就不重畫、走動和轉頭才畫，圖下載好之後用空拍圖；大地圖打得開、關得掉；互動提示不重寫 */
+async function checkMapAndPrompts() {
+  const viewport = page.viewportSize(), origin = await page.evaluate(() => ({ x: window.__game.pos.x, z: window.__game.pos.z })), stats = () => page.evaluate(() => window.__game.miniMapCacheStats());
+  await page.waitForFunction(() => window.__game.miniMapCacheStats().picture, null, { timeout: 60000 }).catch(() => errors.push('小地圖的空拍圖沒有載入'));
+  // 停在原地、鏡頭不動：多等幾秒也不應該重畫
+  await page.waitForFunction(() => { const p = window.__game.pos, was = window.__still; window.__still = [p.x, p.z]; return was && was[0] === p.x && was[1] === p.z; }, null, { polling: 300, timeout: 60000 }); await waitGameTime(0.3);
+  const before = await stats(); await waitGameTime(1.6); const after = await stats();
+  if (before.paints < 1) errors.push('小地圖沒有畫出來');
+  if (after.paints !== before.paints || after.skips <= before.skips) errors.push(`靜止時仍重畫小地圖：${JSON.stringify({ before, after })}`);
+  // 完整地圖比低解析度的 360 px 測試視窗高，讓關閉按鈕也能實際點擊。沒拿到秘寶地圖也打得開，只是不標校園故事
+  await page.setViewportSize({ width: viewport.width, height: 720 });
+  for (const close of ['Escape', 'button']) {
+    await page.keyboard.press('m'); await page.locator('#mapw').waitFor({ state: 'visible' }); await page.locator('#mapHost .cm-photo.on').waitFor({ state: 'attached', timeout: 60000 }).catch(() => errors.push('校園地圖的空拍圖沒有載入'));
+    if (close === 'Escape') { const names = await page.locator('#mapHost .cm-nm.on').count(), story = await page.evaluate(() => window.__map().things.includes('story')); if (names < 5) errors.push(`校園地圖只看得到 ${names} 個地名`); if (story !== await page.evaluate(() => !!window.__game.state.haveMap)) errors.push('校園故事的標記跟有沒有秘寶地圖對不上'); await page.keyboard.press('Escape'); } else await page.click('#mapClose');
     await page.locator('#mapw').waitFor({ state: 'hidden' });
-    await page.setViewportSize(viewport);
-    await page.evaluate(() => {
-      const g = window.__game, door = g.spots.find(s => s.id === 'siwei-hall-enter');
-      g.teleport(door.x, door.z);
-    });
-    await page.waitForFunction(() => window.__game.state.near?.id === 'siwei-hall-enter', null, { timeout: 60000 });
-    await settleMapFonts();
-  } finally {
-    await page.keyboard.press('Escape');
-    await page.evaluate(({ haveMap, origin }) => {
-      window.__game.state.haveMap = haveMap;
-      window.__game.teleport(origin.x, origin.z);
-    }, { haveMap, origin });
-    await page.setViewportSize(viewport);
   }
-  await page.waitForFunction(() => !window.__game.state.near && document.getElementById('act').hidden,
-    null, { timeout: 60000 });
-  await settleMapFonts();
-  const warmupEnd = await page.evaluate(() => window.__game.miniMapCacheStats());
-  console.log('字型預熱診斷：', JSON.stringify({ before: warmupStart, after: warmupEnd }));
-  const before = await page.evaluate(() => window.__game.miniMapCacheStats());
-  await waitGameTime(1.6);
-  const after = await page.evaluate(() => window.__game.miniMapCacheStats());
-  if (before.baseRedraws < 1 || before.compositeRedraws < 1) errors.push('小地圖快取未建立');
-  if (after.baseRedraws !== before.baseRedraws || after.compositeRedraws !== before.compositeRedraws) errors.push('靜止時仍重畫小地圖底圖或標記');
-
-  try {
-    await page.evaluate(value => { window.__game.state.haveMap = !value; }, haveMap);
-    await waitGameTime();
-    const changed = await page.evaluate(() => window.__game.miniMapCacheStats());
-    if (changed.baseRedraws !== after.baseRedraws || changed.compositeRedraws !== after.compositeRedraws + 1) errors.push('地圖持有狀態未只更新小地圖標記');
-    if (!haveMap) {
-      // 完整地圖比低解析度的 360 px 測試視窗高，讓關閉按鈕也能實際點擊。
-      await page.setViewportSize({ width: viewport.width, height: 720 });
-      await page.keyboard.press('m');
-      await page.locator('#mapw').waitFor({ state: 'visible' });
-      const painted = await page.locator('#mapc').evaluate(cv => cv.getContext('2d').getImageData(10, 10, 1, 1).data[3] > 0);
-      if (!painted) errors.push('完整地圖未繪製');
-      await page.keyboard.press('Escape');
-      await page.locator('#mapw').waitFor({ state: 'hidden' });
-      await page.keyboard.press('m');
-      await page.locator('#mapw').waitFor({ state: 'visible' });
-      await page.click('#mapClose');
-      await page.locator('#mapw').waitFor({ state: 'hidden' });
-    }
-  } finally {
-    await page.evaluate(value => { window.__game.state.haveMap = value; }, haveMap);
-    await page.setViewportSize(viewport);
-  }
-  await waitGameTime();
-  const restored = await page.evaluate(() => window.__game.miniMapCacheStats());
-  if (restored.baseRedraws !== after.baseRedraws || restored.compositeRedraws !== after.compositeRedraws + 2) errors.push('還原地圖持有狀態未更新小地圖標記');
-
+  await page.setViewportSize(viewport);
   const outdoorMini = await miniMapImage();
   await page.evaluate(() => {
     const g = window.__game, door = g.spots.find(s => s.id === 'siwei-hall-enter');
@@ -160,27 +92,7 @@ async function checkCachedMapAndPrompts() {
   await page.evaluate(({ x, z }) => window.__game.teleport(x, z), origin);
   await page.waitForFunction(() => !window.__game.state.near && document.getElementById('act').hidden && document.getElementById('act2').hidden,
     null, { timeout: 60000 });
-  const moved = await page.evaluate(() => window.__game.miniMapCacheStats());
-  if (moved.baseRedraws !== restored.baseRedraws || moved.compositeRedraws !== restored.compositeRedraws) errors.push('玩家移動使小地圖底圖快取失效');
-  console.log('快取嚴格斷言診斷：', JSON.stringify({ before, after, restored, moved }));
-  // 刻意在快取已穩定後送出晚到的字型事件，驗證真的重畫一次，之後仍可重用。
-  // 這裡驗證事件連線；真實網路字型載入保留在上面的預熱及整場冒煙流程中。
-  for (const type of ['loadingdone', 'loadingerror']) {
-    const prior = await page.evaluate(() => window.__game.miniMapCacheStats());
-    await page.evaluate(type => document.fonts.dispatchEvent(new Event(type)), type);
-    await waitGameTime();
-    const updated = await page.evaluate(() => window.__game.miniMapCacheStats());
-    if (updated.baseRedraws !== prior.baseRedraws + 1 || updated.compositeRedraws !== prior.compositeRedraws + 1 ||
-        updated.invalidations.font !== prior.invalidations.font + 1 || updated.fontRevision !== prior.fontRevision + 1) {
-      errors.push(`字型 ${type} 未使小地圖快取精確重畫一次：${JSON.stringify({ prior, updated })}`);
-    }
-    await waitGameTime();
-    const stable = await page.evaluate(() => window.__game.miniMapCacheStats());
-    if (stable.baseRedraws !== updated.baseRedraws || stable.compositeRedraws !== updated.compositeRedraws) {
-      errors.push(`字型 ${type} 更新後小地圖快取未恢復穩定`);
-    }
-  }
-  console.log('介面檢查：小地圖快取、持有狀態、移動視野、地圖重開、互動提示與晚到字型事件');
+  console.log('介面檢查：小地圖省畫、空拍圖、移動視野、地圖重開、互動提示', JSON.stringify({ before, after }));
 }
 
 async function checkRecovery(){
@@ -360,7 +272,7 @@ try {
   errors.push(...districtChecks.issues);
   console.log('街區檢查：', JSON.stringify(districtChecks));
   nextPhase('小地圖與互動提示');
-  await checkCachedMapAndPrompts();
+  await checkMapAndPrompts();
   nextPhase('音訊設定');
   await checkAudioSettings();
   nextPhase('脫困救援');

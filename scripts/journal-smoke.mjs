@@ -64,7 +64,8 @@ async function tour(page, tap, name, touch) {
     const bad = await page.evaluate(() => {
       const main = document.querySelector('.j-main'), list = [];
       if (main.scrollWidth > main.clientWidth + 1) list.push('左右超出');
-      for (const e of document.querySelectorAll('#journal button, #journal select')) { const b = e.getBoundingClientRect(); if (b.width && (b.width < 44 || b.height < 44)) list.push(`${e.id || e.textContent} ${b.width}×${b.height}`); }
+      for (const e of document.querySelectorAll('#journal button:not(.cm-nm), #journal select')) {   // 地圖上的地名是給鍵盤用的，手指點的是整棟樓
+        const b = e.getBoundingClientRect(); if (b.width && (b.width < 44 || b.height < 44)) list.push(`${e.id || e.textContent} ${b.width}×${b.height}`); }
       return list;
     });
     if (touch) assert.deepEqual(bad, [], `${tab} 版面`);
@@ -87,11 +88,11 @@ const CASES = {
     const { page, context, errors, tap } = await start(PORT);
     assert.equal(await goalText(page), '前往四維堂，拜訪校長李蔡彥'); assert.ok(await shown(page, '#quest'));
     await checkLayout(page, true); await page.screenshot({ path: path.join(out, 'new-port-goal.png') });
-    // 還沒有秘寶地圖：地圖按鈕打開手帳的校園地圖，標出四維堂，不透露故事位置
-    await tap('#mapQuick'); await page.locator('#journal-page-map').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('.j-pin').textContent(), '四維堂'); assert.match(await page.locator('#journal-page-map').innerText(), /還沒取得/);
-    assert.equal(await shown(page, '#mapw'), false); assert.equal(await page.locator('#mapItem').isHidden(), true);
-    await page.screenshot({ path: path.join(out, 'new-port-map.png') }); await tap('.j-close');
+    // 還沒有秘寶地圖：地圖按鈕一樣打開校園地圖，金色標出四維堂，不透露故事位置；手帳裡是同一張
+    const marks = () => page.evaluate(() => { const m = window.__map(); return [m.goal?.title, m.things.filter(k => k !== 'frog')]; });
+    await tap('#mapQuick'); await page.locator('#mapHost .cm-nm.on').first().waitFor({ state: 'visible' }); assert.equal(await shown(page, '#journal'), false); assert.deepEqual(await marks(), ['前往四維堂，拜訪校長李蔡彥', []]);
+    assert.equal(await page.locator('#mapItem').isHidden(), true); await page.screenshot({ path: path.join(out, 'new-port-map.png') }); await tap('#mapClose'); await page.locator('#mapw').waitFor({ state: 'hidden' });
+    await openJournalTab(page, 'map'); await page.locator('.j-campus .cm-nm.on').first().waitFor({ state: 'visible' }); assert.match(await page.locator('#journal-page-map').innerText(), /還沒取得/); assert.deepEqual((await marks())[1], []); await tap('.j-close');
     assert.equal(await page.evaluate(() => !!window.__game.state.bzBoothBrowsing), false, '關閉後要解除輸入鎖');
     await talkToPrincipal(page, tap, true);
     await page.waitForFunction(() => /尋找校園故事/.test(document.querySelector('#quest .q').textContent));
@@ -145,7 +146,7 @@ const CASES = {
     const at = await page.evaluate(() => window.__game.pos.toArray()); await page.keyboard.down('w'); await page.waitForTimeout(500); await page.keyboard.up('w');
     assert.deepEqual(await page.evaluate(() => window.__game.pos.toArray()), at, '開著手帳時角色不動');
     await page.keyboard.press('ArrowDown'); assert.ok(await shown(page, '#journal-page-map')); assert.equal(await page.evaluate(() => document.activeElement.id), 'journal-tab-map');
-    await page.locator('#journal-place').selectOption('library'); assert.equal(await page.locator('.j-pin').textContent(), await page.evaluate(() => window.__game.world.buildings.find(b => b.id === 'library').name));
+    await page.locator('#map-place').selectOption('library'); assert.equal(await page.locator('.cm-pick b').textContent(), await page.evaluate(() => window.__game.world.buildings.find(b => b.id === 'library').name)); assert.ok(await shown(page, '.cm-go'));
     await page.keyboard.press('Escape'); await page.locator('#journal').waitFor({ state: 'hidden' });
     await page.keyboard.press('m'); await page.locator('#mapw').waitFor({ state: 'visible' }); await page.keyboard.press('Escape'); await page.locator('#mapw').waitFor({ state: 'hidden' });
     await tour(page, tap, 'desk', false);

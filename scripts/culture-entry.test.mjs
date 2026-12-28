@@ -10,13 +10,13 @@ const src = new URL('../src/systems/culture/index.js', import.meta.url).href, { 
 Object.assign(state, { flags: new Set(), started: true });
 const settle = () => new Promise(done => setImmediate(() => setImmediate(done))), warned = []; console.warn = (...a) => { warned.push(a.map(String).join(' ')); };
 const timers = []; globalThis.setTimeout = (fn, ms) => { timers.push([fn, ms]); };   // 重試的計時器由測試自己按
-const EMPTY = { cultureProgress: null, cultureLines: [], cultureGuide: null, cultureOnMap: null };
+const EMPTY = { cultureProgress: null, cultureLines: [], cultureGuide: null, culturePlace: null };
 
 test('還沒載好：當作沒有任務；載好之後才有；裡面丟錯也只回傳安全值，同一處只警告一次', async () => {
   let ready; G.engine = () => new Promise(done => { ready = done; }); const C = await import(src + '?a');
   for (const [name, none] of Object.entries(EMPTY)) assert.deepEqual(C[name]('x'), none, name); assert.equal(await C.openLine('life'), false); assert.equal(await C.cardPic({}), null); C.focusChapter('life'); C.followCulture(true); await C.openExhibit();
   const progress = {}; let boom = false; const fn = value => () => { if (boom) throw Error('內容壞了'); return value; };
-  ready({ cultureProgress: fn(progress), cultureLines: fn([1]), cultureGuide: fn({ line: '↑' }), cultureOnMap: fn({ x: 1 }), openLine: async () => fn(true)(), cardPic: async () => fn('照片')(), focusChapter: fn(), followCulture: fn(), openCaseFile: async () => fn()(), openExhibit: async () => fn()() }); await settle();
+  ready({ cultureProgress: fn(progress), cultureLines: fn([1]), cultureGuide: fn({ line: '↑' }), culturePlace: fn({ x: 1 }), openLine: async () => fn(true)(), cardPic: async () => fn('照片')(), focusChapter: fn(), followCulture: fn(), openCaseFile: async () => fn()(), openExhibit: async () => fn()() }); await settle();
   assert.equal(C.cultureProgress(), progress, '同一個物件'); assert.deepEqual(C.cultureLines(), [1]); assert.equal(await C.openLine('life'), true); assert.equal(await C.cardPic({}), '照片'); assert.deepEqual(warned, []);
   boom = true; for (let i = 0; i < 5; i++) for (const [name, none] of Object.entries(EMPTY)) assert.deepEqual(C[name]('x'), none, name);
   assert.equal(await C.openLine('life'), false); assert.equal(await C.cardPic({}), null); C.focusChapter('life'); C.followCulture(false); await C.openCaseFile('life'); await C.openExhibit();
