@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>野生動物預覽</title><style>body{margin:0}</style>
+<div id="stage" hidden></div>
+<script type="importmap">{"imports":{"three":"/tools/toy-actors/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+/* 調野生動物造型用。window.shoot(清單, 欄數, 寬, 高)；清單每一格是 { kinds: [{ k, x, z, yaw, s, pose }], view, bg } */
+import * as THREE from 'three';
+import { loadToyDetail, loadToyParts, toyLib } from '/src/actors/toy/parts.js'; import { ToyActor, BODIES } from '/src/actors/toy/actor.js'; import { heroLook } from '/src/actors/toy/looks.js';
+import { buildToyGeometry } from '/src/actors/toy/build.js'; import { ToySkeleton } from '/src/actors/toy/bones.js'; import { addToyLine, toyDepthMaterial, toyMaterial } from '/src/actors/toy/material.js';
+THREE.ColorManagement.legacyMode = false;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true }); r.outputEncoding = THREE.sRGBEncoding; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement);
+await loadToyParts('/src/actors/toy/toy-far.bin'); await loadToyDetail('/src/actors/toy/toy-near.bin');
+async function add(url, to) { const buf = await new Response((await fetch(url)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), b = new Uint8Array(buf, 4 + n), off = to.bytes.length, all = new Uint8Array(off + b.length); all.set(to.bytes); all.set(b, off); to.bytes = all; for (const [k, e] of Object.entries(h.parts)) { const q = { ...e }; for (const f of ['pos', 'nor', 'slot', 'kind', 'tint', 'ao', 'b0', 'b1', 'bw', 'idx']) q[f] += off; to.parts[k] = q; } }
+await add('/src/actors/toy/wild-far.bin', toyLib()); await add('/src/actors/toy/wild-near.bin', toyLib().near);
+const PIV = { heron: { head: [0, 0.465, 0.05] }, mongoose: { head: [0, 0.3, 0.28], tail1: [0, 0.26, -0.33] }, frog: { head: [0, 0.2, 0] }, eagle: { head: [0, 0.68, 0.02] }, muntjac: { head: [0, 0.7, 0.24], tail1: [0, 0.56, -0.32] }, magpie: { head: [0, 0.39, 0.1], tail1: [0, 0.23, -0.22] } };
+function wild({ k, x = 0, y = 0, z = 0, yaw = 0, s = 1, pose = {}, lod = 0 }) {
+  const g = new THREE.Group(), names = toyLib().bones, piv = PIV[k.replace('sing', '').replace('fly', '')] || {}, root = new THREE.Bone(); g.add(root); const B = {}; for (const n of Object.keys(piv)) { const b = B[n] = new THREE.Bone(); b.position.set(...piv[n]); if (pose[n]) b.rotation.set(...pose[n]); root.add(b); }
+  const pick = n => B[n] ? n : ['eyes', 'eyes2', 'mouth', 'mouth2', 'brows', 'hair'].includes(n) && B.head ? 'head' : null, list = names.map(n => pick(n) ? B[pick(n)] : root), inv = names.map(n => new THREE.Matrix4().makeTranslation(...(pick(n) ? piv[pick(n)].map(v => -v) : [0, 0, 0])));
+  const sk = new ToySkeleton(list, inv), m = new THREE.SkinnedMesh(buildToyGeometry({ parts: ['wild.' + k], palette: {} }, lod), toyMaterial()); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = toyDepthMaterial(); m.frustumCulled = false; g.add(m); m.updateMatrixWorld(); m.bind(sk, new THREE.Matrix4()); m.bindMode = 'attached'; addToyLine(m, sk).frustumCulled = false;
+  g.position.set(x, y, z); g.rotation.y = yaw; g.scale.setScalar(s); return g;
+}
+function hero({ x = 0, z = 0, yaw = 0 }) {
+  const g = new THREE.Group(), rig = new THREE.Group(), B = BODIES.player, J = {}; g.add(rig); const node = (a, b) => { const n = new THREE.Group(); n.position.set(a, b, 0); rig.add(n); return n; };
+  J.shL = node(-B.shoulder[0], B.shoulder[1]); J.shR = node(B.shoulder[0], B.shoulder[1]); J.hipL = node(-B.hip[0], B.hip[1]); J.hipR = node(B.hip[0], B.hip[1]); const head = node(0, 0.99), a = new ToyActor({ rig, joints: J, head, body: 'player', look: heroLook({}), seed: 0.3 }); a.useLod(0); J.shL.rotation.z = -0.13; J.shR.rotation.z = 0.13; a.blink = 2; for (let i = 0; i < 8; i++) a.update(0.016, { speed: 0 }); a.blink = 2; a.update(0.0001, { speed: 0 }); g.position.set(x, 0, z); g.rotation.y = yaw; return g;
+}
+window.shoot = (list, cols = 4, w = 400, h = 400) => {
+  const rows = Math.ceil(list.length / cols); r.setSize(w * cols, h * rows, false); r.setScissorTest(true); let n = 0;
+  for (const o of list) { const S = new THREE.Scene(); if (!o.clear) S.background = new THREE.Color(o.bg || '#bfe0f7'); S.add(new THREE.HemisphereLight('#9ac8ff', '#9aa884', 0.44)); const R = o.shadow || 1.7, sun = new THREE.DirectionalLight('#fff2d6', 1.28); sun.position.set(-3, 5.5, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, far: 20 }); sun.shadow.normalBias = 0.02; sun.shadow.bias = -0.0005; S.add(sun);
+    const gr = new THREE.Mesh(new THREE.CircleGeometry(9, 48), o.clear ? new THREE.ShadowMaterial({ opacity: 0.22, color: '#2a2c4a' }) : new THREE.MeshLambertMaterial({ color: o.ground || '#8fc36a' })); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; S.add(gr);
+    for (const q of o.kinds) S.add(q.k === 'hero' ? hero(q) : wild(q));
+    const v = { x: 0, y: 0.4, z: 0, span: 1.1, yaw: 0.5, pitch: 0.12, fov: 20, ...o.view }, cam = new THREE.PerspectiveCamera(v.fov, w / h, 0.1, 80), d = v.span / 2 / Math.tan(v.fov * Math.PI / 360); cam.position.set(v.x + Math.sin(v.yaw) * d * Math.cos(v.pitch), v.y + d * Math.sin(v.pitch), v.z + Math.cos(v.yaw) * d * Math.cos(v.pitch)); cam.lookAt(v.x, v.y, v.z);
+    const X = (n % cols) * w, Y = (rows - 1 - Math.floor(n / cols)) * h; r.setViewport(X, Y, w, h); r.setScissor(X, Y, w, h); r.setClearColor(0, 0); r.clear(); r.render(S, cam); n++; }
+};
+window.cv = r.domElement; window.ready = true;
+</script>
