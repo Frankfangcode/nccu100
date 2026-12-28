@@ -64,15 +64,19 @@ export function googleDialogs({ show, button, secondary, element, details, close
       const auth = authorize(clientId);
       const cancel = secondary('取消', close);
       show('等待 Google 授權', '請在 Google 視窗選擇帳號，授權後會先讀取存檔。', cancel);
+      let grant;
       try {
-        const { token, expiresAt } = await auth;
-        if (!cancel.isConnected) return;
-        show('正在讀取雲端存檔', '取得進度後，你可以決定要接著玩哪一份。', cancel);
-        const candidate = await cloud.inspect(createDrive(token), expiresAt);
-        if (cancel.isConnected) await choose(candidate, guestError);
+        grant = await auth;
       } catch (error) {
         if (cancel.isConnected) report(error, login);
+        return;
       }
+      if (!cancel.isConnected) return;
+      // 授權後讀取期間不提供取消。先解除讀取鎖，才能接續同帳號的自動比對。
+      const candidate = await pending('正在讀取雲端存檔',
+        () => cloud.inspect(createDrive(grant.token), grant.expiresAt),
+        '請稍候，讀取完成後就能選擇要繼續的進度。');
+      if (candidate) await choose(candidate, guestError);
     }, 'sv-google');
     signIn.disabled = true;
     const privacy = element('a', 'sv-privacy', '存檔與隱私權政策（另開分頁）');
