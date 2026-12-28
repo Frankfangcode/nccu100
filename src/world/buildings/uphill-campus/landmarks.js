@@ -62,7 +62,10 @@ function boxes(parent, name, material, parts) {
   parts.forEach(([x, y, z, w, h, d], i) => {
     o.position.set(x, y, z); o.scale.set(w, h, d); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix);
   });
-  mesh.name = name; parent.add(mesh); return mesh;
+  mesh.name = name; parent.add(mesh);
+  // 招牌、綠籬、玻璃是裝飾：不擋鏡頭，也不算屋頂（有頂的候車亭與遮雨棚照舊）。
+  if (/指路牌|站牌|綠籬|玻璃/.test(name)) mesh.userData.noOcc = true;
+  return mesh;
 }
 
 function placed(parent, name) {
@@ -117,10 +120,11 @@ export function createLandmarks() {
   boxes(canopy, '遮雨棚頂', canopyWhite, [[rx, top, rz, CANOPY.x1 - CANOPY.x0, 0.42, CANOPY.z1 - CANOPY.z0]]);
   boxes(canopy, '遮雨棚底板', canopyUnder, [[rx, top - 0.28, rz, CANOPY.x1 - CANOPY.x0 - 0.3, 0.16, CANOPY.z1 - CANOPY.z0 - 0.5]]);
   const signs = new THREE.Group(); signs.name = '指路牌'; root.add(signs);
+  // 牌柱同款，五根一次畫完。
+  boxes(signs, '指路牌柱', steel, landmarkSigns().map(s => [s.x, s.base + 1.1, s.z, 0.12, 2.2, 0.12]));
   for (const s of landmarkSigns()) {
     const g = new THREE.Group(); g.name = `指路牌：${s.anchor}`;
     g.position.set(s.x, s.base, s.z); g.rotation.y = s.yaw; signs.add(g);
-    boxes(g, '指路牌柱', steel, [[0, 1.1, 0, 0.12, 2.2, 0.12]]);
     boxes(g, '指路牌板', s.anchor === '九舍樓梯下' ? blue : signMaterial, [[0, 2.05, 0, s.width, s.height, 0.14]]);
   }
   return root;

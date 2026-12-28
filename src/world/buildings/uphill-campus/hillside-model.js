@@ -1,27 +1,27 @@
 /** 山坡的網格、坡道路面、欄杆與碰撞（純幾何，可在 Node 測試）。 */
 import * as THREE from 'three';
-import { ANCHORS, LAYOUT, R, STAIRS } from './layout.js';
-import { FOOT, FOOT_H, HILL_ROADS, HAIRPIN, HILL_GRID, ROAD_HALF, hillNode, hillVertex, hillRoadAt, inHill, projectLine, HILL_SIDE, STONE, stairJoints } from './hillside.js';
-import { heightAt, stairHeight } from './terrain.js';
+import { R, STAIRS } from './layout.js';
+import { FOOT, HILL_ROADS, PAD, HAIRPIN, HILL_GRID, ROAD_HALF, bankAt, hillNode, hillVertex, hillRoadAt, inHill, projectLine, HILL_SIDE, STONE, stairJoints } from './hillside.js';
+import { heightAt, landscapeAt, stairHeight } from './terrain.js';
+import { pointOn, roadById } from './roads.js';
+import { roadsideProps } from './road-model.js';
+import { GROVE_SHAPES, inGrove } from './groves.js';
+import { BANK, LAWN, NORTH_TOP, RING_S, SHOULDER, lawnField, northField } from './slopes.js';
 
-const ROAD_SIDES = [-ROAD_HALF, ROAD_HALF];
-
-function surface(positions) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.computeVertexNormals();
-  return g;
-}
+/** 草地、大草坪、坡腳青苔、林下。 */
+export const GRASS = '#76b34c', LAWN_GREEN = '#82c74a', MOSS = '#74805a', LITTER = '#5c9044';
 
 /** 草地網格：任一角落在山坡內就畫，範圍外的角落吸附到邊界線；整格都在路面下的格子省略。 */
 function grassGeometry() {
   const { x0, z0, step } = HILL_GRID, positions = [], normals = [], colors = [];
-  // 照片 9126 到 9132：擋土牆上方是一段灰色噴漿坡面，再往上才是草坡。
-  // 2026-11-06：原本 #b8b4a6 在卡通光階下被打成米白，像破圖，改深一階灰。
-  const grassColor = new THREE.Color('#8fca6c'), shotcrete = new THREE.Color('#99958b');
+  // 照片 9126 到 9132：擋土牆上方是一段噴漿坡面，再往上才是草坡。2026-12-28：依實拍坡面長滿青苔和樹，
+  // 改成灰綠色，並往上漸層成草地色，不再是一格一格的灰白鋸齒。
+  const open = new THREE.Color(GRASS), shade = new THREE.Color(LITTER), moss = new THREE.Color(MOSS), mixed = new THREE.Color();
   const tint = ([x, y, z]) => {
-    const d = projectLine(x, z, FOOT).d;
-    return d < 6 && y < FOOT_H + 4.2 && y > 0.05 ? shotcrete : grassColor;
+    const grassColor = inGrove(x, z) ? shade : open;
+    if (y < 0.05) return grassColor;
+    const d = projectLine(x, z, FOOT).d, t = Math.max(0, Math.min(1, (d - 2.5) / 6));
+    return mixed.copy(moss).lerp(grassColor, t * t * (3 - 2 * t));
   };
   // 法線取周圍網格點的坡度，草坡明暗連續，不會一格一格地深淺交錯。
   const normal = (a, b) => {
@@ -67,40 +67,84 @@ function underRoad(x, z) {
   return HILL_ROADS.some(r => projectLine(x, z, r.pts).d < ROAD_HALF - 0.5);
 }
 
-/** 沿路每公尺一段，路面橫向水平、縱向照坡度；只畫在山坡範圍內那幾段。 */
-function roadGeometry() {
-  const positions = [];
-  for (const road of HILL_ROADS) for (let i = 1; i < road.pts.length; i++) {
-    const a = road.pts[i - 1], b = road.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
-    const nx = -dz / l, nz = dx / l, n = Math.ceil(l / 2);
-    for (let k = 0; k < n; k++) {
-      const t0 = k / n, t1 = (k + 1) / n, mid = (t0 + t1) / 2;
-      if (!inHill(a[0] + dx * mid, a[1] + dz * mid)) continue;
-      const at = (t, o) => [a[0] + dx * t + nx * o, a[2] + (b[2] - a[2]) * t, a[1] + dz * t + nz * o];
-      const [l0, r0, l1, r1] = [at(t0, ROAD_SIDES[0]), at(t0, ROAD_SIDES[1]), at(t1, ROAD_SIDES[0]), at(t1, ROAD_SIDES[1])];
-      // 頂點順序讓法線朝上，從上方看得到路面。
-      positions.push(...l0, ...r1, ...l1, ...l0, ...r0, ...r1);
-    }
+/** 坡地三角形合成網格：同一個位置的頂點共用平均法線，明暗連續；tint 依頂點給顏色。 */
+function fieldGeometry(field, tint) {
+  const key = p => `${p[0].toFixed(2)},${p[2].toFixed(2)}`, normals = new Map(), n = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3();
+  for (const [a, b, c] of field.tris) {
+    u.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); v.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]); n.crossVectors(u, v);
+    for (const p of [a, b, c]) { const k = key(p), m = normals.get(k) ?? normals.set(k, new THREE.Vector3()).get(k); m.add(n); }
   }
-  const disc = (x, z, h, r, segments) => {
-    for (let k = 0; k < segments; k++) {
-      const a0 = k / segments * Math.PI * 2, a1 = (k + 1) / segments * Math.PI * 2;
-      // 外圈頂點取該處的路面高度，轉角路面順著兩段的坡度，不凸起也不凹陷。
-      // 多邊形外接圓形，邊緣中點也不比查詢半徑小；外圈高度在圓內取樣。
-      const R = r / Math.cos(Math.PI / segments);
-      const ring = t => { const px = x + Math.cos(t) * R, pz = z + Math.sin(t) * R;
-        return [px, hillRoadAt(x + Math.cos(t) * r * 0.999, z + Math.sin(t) * r * 0.999) ?? h, pz]; };
-      positions.push(x, h, z, ...ring(a1), ...ring(a0));
-    }
-  };
-  // 髮夾彎是整片圓形水平路面；其他轉角補一塊圓形路面，兩段路之間不露出草地缺口。
-  disc(HAIRPIN.x, HAIRPIN.z, HAIRPIN.h, HAIRPIN.r, 14);
-  for (const road of HILL_ROADS) road.pts.slice(1, -1).forEach(([x, z, h]) => { if (inHill(x, z)) disc(x, z, h, ROAD_HALF, 12); });
-  return surface(positions);
+  for (const m of normals.values()) m.normalize();
+  const pos = [], nor = [], col = [];
+  for (const t of field.tris) for (const p of t) { const m = normals.get(key(p)), c = tint(p); pos.push(...p); nor.push(m.x, m.y, m.z); col.push(c.r, c.g, c.b); }
+  return colored(pos, nor, col);
+}
+function colored(pos, nor, col) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+const ring = roadById('ring');
+/** 環山道沿線的草地條：里程 s0 到 s1、離中線 o 的幾排，高度由 height(里程點, 離中線) 給。 */
+function ringStrip(s0, s1, step, offsets, height, hex) {
+  const pos = [], nor = [], col = [], c = new THREE.Color(hex), n = Math.ceil((s1 - s0) / step), rows = [];
+  for (let i = 0; i <= n; i++) { const p = pointOn(ring, s0 + (s1 - s0) * i / n); rows.push(offsets.map(o => [p.x - p.uz * o, height(p, o), p.z + p.ux * o])); }
+  for (let i = 1; i <= n; i++) for (let j = 1; j < offsets.length; j++) {
+    const [a, b, d, e] = [rows[i - 1][j - 1], rows[i][j - 1], rows[i][j], rows[i - 1][j]];
+    // 由北往南排（offset 由負到正），俯視逆時針，法線朝上。
+    for (const p of [a, d, b, a, e, d]) { pos.push(...p); nor.push(0, 1, 0); col.push(c.r, c.g, c.b); }
+  }
+  return colored(pos, nor, col);
 }
 
+/** 交界線兩側各 0.4 公尺的草帶，低於地面 1.5 公分，只在小缺口處看得到；outer 是右手邊外側的高度（預設同高）。 */
+function seamStrip(line, outer = null) {
+  const pos = [], nor = [], col = [], c = new THREE.Color(GRASS);
+  for (let i = 1; i < line.length; i++) {
+    const [ax, az, ah] = line[i - 1], [bx, bz, bh] = line[i], l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l * 0.4, nz = (bx - ax) / l * 0.4;
+    const A = [ax + nx, (outer ?? ah) - 0.015, az + nz], B = [ax - nx, ah - 0.015, az - nz], C = [bx - nx, bh - 0.015, bz - nz], D = [bx + nx, (outer ?? bh) - 0.015, bz + nz];
+    for (const p of [A, C, B, A, D, C]) { pos.push(...p); nor.push(0, 1, 0); col.push(c.r, c.g, c.b); }
+  }
+  return colored(pos, nor, col);
+}
+
+/** 平台上林地範圍的深色草地：比平台高 1.2 公分、比路面低；山坡與草坪的林地直接用頂點色。 */
+function underwood() {
+  const pos = [], nor = [], col = [], c = new THREE.Color(LITTER);
+  for (const poly of GROVE_SHAPES) {
+    const h = platformAt(poly);
+    if (h === null) continue;
+    for (const f of THREE.ShapeUtils.triangulateShape(poly.map(([x, z]) => new THREE.Vector2(x, -z)), [])) for (const i of f) { pos.push(poly[i][0], h + 0.012, poly[i][1]); nor.push(0, 1, 0); col.push(c.r, c.g, c.b); }
+  }
+  for (let i = 0; i < pos.length; i += 9) {
+    const area = (pos[i + 3] - pos[i]) * (pos[i + 8] - pos[i + 2]) - (pos[i + 5] - pos[i + 2]) * (pos[i + 6] - pos[i]);
+    if (area > 0) for (let k = 0; k < 3; k++) [pos[i + 3 + k], pos[i + 6 + k]] = [pos[i + 6 + k], pos[i + 3 + k]];
+  }
+  return colored(pos, nor, col);
+}
+/** 整塊都在同一層平台上時回傳高度，跨到坡地回傳 null。 */
+function platformAt(poly) {
+  const hs = poly.map(([x, z]) => landscapeAt(x, z)?.kind === 'hillside' && !landscapeAt(x, z).road ? null : heightAt(x, z)).filter(h => h === null || [0, 12, 15].includes(h));
+  return hs.length && hs.every(h => h !== null && h === hs[0]) ? hs[0] : null;
+}
+
+/** 山坡、北坡、大草坪與環山二道牆頂的草地。 */
 export function hillsideGeometry() {
-  return { grass: [grassGeometry()], roads: [roadGeometry()] };
+  const lawn = new THREE.Color(LAWN_GREEN), grass = new THREE.Color(GRASS), litter = new THREE.Color(LITTER), mixed = new THREE.Color();
+  // 大草坪越靠丘頂越亮；北坡在樹下，用落葉較多的深一階草色。
+  const lawnTint = ([x, , z]) => inGrove(x, z) ? litter : mixed.copy(grass).lerp(lawn, Math.max(0, Math.min(1, 1.5 - 1.2 * Math.hypot((x - LAWN.x) / LAWN.rx, (z - LAWN.z) / LAWN.rz))));
+  const bank = ringStrip(BANK.from, BANK.to, 2.5, [-(BANK.face + BANK.reach), -(BANK.face + 2.4), -(BANK.face + 0.1)],
+    (p, o) => bankAt(p.x - p.uz * o, p.z + p.ux * o) ?? p.h - 0.4, LITTER);
+  const shoulder = ringStrip(RING_S.level2, RING_S.end, 5, [-(SHOULDER + 0.4), -ROAD_HALF + 0.1], p => p.h - 0.01, GRASS);
+  // 平台以 0.25 公尺小格建模，和斜的交界線之間有鋸齒小缺口；沿交界線鋪一條同色草帶蓋住。
+  const seams = [...PAD.map(line => line.map(([x, z]) => [x, z, 12])), [[-4.5, 51.3, 12], [-4.5, R.z1, 12]], NORTH_TOP].map(line => seamStrip(line));
+  // 坡腳牆南端矮到不長牆的那一段，和環山二道東段牆收掉之後：斜斜的草邊接起高低兩側。
+  const low = FOOT.findIndex(p => p[2] < 1);
+  seams.push(seamStrip(FOOT.slice(low), 0));
+  seams.push(ringStrip(RING_S.end - 30, RING_S.end, 3, [-(SHOULDER + 0.5), -(SHOULDER + 0.1), -ROAD_HALF], (p, o) => o < -ROAD_HALF - 0.1 ? 14.99 : p.h, GRASS));
+  return { grass: [grassGeometry(), fieldGeometry(lawnField, lawnTint), shoulder, fieldGeometry(northField, () => litter), bank, ...seams, underwood()] };
 }
 
 /** 偏移後的折線，回傳每公尺取樣點與該點地面高度。 */
@@ -125,14 +169,15 @@ function along(pts, offset, height, step = 2) {
  */
 export function hillRails() {
   const rails = [];
-  const west = HILL_ROADS.find(r => r.id === 'west');
-  const top = STAIRS.find(s => s.id === 'haohanpo');
-  const roadRail = along(west.pts, 3.3, (a, b, t) => a[2] + (b[2] - a[2]) * t);
+  const west = roadById('west');
+  const top = STAIRS.find(s => s.id === 'haohanpo'), from = west.at[4] + 1.5, count = Math.round((west.length - from) / 2);
+  // 五六舍往西下坡路的外側（右手邊），每兩公尺一段，沿圓弧走。
+  const roadRail = Array.from({ length: count + 1 }, (_, i) => { const p = pointOn(west, from + (west.length - from) * i / count); return { x: p.x - p.uz * 3.5, z: p.z + p.ux * 3.5, y: p.h }; });
   for (let i = 1; i < roadRail.length; i++) {
     const p = roadRail[i - 1], q = roadRail[i], m = { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 };
     // 好漢坡頂與髮夾彎留出路口。
     if (projectLine(m.x, m.z, top.path).d < top.width / 2 + 1) continue;
-    if (Math.hypot(m.x - HAIRPIN.x, m.z - HAIRPIN.z) < HAIRPIN.railR + 1) continue;
+    if (Math.hypot(m.x - HAIRPIN.x, m.z - HAIRPIN.z) < HAIRPIN.railR + 1.6) continue;
     rails.push({ a: p, b: q, color: '#c4cdcf', kind: 'road' });
   }
   for (const stair of STAIRS.filter(s => s.id === 'haohanpo' || s.id === 'haohanpo-east')) {
@@ -167,9 +212,9 @@ export function hillRails() {
  * 轉角補一塊方形平台；取代 0.25 公尺小格拼出的鋸齒邊。踏板往下延伸到兩側地面以下。
  * 回傳 { x, z, y（中心）, length（沿路線）, width, height, rot }。
  */
-export function stairBoxes() {
+export function stairBoxes(ids = Object.keys(HILL_SIDE)) {
   const boxes = [];
-  for (const stair of STAIRS.filter(s => HILL_SIDE[s.id])) {
+  for (const stair of STAIRS.filter(s => ids.includes(s.id))) {
     let base = 0;
     const lengths = stair.path.slice(1).map((b, i) => Math.hypot(b[0] - stair.path[i][0], b[1] - stair.path[i][1]));
     const total = lengths.reduce((a, b) => a + b, 0);
@@ -197,7 +242,7 @@ export function stairBoxes() {
     }
   }
   // 轉角平台：取兩段方向的角平分線擺正，高度取轉角處的踏面高度（stairJoints 與地面查詢共用）。
-  for (const j of stairJoints()) {
+  if (ids.includes('haohanpo')) for (const j of stairJoints()) {
     if (hillRoadAt(j.x, j.z) !== null) continue;
     const bottom = Math.min(j.h - 0.3, heightAt(j.x + j.uz * 2.2, j.z - j.ux * 2.2), heightAt(j.x - j.uz * 2.2, j.z + j.ux * 2.2)) - 0.3;
     boxes.push({ x: j.x, z: j.z, y: (j.h + bottom) / 2, length: j.size, width: j.size, height: j.h - bottom, rot: -Math.atan2(j.uz, j.ux) });
@@ -245,78 +290,46 @@ function beam(a, b, ya, yb, t) {
 }
 
 /**
- * 環山一道（第一層）的路面標線與路邊設施，依照片 9120、9125 到 9132：
- * 雙黃中線、白色邊線、紅色禁停線；外側（河岸側）路燈；銅像段外側護欄與黃色反光柱；擋土牆邊停一排車。
- * 三條路依行進方向排列，右手邊是外側（河岸），左手邊靠山。
+ * 環山道的路邊設施：路燈、反光柱、黃色欄杆（road-model.js），加上照片 9131、9132 擋土牆邊的路邊停車。
+ * 標線在 road-model.js 的 roadMarks()，跟路面沿同一條圓弧中線。
  */
-const RING = [881545320, 668072720, 261595331];
-function ringSegments() {
-  const segs = [];
-  for (const osm of RING) {
-    const pts = LAYOUT.roads.find(r => r.osm === osm).pts;
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      segs.push({ osm, i, a, b, l, ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l });
-    }
-  }
-  return segs;
-}
-const STATUE_AT = ANCHORS['蔣公銅像'];
-const inMap = (x, z) => x >= R.x0 + 1 && x <= R.x1 - 1 && z >= R.z0 + 1 && z <= R.z1 - 1;
-
 export function ringRoadProps() {
-  const parts = [], colliders = [];
-  const at = (g, t, off) => ({ x: g.a[0] + g.ux * t - g.uz * off, z: g.a[1] + g.uz * t + g.ux * off });
-  const strip = (g, off, width, color) => {
-    const p = at(g, 0, off), q = at(g, g.l, off), m = { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 };
-    if (!inMap(p.x, p.z) || !inMap(q.x, q.z)) return;
-    parts.push({ geometry: new THREE.BoxGeometry(g.l, 0.02, width).rotateY(-Math.atan2(g.uz, g.ux)).translate(m.x, 0.045, m.z), color });
-  };
-  for (const g of ringSegments()) {
-    strip(g, 0.13, 0.1, '#f2c230'); strip(g, -0.13, 0.1, '#f2c230');
-    strip(g, 2.55, 0.12, '#f4f4ee'); strip(g, -2.55, 0.12, '#f4f4ee');
-    strip(g, 2.85, 0.14, '#d65a4f'); strip(g, -2.85, 0.14, '#d65a4f');
-    // 外側路燈每 20 公尺一盞。
-    for (let t0 = 6; t0 < g.l; t0 += 20) {
-      // 2026-11-06：銅像圓環旁那盞會擋在銅像正面，順著路往前挪到 7 公尺外。
-      let t = t0;
-      while (t < g.l && Math.hypot(at(g, t, 4.2).x - STATUE_AT.x, at(g, t, 4.2).z - STATUE_AT.z) <= 7) t += 1;
-      const p = at(g, t, 4.2);
-      if (t >= g.l || !inMap(p.x, p.z)) continue;
-      parts.push({ geometry: new THREE.BoxGeometry(0.16, 5, 0.16).translate(p.x, 2.5, p.z), color: '#5d6470' });
-      const head = at(g, t, 3.4);
-      parts.push({ geometry: new THREE.BoxGeometry(0.5, 0.18, 0.32).rotateY(-Math.atan2(g.uz, g.ux)).translate(head.x, 4.95, head.z), color: '#fff1c4' });
-      colliders.push({ x: p.x, z: p.z, hx: 0.12, hz: 0.12, th: 0, kind: 'lamp' });
-    }
-    // 銅像段（668072720）外側人行道：黃色反光柱與金屬護欄（照片 9120、9125）。
-    if (g.osm === 668072720) {
-      for (let t = 2; t < g.l - 2; t += 1.8) {
-        const p = at(g, t, 3.3);
-        parts.push({ geometry: new THREE.BoxGeometry(0.14, 0.8, 0.14).translate(p.x, 0.4, p.z), color: k(t) });
-      }
-      const p = at(g, 1, 5.4), q = at(g, g.l - 1, 5.4);
-      for (const y of [0.5, 1]) parts.push({ geometry: beam({ x: p.x, z: p.z }, { x: q.x, z: q.z }, y, y, 0.05), color: '#c9b46a' });
-      for (let t = 1; t <= g.l - 1; t += 3) {
-        const c = at(g, t, 5.4);
-        parts.push({ geometry: new THREE.BoxGeometry(0.07, 1, 0.07).translate(c.x, 0.5, c.z), color: '#c9b46a' });
-      }
-      colliders.push({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, hx: Math.hypot(q.x - p.x, q.z - p.z) / 2, hz: 0.06,
-        th: -Math.atan2(q.z - p.z, q.x - p.x), kind: 'ring-rail' });
-    }
-    // 擋土牆邊的路邊停車（照片 9131、9132）：環山一道西段前兩段靠山側。
-    if (g.osm === 261595331 && g.i <= 2) {
-      const cars = ['#f2f2ee', '#3b3f46', '#c5c9cc', '#8a9096', '#f2f2ee'];
-      for (let t = 4, n = 0; t < g.l - 3 && n < cars.length; t += 6, n++) {
-        const p = at(g, t, -1.9), rot = -Math.atan2(g.uz, g.ux);
-        parts.push({ geometry: new THREE.BoxGeometry(4.2, 0.75, 1.8).rotateY(rot).translate(p.x, 0.55, p.z), color: cars[n] });
-        parts.push({ geometry: new THREE.BoxGeometry(2.2, 0.6, 1.6).rotateY(rot).translate(p.x, 1.2, p.z), color: '#2f3a48' });
-        colliders.push({ x: p.x, z: p.z, hx: 2.1, hz: 0.9, th: rot, kind: 'car' });
-      }
-    }
-  }
+  const { parts, colliders } = roadsideProps();
+  const cars = ['#f2f2ee', '#3b3f46', '#c5c9cc', '#8a9096', '#f2f2ee'], from = ring.at[12] + 9;
+  cars.forEach((color, n) => {
+    const p = pointOn(ring, from + n * 6), o = -1.95, x = p.x - p.uz * o, z = p.z + p.ux * o, rot = -Math.atan2(p.uz, p.ux);
+    parts.push({ geometry: new THREE.BoxGeometry(4.2, 0.75, 1.75).rotateY(rot).translate(x, 0.55, z), color });
+    parts.push({ geometry: new THREE.BoxGeometry(2.2, 0.6, 1.55).rotateY(rot).translate(x, 1.2, z), color: '#2f3a48' });
+    colliders.push({ x, z, hx: 2.1, hz: 0.88, th: rot, kind: 'car' });
+  });
   return { parts, colliders };
 }
-const k = t => Math.round(t / 1.8) % 2 ? '#f2c230' : '#f7d84a';
+
+/**
+ * 好漢坡下端穿過坡腳擋土牆的開口：自動牆在通路兩側各留 1.8 公尺，比踏板寬，會看到坡面底下的空洞。
+ * 沿坡腳線把踏板以外的部分補上牆面 [a, b, 高度]。
+ */
+export function footInfill() {
+  const stairs = STAIRS.filter(s => HILL_SIDE[s.id]).map(s => s.path), faces = [];
+  const [a, b] = [FOOT[0], FOOT[1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = s => [a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l];
+  let from = null;
+  for (let s = 0; s <= l + 0.05; s += 0.1) {
+    const p = at(Math.min(l, s)), d = Math.min(...stairs.map(path => projectLine(...p, path).d)), open = d > 1.55 && d < 2.6;
+    if (open) from ??= s;
+    if (from !== null && (!open || s + 0.1 > l)) { faces.push([at(from), at(s), Math.min(a[2], b[2])]); from = null; }
+  }
+  return faces;
+}
+
+/** 安九往十舍的樓梯兩側矮牆：頂面順著踏階，切進擋土牆的那一段高到第三層地面。每側幾個節點，畫面與碰撞共用。 */
+export function anjiuStairWalls() {
+  const stair = STAIRS.find(s => s.id === 'anjiu-east'), [a, b] = stair.path, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+  return [-1, 1].map(side => Array.from({ length: 9 }, (_, i) => {
+    const s = l * i / 8, x = a[0] + ux * s - uz * side * 1.37, z = a[1] + uz * s + ux * side * 1.37;
+    const ground = heightAt(x - uz * side * 0.7, z + ux * side * 0.7), step = stair.from + (stair.to - stair.from) * Math.min(1, s / 8);
+    return { x, z, low: 12, high: Math.max(step + 0.55, ground + 0.25) };
+  }));
+}
 
 /** 欄杆與髮夾彎黃黑路緣，交給 ramp-details 併入同一份有頂點顏色的設施網格。 */
 export function hillProps() {
@@ -331,14 +344,14 @@ export function hillProps() {
     // 頂面兩端各取自己的牆頂高度，底面埋到踏面下，相鄰兩塊接成一道連續斜牆。
     for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) > 0 ? (v.getX(i) < 0 ? top0 : top1) : low);
     g.computeVertexNormals();
-    parts.push({ geometry: g.rotateY(-Math.atan2(b.z - a.z, b.x - a.x)).translate((a.x + b.x) / 2, 0, (a.z + b.z) / 2), color: '#8f8a7a' });
+    parts.push({ geometry: g.rotateY(-Math.atan2(b.z - a.z, b.x - a.x)).translate((a.x + b.x) / 2, 0, (a.z + b.z) / 2), color: '#857b6c' });
   }
   parts.push(...ringRoadProps().parts);
   const [a0, a1] = HAIRPIN.arc, n = 16;
   for (let k = 0; k < n; k++) {
-    const t = a0 + (a1 - a0) * (k + 0.5) / n, len = (a1 - a0) / n * 6.55;
+    const t = a0 + (a1 - a0) * (k + 0.5) / n, len = (a1 - a0) / n * 6.62;
     parts.push({ geometry: new THREE.BoxGeometry(len, 0.25, 0.25).rotateY(-t - Math.PI / 2)
-      .translate(HAIRPIN.x + Math.cos(t) * 6.55, HAIRPIN.h + 0.125, HAIRPIN.z + Math.sin(t) * 6.55),
+      .translate(HAIRPIN.x + Math.cos(t) * 6.65, HAIRPIN.h + 0.125, HAIRPIN.z + Math.sin(t) * 6.65),
     color: k % 2 ? '#2b2b2b' : '#f2c230' });
   }
   return parts;
@@ -346,11 +359,12 @@ export function hillProps() {
 
 export function hillColliders() {
   const stone = stoneWalls().map(({ a, b }) => ({ a, b, kind: 'stone' }));
+  for (const side of anjiuStairWalls()) stone.push({ a: side[0], b: side.at(-1), kind: 'anjiu-wall' });
   const ring = ringRoadProps().colliders.map(c => ({ kind: 'hill-rail', rail: c.kind, obb: true, cx: c.x, cz: c.z, hx: c.hx, hz: c.hz,
     th: c.th, cs: Math.cos(c.th), sn: Math.sin(c.th) }));
   return [...ring, ...[...hillRails(), ...stone].map(({ a, b, kind }) => {
     const th = -Math.atan2(b.z - a.z, b.x - a.x);
     return { kind: 'hill-rail', rail: kind, obb: true, cx: (a.x + b.x) / 2, cz: (a.z + b.z) / 2,
-      hx: Math.hypot(b.x - a.x, b.z - a.z) / 2, hz: kind === 'stone' ? 0.25 : 0.06, th, cs: Math.cos(th), sn: Math.sin(th) };
+      hx: Math.hypot(b.x - a.x, b.z - a.z) / 2, hz: kind === 'stone' ? 0.25 : kind === 'anjiu-wall' ? 0.2 : 0.06, th, cs: Math.cos(th), sn: Math.sin(th) };
   })];
 }

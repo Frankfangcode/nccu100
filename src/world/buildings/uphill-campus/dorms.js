@@ -8,9 +8,10 @@ import { scene } from '../../../core/engine.js';
 import { colliders, obbC } from '../../../core/collision.js';
 import { BOX, GRAD, basic, block, canvasTex, mk, toon } from '../../../render/kit.js';
 import { heightAt } from './terrain.js';
-import { beds, trees, car, mergeStatic } from './shanju.js';
+import { beds, car, mergeStatic, openBox } from './shanju.js';
+import { ASPHALT } from './road-model.js';
 import { BASE, TOP, FLOOR, FLOORS, dormFaces, ledges, acUnits, pipes, STAIR_TOWERS, TOWER_TOP, LOBBY,
-  PAVED, STALLS, CARS, TANKS, LAMPS, SLOW_SIGN, bedRects, treeSpots, dormColliders, dormRoofs } from './dorms-model.js';
+  PAVED, STALLS, CARS, TANKS, LAMPS, SLOW_SIGN, bedRects, dormColliders, dormRoofs } from './dorms-model.js';
 
 const CONCRETE = '#d4ccbf', SLAB = '#c1b8a9', BRICK = '#86584f', PIPE_RUST = '#b0744a';
 
@@ -128,7 +129,7 @@ function roofs() {
 
 /** 冷氣：同一個方塊實例化，正面貼散熱扇圖。 */
 function acs() {
-  const list = acUnits(), m = new THREE.InstancedMesh(BOX, mat('acFront'), list.length), o = new THREE.Object3D();
+  const list = acUnits(), m = new THREE.InstancedMesh(openBox('down', 'back'), mat('acFront'), list.length), o = new THREE.Object3D();
   list.forEach(({ x, y, z, yaw }, i) => { o.position.set(x, y, z); o.rotation.set(0, yaw, 0); o.scale.set(0.82, 0.56, 0.32); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
   m.name = '宿舍冷氣'; m.userData.noOcc = true; scene.add(m);
 }
@@ -162,7 +163,7 @@ function wallLamp(x, y, z, n) {
 /* ---------- 地面：柏油、標線、停車格 ---------- */
 function paving() {
   for (const { name, rect: [x0, z0, x1, z1] } of PAVED) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), toon('#6f7278'));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), toon(ASPHALT));
     m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, BASE + 0.03, (z0 + z1) / 2); m.name = name; scene.add(m);
   }
   const line = (w, d, x, z, c = '#f1f1ec') => {
@@ -219,7 +220,6 @@ export function buildDorms() {
   beds(bedRects().filter(([x0, z0, x1, z1]) => [[x0, z0], [x1, z1], [x0, z1], [x1, z0]].every(p => Math.abs(heightAt(...p) - BASE) < 0.3))
     .map(r => [...r, Math.round((r[2] - r[0]) * (r[3] - r[1]) * 0.9)]));
   for (const [x, z, color, suv, cover] of CARS) car(x, z, color, suv, cover);
-  trees(treeSpots());
   for (const c of dormColliders()) obbC(c.cx, c.cz, c.hx, c.hz, c.th);
   added = colliders.length - start;
   mergeStatic(scene.children.slice(first), '五六七八舍一帶合併');

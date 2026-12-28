@@ -1,6 +1,7 @@
 /** 依 2026-10-20 的 9033、9034、9028 照片建立坡道東側步道與草坡。 */
 import * as THREE from 'three';
 import { LAYOUT, RAMPS, STAIRS } from './layout.js';
+import { roadById } from './roads.js';
 import { CURB, heightAt, landscapeAt, pointInPoly, projectToPath, rampHeight, stairHeight } from './terrain.js';
 import { PLAZA } from './layout.js';
 import { hillProps } from './hillside-model.js';
@@ -23,14 +24,14 @@ export function rampProps() {
   const parts=[], ramp=RAMPS[0],jiu=STAIRS.find(s=>s.id==='jiu-plaza');
   const add=(name,kind,x,z,w,h,d,th,base,color,shape='box')=>parts.push({name,kind,x,z,w,h,d,th,base,color,shape});
   // 照片 9027：坡頂以東到九舍 D 區西端的平路，西側護欄照坡道段的間距延續一段。
-  const road=LAYOUT.roads.find(r=>r.osm===510811176);
-  const top=road.pts.findIndex(([x,z])=>x===ramp.path.at(-1)[0]&&z===ramp.path.at(-1)[1]);
-  const path=[...ramp.path,road.pts[top+1]];
+  const next=roadById('upper').line.find(p=>p.s>7);
+  const path=[...ramp.path,[next.x,next.z]];
   for(let i=1;i<path.length;i++) {
     const a=path[i-1],b=path[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
     for(let s=i===ramp.path.length?2:1;s<length;s+=2) {
-      if(i===1 && s<2) continue;
+      // 路口圓弧收完才開始放護欄。
+      if(i===1 && s<4) continue;
       const x=a[0]+ux*s+uz*2.7,z=a[1]+uz*s-ux*2.7;
       // 好漢坡支線接入道路處保留整個入口。
       if(STAIRS.some(stair=>projectToPath(x,z,stair.path).distance<(stair.width/2+1.1)**2)) continue;
@@ -83,15 +84,18 @@ export function eastOffset(o) {
 /** 欄杆分段落在步道外緣，樓梯全寬加角色半徑保留缺口。 */
 /** 坡頂圍籬離坡道中線的距離：照片 9032 圍籬立在草坡頂（接近第三層高度）、樓梯東側。 */
 export const SLOPE_FENCE = 10;
+/** 坡道起點到路口圓弧收完的距離：人行道、路緣石、禁停線與欄杆都從這裡開始。 */
+export const JUNCTION = 2.6;
 
 export function rampRails(offset=4.2) {
-  // 沿斜接偏移線取段：轉角內側兩段欄杆正好相接，不交疊成兩排。
+  // 沿斜接偏移線取段：轉角內側兩段欄杆正好相接，不交疊成兩排。坡道起點 2.6 公尺內是路口，不放欄杆。
   const line = eastOffset(offset), result = [];
   for (let i=1;i<line.length;i++) {
     const a=line[i-1], b=line[i], n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.5));
     const at=f=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
     for(let j=0;j<n;j++) {
       const start=at(j/n),end=at((j+1)/n),mid=start.map((v,k)=>(v+end[k])/2);
+      if(i===1&&RAMPS[0].path[0][1]-mid[1]<JUNCTION) continue;
       // 坡頂圍籬可貼著樓梯側牆外立，路邊欄杆則在樓梯口前留出 1.8 公尺讓人走。
       if(STAIRS.some(stair=>projectToPath(...mid,stair.path).distance <= (stair.width/2+(offset>4.5?0.6:1.8))**2)) continue;
       // 坡頂接上紅磚廣場後改為平地，欄杆與圍籬到此為止。
@@ -187,6 +191,7 @@ export function addRampDetails(group, rects, {addMerged,TOP,BOX,grass,edgeMateri
     const a0=curbLine[i-1],b0=curbLine[i],n=Math.ceil(Math.hypot(b0[0]-a0[0],b0[1]-a0[1])/0.5);
     for(let j=0;j<n;j++) {
       const p0=[a0[0]+(b0[0]-a0[0])*j/n,a0[1]+(b0[1]-a0[1])*j/n],p1=[a0[0]+(b0[0]-a0[0])*(j+1)/n,a0[1]+(b0[1]-a0[1])*(j+1)/n];
+      if(i===1&&RAMPS[0].path[0][1]-(p0[1]+p1[1])/2<JUNCTION)continue;
       if(STAIRS.some(st=>projectToPath((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,st.path).distance<=(st.width/2)**2))continue;
       const road=p=>rampHeight(RAMPS[0],projectToPath(...p,RAMPS[0].path).s)+0.01;
       quad([[p0[0],road(p0),p0[1]],[p1[0],road(p1),p1[1]],[p1[0],road(p1)+CURB+0.01,p1[1]],[p0[0],road(p0)+CURB+0.01,p0[1]]],curb);
@@ -202,7 +207,7 @@ export function addRampDetails(group, rects, {addMerged,TOP,BOX,grass,edgeMateri
     for(let i=1;i<inner.length;i++) {
       const n=Math.max(1,Math.ceil(Math.hypot(inner[i][0]-inner[i-1][0],inner[i][1]-inner[i-1][1])/0.5));
       const at=(l,f)=>[l[i-1][0]+(l[i][0]-l[i-1][0])*f,l[i-1][1]+(l[i][1]-l[i-1][1])*f];
-      for(let j=0;j<n;j++) quad([at(inner,j/n),at(inner,(j+1)/n),at(outer,(j+1)/n),at(outer,j/n)].map(road),pieces);
+      for(let j=0;j<n;j++) if(i>1||RAMPS[0].path[0][1]-at(inner,(j+0.5)/n)[1]>=JUNCTION) quad([at(inner,j/n),at(inner,(j+1)/n),at(outer,(j+1)/n),at(outer,j/n)].map(road),pieces);
     }
   };
   strip(2.85,0.08,lines);

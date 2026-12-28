@@ -29,7 +29,10 @@ test('A4-1 全圖由明確分區覆蓋，平台查詢遵守原分區與補區優
   assert.equal(terrain.platformLevel(115, 80), 'L3');
   // 此補區位在 L3 西側，核可輪廓仍指定為 L1，不能再用最近分區猜高度。
   assert.equal(terrain.regionAt(-5, -55), null);
-  assert.equal(terrain.heightAt(-5, -55), 0);
+  assert.equal(terrain.platformLevel(-5, -55), 'L1');
+  // 2026-12-28 起這裡由 slopes.js 的北坡接手：原本 15 公尺的直牆改成樹林陡坡，高度介於環山一道和九舍之間。
+  assert.ok(terrain.heightAt(-5, -55) > 10 && terrain.heightAt(-5, -55) <= 15);
+  assert.equal(terrain.heightAt(-5, -72), 0, '環山一道路邊仍在第一層');
   assert.ok(Number.isFinite(terrain.heightAt(150, 150)));
 });
 

@@ -6,8 +6,8 @@
  */
 import * as THREE from 'three';
 import { scene } from '../../../core/engine.js';
-import { BOX, GRAD, block, canvasTex, toon } from '../../../render/kit.js';
-import { mergeStatic } from './shanju.js';
+import { GRAD, block, canvasTex, toon } from '../../../render/kit.js';
+import { mergeStatic, openBox } from './shanju.js';
 import { DORM9, LOBBY_TOP, dorm9Faces, dorm9Ledges, dorm9AcUnits, dorm9Roofs } from './dorm9-model.js';
 
 const TILE = '#cdb2a8', GROUT = '#b3978d', LINTEL = '#6f625f', CAP = '#5a4038';
@@ -73,7 +73,7 @@ function walls() {
 
 /** 冷氣：同一個方塊實例化，正面貼散熱扇圖。 */
 function acs() {
-  const list = dorm9AcUnits(), m = new THREE.InstancedMesh(BOX, mat('acFront'), list.length), o = new THREE.Object3D();
+  const list = dorm9AcUnits(), m = new THREE.InstancedMesh(openBox('down', 'back'), mat('acFront'), list.length), o = new THREE.Object3D();
   list.forEach(({ x, y, z, yaw }, i) => { o.position.set(x, y, z); o.rotation.set(0, yaw, 0); o.scale.set(0.72, 0.5, 0.32); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
   m.name = '九舍冷氣'; m.userData.noOcc = true; scene.add(m);
 }

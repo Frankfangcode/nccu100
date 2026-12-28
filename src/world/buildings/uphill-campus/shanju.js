@@ -11,12 +11,12 @@
  */
 import * as THREE from 'three';
 import { scene } from '../../../core/engine.js';
-import { colliders, boxC, circC } from '../../../core/collision.js';
-import { tree, FOLIAGE } from '../../vegetation.js';
+import { colliders, boxC } from '../../../core/collision.js';
 import { BOX, GRAD, basic, block, canvasTex, mk, toon } from '../../../render/kit.js';
 import { mergeBufferGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LAYOUT, SHANJU } from './layout.js';
 import { heightAt } from './terrain.js';
+import { ASPHALT, LOT } from './road-model.js';
 
 const S = SHANJU, Y0 = S.base, YU = S.base + S.ground, TOP = YU + S.floors * S.floorH;
 const TILE = '#efd5c9', GROUT = '#d9bcb0', HOOD = '#7d6f72', GLASS = '#6b808d', FRAME = '#f4f2ec';
@@ -232,7 +232,7 @@ function acUnits() {
   }
   const inst = new THREE.InstancedMesh(BOX, [side, side, side, side, front, side], spots.length), o = new THREE.Object3D();
   spots.forEach(([x, y, z, r], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.scale.set(0.72, 0.5, 0.32); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); });
-  inst.name = '山居冷氣'; scene.add(inst);
+  inst.name = '山居冷氣'; inst.userData.noOcc = true; scene.add(inst);
 }
 
 /* ---------- 安九食堂立面 ---------- */
@@ -323,10 +323,9 @@ function anjiu() {
 
 /* ---------- 六舍、七八舍立面（米灰混凝土，和山居不同） ---------- */
 /* ---------- 停車場、標線、車 ---------- */
-const LOT = [[-9, 4], [-0.4, 4.4], [-0.4, 6.05], [8.8, 6.05], [16, 3.6], [21, 4], [22, 18.5], [-6, 18.5], [-9, 14]];
 function parking() {
   const shape = new THREE.Shape(LOT.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const lot = new THREE.Mesh(new THREE.ShapeGeometry(shape), toon('#6e7177'));
+  const lot = new THREE.Mesh(new THREE.ShapeGeometry(shape), toon(ASPHALT));
   lot.rotation.x = -Math.PI / 2; lot.position.y = Y0 + 0.025; lot.name = '山居停車場'; scene.add(lot);
   const line = (w, d, x, z, c = '#f1f1ec') => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), toon(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, Y0 + 0.036, z); scene.add(m);
@@ -357,8 +356,19 @@ export function car(x, z, color, suv, cover) {
 
 /* ---------- 植栽：朱蕉、姑婆芋、灌木、竹林、大樹、路燈 ---------- */
 // 朱蕉葉片的錐底朝下藏在葉叢裡看不到，不封底省一半三角形。
-const LEAF = new THREE.ConeGeometry(0.22, 1, 4, 1, true), BUSH = new THREE.IcosahedronGeometry(1, 0);
+// 圓錐尖端每邊各有一個壓扁的三角形，畫面上看不到，也一起拿掉。
+const LEAF = leafCone(), BUSH = new THREE.IcosahedronGeometry(1, 0);
 const CULM = new THREE.CylinderGeometry(0.06, 0.08, 1, 5);
+function leafCone() {
+  const g = new THREE.ConeGeometry(0.22, 1, 4, 1, true).toNonIndexed(), p = g.attributes.position, keep = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a);
+    if (b.cross(c).length() > 1e-6) keep.push(i, i + 1, i + 2);
+  }
+  const out = new THREE.BufferGeometry();
+  for (const [name, attr] of Object.entries(g.attributes)) out.setAttribute(name, new THREE.Float32BufferAttribute(keep.flatMap(i => Array.from({ length: attr.itemSize }, (_, k) => attr.array[i * attr.itemSize + k])), attr.itemSize));
+  return out;
+}
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function instanced(geo, list, name) {
   const m = new THREE.InstancedMesh(geo, new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: GRAD }), list.length), o = new THREE.Object3D(), c = new THREE.Color();
@@ -400,15 +410,6 @@ function bamboo(x0, z0, x1, z1, n) {
   instanced(CULM, culms, '竹竿'); instanced(BUSH, tufts, '竹葉');
   boxC(x0, x1, z0, z1);
 }
-/** 共用樹先建在遠處再搬到地形高度，碰撞改在正確位置重新登記。 */
-export function trees(list) {
-  for (const [x, z, s] of list) {
-    const n = scene.children.length, c = colliders.length, f = FOLIAGE.length;
-    tree(1000, 1000, s);
-    for (const o of scene.children.slice(n)) { o.position.x += x - 1000; o.position.z += z - 1000; o.position.y += heightAt(x, z); }
-    colliders.splice(c); FOLIAGE.splice(f); circC(x, z, 0.4 * s);
-  }
-}
 const POLE = new THREE.CylinderGeometry(0.07, 0.09, 1, 8);
 /** 停車場邊與分岔口的彎臂路燈（安九前的雙頭路燈在 anjiu()）。 */
 function lamps() {
@@ -420,6 +421,20 @@ function lamps() {
     block(x + dir * 1.15, Y0 + 5.88, z, 0.36, 0.03, 0.2, bulb);
   }
   boxC(-8.8, -8.4, 18.6, 19); boxC(22.4, 22.8, 11.8, 12.2);
+}
+
+/** 方塊去掉看不到的面：down 是底面、back 是背面（-z）、ends 是左右兩端。 */
+export function openBox(...drop) {
+  const g = BOX.toNonIndexed(), n = g.attributes.normal, keep = [];
+  for (let i = 0; i < n.count; i += 3) {
+    if (drop.includes('down') && n.getY(i) < -0.5) continue;
+    if (drop.includes('back') && n.getZ(i) < -0.5) continue;
+    if (drop.includes('ends') && Math.abs(n.getX(i)) > 0.5) continue;
+    keep.push(i, i + 1, i + 2);
+  }
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) out.setAttribute(name, new THREE.Float32BufferAttribute(keep.flatMap(i => Array.from({ length: a.itemSize }, (_, k) => a.array[i * a.itemSize + k])), a.itemSize));
+  return out;
 }
 
 /**
@@ -439,8 +454,13 @@ export function mergeStatic(objects, name = '山居一帶合併') {
       if (plain) {
         const key = material.type + '/' + material.side;
         if (!palettes.has(key)) { const p = material.clone(); p.color.set('#ffffff'); p.vertexColors = true; palettes.set(key, p); }
-        const c = new Float32Array(g.attributes.position.count * 3);
-        for (let i = 0; i < c.length; i += 3) material.color.toArray(c, i);
+        // 本來就有頂點色的零件（例如共用樹冠）要保留頂點色再乘上底色；
+        // 直接蓋成底色會讓所有樹冠變成米白色（v2.30 以前的宿舍區就是這樣）。
+        const own = material.vertexColors ? g.attributes.color : null, c = new Float32Array(g.attributes.position.count * 3);
+        for (let i = 0; i < c.length; i += 3) {
+          material.color.toArray(c, i);
+          if (own) { c[i] *= own.getX(i / 3); c[i + 1] *= own.getY(i / 3); c[i + 2] *= own.getZ(i / 3); }
+        }
         g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
         material = palettes.get(key);
       }
@@ -450,11 +470,12 @@ export function mergeStatic(objects, name = '山居一帶合併') {
     });
     scene.remove(root);
   }
+  const made = [];
   for (const [material, parts] of groups) {
     const mesh = new THREE.Mesh(mergeBufferGeometries(parts), material);
-    mesh.name = name; scene.add(mesh); parts.forEach(g => g.dispose());
+    mesh.name = name; scene.add(mesh); made.push(mesh); parts.forEach(g => g.dispose());
   }
-  return keep.length + groups.size;
+  return [...keep, ...made];
 }
 
 let added = 0;
@@ -475,8 +496,6 @@ export function buildShanju() {
     [18, 0.3, 30, 1.2, 16],
   ]);
   bamboo(3, 20.4, 15, 24, 40);
-  trees([[-2, -9, 1.2], [-2.2, -3, 1.1], [-1.8, 2.6, 1], [-4, 21.5, 1.3], [17.5, 21.6, 1.4], [21, 22, 1.2],
-    [24.5, 10.6, 1.3], [31, 10.8, 1.4], [37.5, 10.6, 1.3], [44, 10.4, 1.4], [49.5, 10, 1.2], [20.5, 0.8, 1], [27, 0.7, 1.1], [-11.5, 12.6, 1.2]]);
   lamps();
   added = colliders.length - start;
   mergeStatic(scene.children.slice(first));

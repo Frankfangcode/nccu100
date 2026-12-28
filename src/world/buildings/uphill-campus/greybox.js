@@ -2,14 +2,18 @@
 import * as THREE from 'three';
 import { mergeBufferGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { R, LEVELS, STAIRS, RAMPS, LAYOUT, FLOOR_H, REGIONS, FILL_REGIONS, BRIDGES, BUILDING_FLOORS, LOBBY, PLAZA, SHANJU, ZQ10, footprintOf } from './layout.js';
-import { heightAt, platformLevel, wallSegments, projectToPath, rampHeight, landscapeAt } from './terrain.js';
+import { heightAt, platformLevel, wallSegments, landscapeAt } from './terrain.js';
 import { addRampDetails, rampDetailColliders } from './ramp-details.js';
 import { addLobbyExterior } from './lobby-exterior.js';
 import { addCourtyard, courtyardColliders, dTowerGeometries } from './courtyard.js';
 import {createLobby,lobbyColliders} from './lobby.js';
 import { zq10Colliders, deckGeometry } from './zq10-model.js';
 import { HILL_ZONE, HILL_SIDE } from './hillside.js';
-import { hillsideGeometry, hillColliders, stairBoxes } from './hillside-model.js';
+import { GRASS, hillsideGeometry, hillColliders, stairBoxes } from './hillside-model.js';
+import { ASPHALT, roadMarks, roadSurfaces, slowWords, walkGeometry } from './road-model.js';
+import { LAWN_ZONE, NORTH_ZONE } from './slopes.js';
+import { bankColliders, bankWallGeometry, wallGeometry } from './wall-model.js';
+import { plantColliders } from './trees.js';
 
 const CELL = 0.25;
 /** 每兩根木樁之間兩條橫木，跨懸崖時留空。 */
@@ -35,73 +39,39 @@ TOP.setAttribute('position', new THREE.Float32BufferAttribute([
 ], 3));
 TOP.computeVertexNormals();
 const BOX = new THREE.BoxGeometry(1, 1, 1);
-const SIDES = new THREE.BufferGeometry();
-const boxFaces = BOX.toNonIndexed(), boxVertices = boxFaces.attributes.position;
-const sideVertices = [];
-for (let i = 0; i < boxVertices.count; i++) {
-  if (boxFaces.attributes.normal.getY(i) !== 0) continue;
-  sideVertices.push(boxVertices.getX(i), boxVertices.getY(i), boxVertices.getZ(i));
+/** 踏階方塊：底面埋在地裡，不畫。 */
+const STEP = bottomless(BOX);
+function bottomless(box) {
+  const g = box.toNonIndexed(), n = g.attributes.normal, keep = [];
+  for (let i = 0; i < n.count; i += 3) if (n.getY(i) > -0.5) keep.push(i, i + 1, i + 2);
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) out.setAttribute(name, new THREE.Float32BufferAttribute(keep.flatMap(i => Array.from({ length: a.itemSize }, (_, k) => a.array[i * a.itemSize + k])), a.itemSize));
+  return out;
 }
-SIDES.setAttribute('position', new THREE.Float32BufferAttribute(sideVertices, 3));
-SIDES.computeVertexNormals();
-boxFaces.dispose();
-const grass = new THREE.MeshToonMaterial({ color: '#8fca6c' });
+const grass = new THREE.MeshToonMaterial({ color: GRASS });
 const groundMaterial = new THREE.MeshToonMaterial({ vertexColors: true });
-const concrete = new THREE.MeshToonMaterial({ color: '#c9b98f' });
+// 照實拍好漢坡：深灰水泥踏階，不是米黃色。
+const concrete = new THREE.MeshToonMaterial({ color: '#a29d90' });
 const buildingMaterial = new THREE.MeshToonMaterial({ color: '#d8d4cc' });
 const wallMaterial = new THREE.MeshToonMaterial({ color: '#a9a49a' });
+const retaining = new THREE.MeshToonMaterial({ vertexColors: true });
 const edgeMaterial = new THREE.MeshBasicMaterial({ color: '#2a2c4a', side: THREE.BackSide });
-const roadMaterial = new THREE.MeshToonMaterial({ color: '#6e7177' });
+const roadMaterial = new THREE.MeshToonMaterial({ color: ASPHALT });
+const paintMaterial = new THREE.MeshToonMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
 
-/** 道路按四分之一公尺取樣，跨越懸崖或大台階的小格留空，不接出垂直路面。 */
-function addRoads(group) {
-  const cells = new Map();
-  for (const road of LAYOUT.roads) for (let i = 1; i < road.pts.length; i++) {
-    const [ax, az] = road.pts[i - 1], [bx, bz] = road.pts[i];
-    const dx = bx - ax, dz = bz - az, squared = dx * dx + dz * dz;
-    if (!squared) continue;
-    const x0 = Math.max(R.x0, Math.floor((Math.min(ax, bx) - 3) / CELL) * CELL);
-    const x1 = Math.min(R.x1, Math.max(ax, bx) + 3);
-    const z0 = Math.max(R.z0, Math.floor((Math.min(az, bz) - 3) / CELL) * CELL);
-    const z1 = Math.min(R.z1, Math.max(az, bz) + 3);
-    for (let z = z0; z < z1; z += CELL) for (let x = x0; x < x1; x += CELL) {
-      const cx = x + CELL / 2, cz = z + CELL / 2;
-      const t = Math.max(0, Math.min(1, ((cx - ax) * dx + (cz - az) * dz) / squared));
-      if ((cx - ax - t * dx) ** 2 + (cz - az - t * dz) ** 2 > 9) continue;
-      if (RAMPS.some(ramp => projectToPath(cx, cz, ramp.path).distance <= (ramp.width / 2) ** 2)) continue;
-      // 山坡上的道路由 hillside-model.js 沿坡度鋪成整條路面。
-      if (landscapeAt(cx, cz)?.kind === 'hillside') continue;
-      const key = `${x},${z}`;
-      if (cells.has(key)) continue;
-      const h = heightAt(cx, cz);
-      if ([[0.001, 0.001], [CELL - 0.001, 0.001], [0.001, CELL - 0.001], [CELL - 0.001, CELL - 0.001]]
-        .some(([ox, oz]) => Math.abs(heightAt(x + ox, z + oz) - h) > 0.051)) continue;
-      cells.set(key, { x, z, h });
-    }
-  }
-  const geometries = [];
-  for (let z = R.z0; z < R.z1; z += CELL) {
-    let start = null, h = 0;
-    for (let x = R.x0; x <= R.x1; x += CELL) {
-      const cell = cells.get(`${x},${z}`);
-      if (start !== null && (!cell || Math.abs(cell.h - h) > 1e-8)) {
-        geometries.push(TOP.clone().scale(x - start, 1, CELL).translate((x + start) / 2, h + 0.03, z + CELL / 2));
-        start = null;
-      }
-      if (cell && start === null) { start = x; h = cell.h; }
-    }
-  }
-  // 核可柏油路中線保留完整水平窄帶，補足階梯與坡道挖槽邊緣的小格。
-  for (const road of LAYOUT.roads.filter(r => [510739837,1313447898,1313447899].includes(r.osm))) {
-    // 五六舍之間往西從 x = -47 開始下坡，水平窄帶只鋪到坡頂。
-    const points = road.osm === 1313447899 ? road.pts.slice(-2) : road.osm === 510739837 ? [road.pts[0], [-47, -8]] : road.pts;
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1], b = points[i], dx = b[0] - a[0], dz = b[1] - a[1];
-      geometries.push(TOP.clone().scale(Math.hypot(dx, dz), 1, 1.6)
-        .rotateY(-Math.atan2(dz, dx)).translate((a[0]+b[0])/2, 12.03, (a[1]+b[1])/2));
-    }
-  }
-  addMerged(group, '道路', geometries, roadMaterial);
+/**
+ * 路面、路緣、標線與人行道（road-model.js）。2026-12-28：原本用 0.25 公尺小方格拼，邊緣是鋸齒；改成沿圓弧中線的整條路面。
+ * userData.layer 是合批後的網格名稱：地圖與遠景工具用名字找得到，屋頂掃描與鏡頭遮擋略過（noOcc）。
+ */
+function addRoads(group, surfaces) {
+  addMerged(group, '道路', [surfaces.flat], roadMaterial).userData.layer = '環山道路';
+  const { marks, gutters } = roadMarks();
+  addMerged(group, '路緣與人行道', [gutters, walkGeometry()], groundMaterial).userData.layer = '環山道路';
+  const lines = addMerged(group, '道路標線', [marks], paintMaterial);
+  // 「慢」字的貼圖由 map.js 進場時畫上，Node 測試只看幾何。
+  const words = new THREE.Mesh(slowWords(), new THREE.MeshBasicMaterial({ color: '#f4f4ee', transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  words.name = '路面慢字'; group.add(words);
+  for (const m of [lines, words]) m.userData.noOcc = true;
 }
 
 function addMerged(group, name, geometries, material) {
@@ -169,37 +139,6 @@ function clipBuilding(pts, cutZ, north) {
   return result;
 }
 
-/** 斜坡牆用共用接點連成封閉牆帶，內部取樣處不產生端蓋或描邊。 */
-function rampWallGeometry(segments, outline = 0) {
-  const nodes = [{ p: segments[0].a, low: segments[0].lowA, high: segments[0].highA },
-    ...segments.map(s => ({ p: s.b, low: s.lowB, high: s.highB }))];
-  const vertices = [], indices = [];
-  const normals = segments.map(s => {
-    const dx = s.b[0]-s.a[0], dz = s.b[1]-s.a[1], length = Math.hypot(dx,dz);
-    return [-dz/length,dx/length];
-  });
-  nodes.forEach(({p,low,high},i) => {
-    const a=normals[Math.max(0,i-1)], b=normals[Math.min(i,normals.length-1)];
-    const d=1+a[0]*b[0]+a[1]*b[1], width=0.25+outline;
-    const nx=(a[0]+b[0])/d*width, nz=(a[1]+b[1])/d*width;
-    vertices.push(p[0]+nx,low-outline,p[1]+nz, p[0]-nx,low-outline,p[1]-nz,
-      p[0]+nx,high+1.1+outline,p[1]+nz, p[0]-nx,high+1.1+outline,p[1]-nz);
-  });
-  const face=(a,b,c,d)=>indices.push(a,c,b,a,d,c);
-  for(let i=1;i<nodes.length;i++) {
-    const a=(i-1)*4,b=i*4;
-    face(a,a+2,b+2,b); face(a+1,b+1,b+3,a+3);
-    face(a+2,a+3,b+3,b+2); face(a,b,b+1,a+1);
-  }
-  face(0,1,3,2);
-  const last=(nodes.length-1)*4; face(last,last+2,last+3,last+1);
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
-  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(Array(nodes.length*8).fill(0),2));
-  geometry.setIndex(indices); geometry.computeVertexNormals();
-  return geometry;
-}
-
 /** 各棟擠出後才合併，描邊也以每棟中心膨脹，避免整座校區一起放大。 */
 function addBuildingsAndWalls(group) {
   const shapes = [], edges = [];
@@ -244,44 +183,24 @@ function addBuildingsAndWalls(group) {
   const tower = dTowerGeometries(); shapes.push(tower.body); edges.push(tower.edge);
   addMerged(group, '建築', shapes, buildingMaterial);
   addMerged(group, '建築描邊', edges, edgeMaterial);
-  const walls = [], wallEdges = [];
-  const chains = wallChains();
-  for (const { a, b, segments, ramp } of chains) {
-    if (ramp) {
-      walls.push(rampWallGeometry(segments));
-      wallEdges.push(rampWallGeometry(segments, 0.03));
-      continue;
-    }
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const theta = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const along = p => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / length;
-    const bottom = segments.flatMap(s => [[along(s.a), s.low], [along(s.b), s.low]]);
-    const top = segments.flatMap(s => [[along(s.a), s.high + (s.cap ?? 1.1)], [along(s.b), s.high + (s.cap ?? 1.1)]]).reverse();
-    // 相鄰取樣段共用端點；重複與共線的輪廓點去掉，外形不變、三角形較少。
-    const outline = [...bottom, ...top].filter((p, i, all) => {
-      const prev = all[(i + all.length - 1) % all.length], next = all[(i + 1) % all.length];
-      if (Math.hypot(p[0] - prev[0], p[1] - prev[1]) < 1e-6) return false;
-      return Math.abs((p[0] - prev[0]) * (next[1] - p[1]) - (p[1] - prev[1]) * (next[0] - p[0])) > 1e-6;
-    });
-    const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: 0.5, bevelEnabled: false, steps: 1 });
-    g.translate(0, 0, -0.25).rotateY(theta).translate(a[0], 0, a[1]);
-    walls.push(g);
-    g.computeBoundingBox();
-    const center = g.boundingBox.getCenter(new THREE.Vector3());
-    const low = Math.min(...segments.map(s => s.low)), high = Math.max(...segments.map(s => s.high + (s.cap ?? 1.1)));
-    // 整串只有一份背面描邊，避免畫出每個取樣段的接縫。
-    wallEdges.push(g.clone().translate(-center.x, -center.y, -center.z).rotateY(-theta)
-      .scale(1 + 0.06 / length, 1 + 0.06 / (high - low), 1.12)
-      .rotateY(theta).translate(center.x, center.y, center.z));
-  }
-  addMerged(group, '擋土牆', walls, wallMaterial).userData.chains = chains.length;
-  addMerged(group, '擋土牆描邊', wallEdges, edgeMaterial).userData.chains = chains.length;
+  const chains = wallChains(), { walls, edges: wallEdges } = wallGeometry(chains), bank = bankWallGeometry();
+  const wall = addMerged(group, '擋土牆', [walls, bank.walls], retaining);
+  wall.userData.chains = chains.length; wall.userData.layer = '擋土牆';
+  addMerged(group, '擋土牆描邊', [wallEdges, bank.edges], edgeMaterial).userData.chains = chains.length;
+}
+
+/** 同材質的小網格併進大網格，手機少畫一次。 */
+function fold(group, from, into) {
+  const a = group.getObjectByName(from), b = group.getObjectByName(into);
+  // 這些材質都沒有貼圖，有的零件沒帶 UV，一起拿掉才合得起來。
+  for (const g of [a.geometry, b.geometry]) g.deleteAttribute('uv');
+  const geometry = mergeBufferGeometries([b.geometry, a.geometry]);
+  a.geometry.dispose(); b.geometry.dispose(); b.geometry = geometry; group.remove(a);
 }
 
 /** 只在通路包圍框附近作精確投影，其餘直接取平台，避免整圖重算階梯。 */
 // 好漢坡兩條支線改由 hillside-model.js 的整塊踏板建模（kind 'hill-stairs' 不再用小格實例）。
-const passages = [...STAIRS.map(p => ({ ...p, kind: p.id === 'jiu-plaza' ? 'jiu-stairs' : HILL_SIDE[p.id] ? 'hill-stairs' : 'stairs' })),
+const passages = [...STAIRS.map(p => ({ ...p, kind: p.id === 'jiu-plaza' ? 'jiu-stairs' : HILL_SIDE[p.id] || p.id === 'anjiu-east' ? 'hill-stairs' : 'stairs' })),
   ...RAMPS.map(p => ({ ...p, kind: 'ramp' }))].map(p => ({ ...p,
   x0: Math.min(...p.path.map(v => v[0])) - p.width / 2,
   x1: Math.max(...p.path.map(v => v[0])) + p.width / 2,
@@ -329,7 +248,7 @@ function surfaceRects() {
     const cuts = new Set([R.x0, R.x1]), cz = z + CELL / 2;
     const cut = x => cuts.add(Math.max(R.x0, Math.min(R.x1,
       R.x0 + Math.ceil((x - R.x0) / CELL - 0.5) * CELL)));
-    for (const region of [...REGIONS, ...FILL_REGIONS, { poly: HILL_ZONE }]) region.poly.forEach(([ax, az], i) => {
+    for (const region of [...REGIONS, ...FILL_REGIONS, ...[HILL_ZONE, NORTH_ZONE, LAWN_ZONE].map(poly => ({ poly }))]) region.poly.forEach(([ax, az], i) => {
       const [bx, bz] = region.poly[(i + 1) % region.poly.length];
       if ((az > cz) !== (bz > cz)) cut(ax + (bx - ax) * (cz - az) / (bz - az));
     });
@@ -342,7 +261,8 @@ function surfaceRects() {
       const detailed = nearby.some(p => xs[j] > p.x0 - 8 && xs[j - 1] < p.x1 + 8);
       for (let x = xs[j - 1]; x < xs[j];) {
         const end = detailed ? Math.min(xs[j], x + CELL) : xs[j];
-        const value = surfaceAt(x + CELL / 2, z + CELL / 2);
+        // 整段取中點判斷：取第一格的話，邊線剛好擦過時整段會被算到隔壁去，地面少一條。
+        const value = surfaceAt(Math.floor((x + end) / 2 / CELL) * CELL + CELL / 2, z + CELL / 2);
         if (run && run.kind === value.kind && Math.abs(run.h - value.h) < 1e-8) run.x1 = end;
         else { flush(); run = { x0: x, x1: end, z0: z, z1: z + CELL, ...value }; }
         x = end;
@@ -353,11 +273,51 @@ function surfaceRects() {
   return rects;
 }
 
+/**
+ * 平台的直立側面：只畫看得到的，也就是地圖外緣，以及旁邊比較低的地方（樓梯口、坡腳）。
+ * 相鄰同高的小格不畫，同一條邊上高度相同的連成一片。
+ */
+function platformSides(rects) {
+  const nx = Math.round((R.x1 - R.x0) / CELL), nz = Math.round((R.z1 - R.z0) / CELL), H = new Float32Array(nx * nz).fill(NaN);
+  const col = x => Math.round((x - R.x0) / CELL), row = z => Math.round((z - R.z0) / CELL);
+  for (const r of rects) if (r.kind === 'platform') for (let j = row(r.z0); j < row(r.z1); j++) H.fill(r.h, j * nx + col(r.x0), j * nx + col(r.x1));
+  const pos = [], quad = (a, b, y0, y1, flip) => {
+    const v = flip ? [b, a] : [a, b], [p, q] = v;
+    pos.push(p[0], y0, p[1], q[0], y0, q[1], q[0], y1, q[1], p[0], y0, p[1], q[0], y1, q[1], p[0], y1, p[1]);
+  };
+  // 鄰格的高度：圖外是 0，非平台的地面查實際高度再往下半公尺，斜面底下不露縫。
+  const low = (i, j) => {
+    if (i < 0 || j < 0 || i >= nx || j >= nz) return 0;
+    const h = H[j * nx + i];
+    return Number.isNaN(h) ? Math.max(0, heightAt(R.x0 + (i + 0.5) * CELL, R.z0 + (j + 0.5) * CELL) - 0.5) : h;
+  };
+  const scan = (lines, cells, sample, emit) => {
+    for (let a = 0; a < lines; a++) for (const dir of [-1, 1]) {
+      let run = null;
+      for (let b = 0; b <= cells; b++) {
+        // 鄰格只低一點點的（斜面剛開始往下）由交界草帶收邊，不畫直立小片。
+        const [h, l] = b < cells ? sample(a, b, dir) : [NaN, 0], show = h - l > 0.85;
+        if (run && (!show || run.h !== h || Math.abs(run.l - l) > 0.6)) { emit(a, run.from, b, run.min, run.h, dir); run = null; }
+        if (show) { run ??= { from: b, h, l, min: l }; run.min = Math.min(run.min, l); }
+      }
+    }
+  };
+  scan(nz, nx, (j, i, d) => [H[j * nx + i], Number.isNaN(H[j * nx + i]) ? 0 : low(i, j + d)], (j, i0, i1, l, h, d) => {
+    const z = R.z0 + (j + (d > 0 ? 1 : 0)) * CELL; quad([R.x0 + i0 * CELL, z], [R.x0 + i1 * CELL, z], l, h, d < 0);
+  });
+  scan(nx, nz, (i, j, d) => [H[j * nx + i], Number.isNaN(H[j * nx + i]) ? 0 : low(i + d, j)], (i, j0, j1, l, h, d) => {
+    const x = R.x0 + (i + (d > 0 ? 1 : 0)) * CELL; quad([x, R.z0 + j0 * CELL], [x, R.z0 + j1 * CELL], l, h, d > 0);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  return g;
+}
+
 /** 不依賴 engine 或 document，離線與瀏覽器取得同一份幾何。 */
 export function createGreybox() {
   const group = new THREE.Group(); group.name = '山上校區灰盒';
   const rects = surfaceRects();
-  const tops = [], sides = [];
+  const tops = [];
   for (const r of rects.filter(r => r.kind === 'platform')) {
     let pieces=[r];
     // 大廳範圍的草地挖掉，地板與圓形開口由 lobby.js 接手。
@@ -367,13 +327,9 @@ export function createGreybox() {
       pieces=[{...r,x1:x0},{...r,x0:x1},{...r,x0,x1,z1:z0},{...r,x0,x1,z0:z1}].filter(p=>p.x1>p.x0&&p.z1>p.z0);
     }
     // 側面也只留在大廳範圍外，否則地板開口底下會看到一整片平台側壁。
-    for(const p of pieces) {
-      tops.push(TOP.clone().scale(p.x1-p.x0,1,p.z1-p.z0).translate((p.x0+p.x1)/2,p.h,(p.z0+p.z1)/2));
-      if (p.h > 0) sides.push(SIDES.clone().scale(p.x1 - p.x0, p.h, p.z1 - p.z0)
-        .translate((p.x0 + p.x1) / 2, p.h / 2, (p.z0 + p.z1) / 2));
-    }
+    for(const p of pieces) tops.push(TOP.clone().scale(p.x1-p.x0,1,p.z1-p.z0).translate((p.x0+p.x1)/2,p.h,(p.z0+p.z1)/2));
   }
-  addMerged(group, '平台側面', sides, concrete);
+  addMerged(group, '平台側面', [platformSides(rects)], concrete);
   const hill = hillsideGeometry();
   tops.push(...hill.grass);
   // 平台草地與山坡（含擋土牆上方的灰色噴漿坡面）共用一份有頂點顏色的網格。
@@ -384,10 +340,10 @@ export function createGreybox() {
   const platformGeometry = mergeBufferGeometries(tops);
   tops.forEach(g => g.dispose());
   const platform = new THREE.Mesh(platformGeometry, groundMaterial);
-  platform.name = '平台'; platform.userData.surface = true; group.add(platform);
+  platform.name = '平台'; platform.userData.surface = true; platform.userData.layer = '山坡與草地'; group.add(platform);
   {
-    const parts = rects.filter(r => r.kind === 'stairs'), steps = stairBoxes();
-    const inst = new THREE.InstancedMesh(BOX, concrete, parts.length + steps.length), o = new THREE.Object3D();
+    const parts = rects.filter(r => r.kind === 'stairs'), steps = [...stairBoxes(), ...stairBoxes(['anjiu-east'])];
+    const inst = new THREE.InstancedMesh(STEP, concrete, parts.length + steps.length), o = new THREE.Object3D();
     steps.forEach((b, i) => {
       o.position.set(b.x, b.y, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(b.length, b.height, b.width);
       o.updateMatrix(); inst.setMatrixAt(parts.length + i, o.matrix);
@@ -401,23 +357,10 @@ export function createGreybox() {
     inst.name = '階梯與休息平台';
     inst.userData.surface = true; group.add(inst);
   }
-  const slopes = rects.filter(r => r.kind === 'ramp').map(r => {
-    const geometry = TOP.clone().scale(r.x1 - r.x0, 1, r.z1 - r.z0)
-      .translate((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2);
-    const ramp = RAMPS.reduce((best, candidate) =>
-      projectToPath((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, candidate.path).distance
-      < projectToPath((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, best.path).distance ? candidate : best);
-    const vertices = geometry.attributes.position;
-    for (let i = 0; i < vertices.count; i++) {
-      vertices.setY(i, vertices.getZ(i) >= ramp.path[0][1] ? ramp.from
-        : rampHeight(ramp, projectToPath(vertices.getX(i), vertices.getZ(i), ramp.path).s));
-    }
-    geometry.computeVertexNormals();
-    return geometry;
-  });
-  addMerged(group, '坡道斜面', [...slopes, ...hill.roads], roadMaterial).userData.surface = true;
+  const surfaces = roadSurfaces(), sloped = addMerged(group, '坡道斜面', [surfaces.slope], roadMaterial);
+  sloped.userData.surface = true; sloped.userData.surfaceOffset = 0.03; sloped.userData.layer = '環山道路';
   addBuildingsAndWalls(group);
-  addRoads(group);
+  addRoads(group, surfaces);
   addLobbyExterior(group, { addMerged, BOX, buildingMaterial, edgeMaterial });
   group.add(createLobby());
   addCourtyard(group, { addMerged, TOP, BOX, wallMaterial, edgeMaterial });
@@ -425,6 +368,7 @@ export function createGreybox() {
   // 十舍磚地中庭，貼圖由 zq10.js 進場時換上。
   const deck = new THREE.Mesh(deckGeometry(), new THREE.MeshToonMaterial({ color: '#a3a8ae' }));
   deck.name = '十舍磚地中庭'; deck.position.y = 0.02; deck.userData.surface = true; deck.userData.surfaceOffset = 0.02; deck.userData.noOcc = true; group.add(deck);
+  for (const [from, into] of [['九舍大廳門框', '建築'], ['廣場設施描邊', '建築描邊'], ['欄杆與設施描邊', '擋土牆描邊']]) fold(group, from, into);
   return group;
 }
 
@@ -447,7 +391,7 @@ export function greyboxColliders() {
       hx: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, hz: 0.25,
       th, cs: Math.cos(th), sn: Math.sin(th) };
   });
-  return [...walls, ...hillColliders(), ...rampDetailColliders(), ...courtyardColliders(), ...lobbyColliders(), ...zq10Colliders(), ...shanjuColliders(), ...buildings().map(withoutShanju).flatMap(b => {
+  return [...walls, ...bankColliders(), ...hillColliders(), ...plantColliders(), ...rampDetailColliders(), ...courtyardColliders(), ...lobbyColliders(), ...zq10Colliders(), ...shanjuColliders(), ...buildings().map(withoutShanju).flatMap(b => {
     // 架空層可以走，改由 zq10Colliders 的柱子與邊沿擋人；部分架空只留切線西側實心段。
     const lift = ZQ10.lifted.find(l => l.building === b.osm);
     if (lift && lift.fromX === undefined) return [];

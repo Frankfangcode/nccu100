@@ -10,32 +10,44 @@
  * 地形只取控制線，不放入網站的高度資料：每條控制線給定高度，
  * 區內高度以「離控制線距離的反比加權」平滑內插，再存成 1 公尺網格供查詢與建模共用。
  */
-import { STAIRS } from './layout.js';
+import { FOOT_LINE, STAIRS } from './layout.js';
+import { HAIRPIN, HALF, filletAt, pointOn, roadById, roadsNear } from './roads.js';
+import { BANK, RING_S, SHOULDER, bankHeight, lawnField, northField } from './slopes.js';
 
 const GRID = 2;
-const ROAD_HALF = 3;
+const ROAD_HALF = HALF;
 // 照片 9131、9132：坡腳垂直水泥牆約是牆邊轎車高度的兩倍。
 export const FOOT_H = 3.2;
 
 /** 坡腳擋土牆頂線（同時是新的第一層邊界），南端逐漸降到環山二道路面。 */
-export const FOOT = [[-28,-38.1,FOOT_H],[-41.9,-42.7,FOOT_H],[-71.1,-33,FOOT_H],[-84.1,-21.8,FOOT_H],[-92.2,-10.5,FOOT_H],
-  [-99,-0.5,FOOT_H],[-103,6,FOOT_H],[-111,18,FOOT_H],[-113.5,28.5,FOOT_H],[-113,42,2.6],[-109,46,2],
-  [-106.5,48,1.4],[-92,55,0.6],[-77,63,0],[-76,64,0]];
+export const FOOT = FOOT_LINE;
 
-/** 山坡道路：沿路長線性內插各折點高度（公尺），路面橫向水平；進髮夾彎前 6.5 公尺已降到彎道路面高度。 */
+/**
+ * 山坡道路：roads.js 的路線裡不在平台上的那幾段，pts 是 [x, z, 路面高度]。
+ * west 五六舍之間往西緩降到髮夾彎；loop 髮夾彎往東南緩升回七八舍外環道；south 由環山道路口爬到髮夾彎；
+ * ring2 環山二道由第一層往東爬到第二層。
+ */
+const SPANS = {
+  west: [roadById('west').at[4] + 1.5, Infinity],
+  loop: [-Infinity, roadById('loop').at[3]],
+  south: [-Infinity, Infinity],
+  ring: [RING_S.junction, Infinity],
+};
+const ring = roadById('ring');
+const slice = (id, from, to) => {
+  const road = roadById(id), a = Math.max(0, from), b = Math.min(road.length, to);
+  const inner = road.line.filter(p => p.s > a + 0.01 && p.s < b - 0.01);
+  return [pointOn(road, a), ...inner, pointOn(road, b)].map(({ x, z, h }) => [x, z, h]);
+};
 export const HILL_ROADS = [
-  // 五六舍之間（高架連通段西側）開始往西緩降，好漢坡頂接在 11.1 公尺處。
-  { id: 'west', pts: [[-47,-8,12],[-60.5,-8.1,11.1],[-68.3,-5.2],[-73.7,-1.3],[-84.6,9.4],[-87.79,13.15,8.4],[-92,18.1,8.4]] },
-  // 髮夾彎往東南緩升回七八舍外環道。
-  { id: 'loop', pts: [[-92,18.1,8.4],[-85.56,18.96,8.4],[-83.8,19.2],[-73.3,24.6],[-65.5,32.3,12]] },
-  // 19 往南的路下到環山二道。
-  { id: 'south', pts: [[-92,18.1,8.4],[-95.58,23.53,8.4],[-97.6,26.6],[-96.3,35],[-87.2,42.8],[-76.5,49.3],[-74.5,56.2],[-75.8,67.1,0]] },
-  // 環山二道西段：由第一層往東爬回山居一帶的 12 公尺。
-  { id: 'ring2', pts: [[-75.8,67.1,0],[-55.2,67.8,3.5],[-44.3,67,5],[-30.3,65.1,7],[-17.6,58,9.5],[-4.5,46.8,12]] },
-].map(road => ({ ...road, pts: fillHeights(road.pts) }));
+  { id: 'west', pts: slice('west', ...SPANS.west) },
+  { id: 'loop', pts: slice('loop', ...SPANS.loop) },
+  { id: 'south', pts: slice('south', ...SPANS.south) },
+  { id: 'ring2', pts: slice('ring', RING_S.junction, RING_S.level2) },
+];
 
-/** 髮夾彎（照片 9088、9089）：路面加寬成圓形轉彎，外側白色欄杆與黃黑路緣。 */
-export const HAIRPIN = { x: -92, z: 18.1, r: 6.5, h: 8.4, railR: 6.8, arc: [2.75, 4.8] };
+/** 髮夾彎（照片 9088、9089）：路面加寬成圓形轉彎，外側白色欄杆與黃黑路緣（尺寸在 roads.js）。 */
+export { HAIRPIN };
 
 /** 好漢坡各段靠山的一側：1 為行進方向右手邊，-1 為左手邊。 */
 export const HILL_SIDE = { haohanpo: [1, -1, -1, -1, -1, -1], 'haohanpo-east': [1, 1, 1] };
@@ -43,8 +55,8 @@ export const STONE = { h: 2, reach: 3 };
 
 /** 與平台相接的邊：維持 12 公尺，平台與山坡在這裡平順接合。 */
 const LOOP = [[-65.5,32.3],[-58.8,42.6],[-53.8,43.6],[-41.3,47.3],[-30.9,47.6],[-24.5,41.5],[-13.5,24.3]];
-const PAD = [
-  [[-28,-33],[-28,-22.5],[-54,-22.5],[-54,-11.5],[-47,-11.5],[-47,-2.4],[-63.5,-2.4],[-63.5,6],[-58,14],[-58,26],[-64,30.5]],
+export const PAD = [
+  [[-28,-33],[-28,-22.5],[-54,-22.5],[-54,-11.5],[-47,-11.5],[-47,-2.4],[-61.5,-2.3],[-64.8,0.6],[-64.6,6],[-58,14],[-58,26],[-64,30.5]],
   [...offsetLine(LOOP, 4), [-4.5,40], [-4.5,46.8]],
 ];
 
@@ -54,17 +66,6 @@ export const HILL_SEAMS = [[FOOT[0].slice(0, 2), ...PAD[0]], [...PAD[1], [-4.5, 
 /** 山坡範圍：平台邊、環山二道以南到地圖邊、坡腳線圍成。 */
 export const HILL_ZONE = [...PAD[0], ...PAD[1], [-4.5,100], [-76,100], ...FOOT.slice().reverse().map(([x, z]) => [x, z])]
   .filter((p, i, all) => i === 0 || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 1e-6);
-
-function fillHeights(pts) {
-  const s = [0];
-  for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  return pts.map((p, i) => {
-    if (p[2] !== undefined) return [p[0], p[1], p[2]];
-    let a = i - 1; while (pts[a][2] === undefined) a--;
-    let b = i + 1; while (pts[b][2] === undefined) b++;
-    return [p[0], p[1], pts[a][2] + (pts[b][2] - pts[a][2]) * (s[i] - s[a]) / (s[b] - s[a])];
-  });
-}
 
 /** 折線往行進方向右手邊平移，轉角取角平分線。 */
 function offsetLine(pts, d) {
@@ -116,22 +117,20 @@ export function inHill(x, z) {
   return inside;
 }
 
-/** 路面高度：在山坡道路或髮夾彎路面範圍內回傳該處路面，否則 null。 */
+/** 路面高度：在山坡道路、路口接角或髮夾彎路面範圍內回傳該處路面，否則 null。 */
 export function hillRoadAt(x, z, margin = 0) {
   if (Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) <= HAIRPIN.r + margin) return HAIRPIN.h;
-  // 彎道內側兩段路面會重疊，畫面看到的是較高那段，查詢也取重疊處最高的路面。
-  let top = null, best = null;
-  for (const road of HILL_ROADS) {
-    for (let i = 1; i < road.pts.length; i++) {
-      const a = road.pts[i - 1], b = road.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
-      const t = ((x - a[0]) * dx + (z - a[1]) * dz) / (l * l), side = Math.abs((x - a[0]) * -dz + (z - a[1]) * dx) / l;
-      if (t >= 0 && t <= 1 && side <= ROAD_HALF + margin) top = Math.max(top ?? -Infinity, a[2] + (b[2] - a[2]) * t);
-    }
-    // 轉角外側的扇形缺口不在任何一段的範圍內，改取最近的路線位置；路線兩端是平切的，不算端點外的半圓。
-    const p = projectLine(x, z, road.pts), end = (p.i === 1 && p.t <= 0) || (p.i === road.pts.length - 1 && p.t >= 1);
-    if (!end && p.d <= ROAD_HALF + margin && (!best || p.d < best.d)) best = { d: p.d, h: lineHeight(road.pts, p) };
+  // 路口兩段路面會重疊，畫面看到的是較高那段，查詢也取重疊處最高的路面；路線兩端是平切的，不算端點外的半圓。
+  let top = null;
+  for (const p of roadsNear(x, z)) {
+    const span = SPANS[p.road.id];
+    if (!span || p.end || p.d > p.road.half + margin || p.s < span[0] || p.s > span[1]) continue;
+    top = Math.max(top ?? -Infinity, p.h);
   }
-  return top ?? best?.h ?? null;
+  if (top !== null) return top;
+  const fillet = filletAt(x, z);
+  if (fillet !== null && fillet < 11.99) return fillet;
+  return null;
 }
 
 let stairCache = null;
@@ -172,12 +171,20 @@ export function bindStairHeight(fn) { stairHeightFn = fn; grid = null; jointCach
 
 /** 控制線加權內插（未經網格化），只在建網格時呼叫。 */
 function sculpt(x, z) {
-  // 路面與路邊 1 公尺的網格點壓在路面下，2 公尺網格的草地不會從路邊冒出鋸齒。
-  const road = hillRoadAt(x, z, 1);
+  // 路面與路邊 1.5 公尺的網格點壓在路面下，2 公尺網格的草地不會從路邊冒出鋸齒。
+  const road = hillRoadAt(x, z, 1.5);
   if (road !== null) return road - 0.15;
+  // 路口接角外緣同樣壓低；接在平台上的接角（12 公尺）不動。
+  const corner = filletAt(x + 0.8, z) ?? filletAt(x - 0.8, z) ?? filletAt(x, z + 0.8) ?? filletAt(x, z - 0.8);
+  if (corner !== null && corner < 11.99) return corner - 0.15;
   // 環山二道以南：取同一個 x 的路面高度延伸到地圖邊，東端正好接回 12 公尺平台。
   const ring = HILL_ROADS.find(r => r.id === 'ring2'), pr = projectLine(x, z, ring.pts);
-  if (pr.side > 0) return ringHeightAtX(ring.pts, x);
+  // 路邊先貼著最近的路面，再往外 9 公尺內接上那個高度，2 公尺網格不會在路緣內翹起來。
+  if (pr.side > 0) {
+    // 快接到大草坪（x = -4.5）時縮短，接縫兩邊同高。
+    const reach = 9 * Math.max(0.12, Math.min(1, (-7 - x) / 14)), t = Math.max(0, Math.min(1, (pr.d - 4.5) / reach)), beside = lineHeight(ring.pts, pr) - 0.12;
+    return beside + (ringHeightAtX(ring.pts, x) - beside) * t * t * (3 - 2 * t);
+  }
   let sum = 0, weight = 0, stone = -Infinity;
   const add = (h, d) => { const w = 1 / Math.max(d, 0.05) ** 2; sum += h * w; weight += w; };
   const foot = projectLine(x, z, FOOT);
@@ -224,6 +231,8 @@ export function hillsideAt(x, z) {
   // 好漢坡轉角平台的四角略凸出踏面寬度，那裡也是平台高度。
   const joint = jointAt(x, z);
   if (joint && hillRoadAt(joint.x, joint.z) === null) return { kind: 'hillside', h: joint.h, joint: true };
+  const east = eastRingAt(x, z) ?? northField.at(x, z) ?? lawnField.at(x, z);
+  if (east !== null) return typeof east === 'number' ? { kind: 'hillside', h: east } : east;
   if (!inHill(x, z)) {
     // 路面寬 6 公尺，接近第一層的路段（環山二道西端、19 往南的路尾）邊緣會伸到第一層地面上，那裡以路面為準；
     // 接平台的路段高度與平台相同，仍由平台負責。
@@ -240,7 +249,24 @@ export function hillsideAt(x, z) {
   const h00 = hillNode(i, j), h10 = hillNode(i + 1, j), h01 = hillNode(i, j + 1), h11 = hillNode(i + 1, j + 1);
   const h = u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + u * (h11 - h01) + v * (h01 - h00);
   // 路邊網格點壓在路面下 0.15 公尺，環山二道西端（0 公尺）附近內插後不低於第一層地面。
-  return { kind: 'hillside', h: Math.max(0, h) };
+  return { kind: 'hillside', h: Math.max(0, h, bankAt(x, z) ?? 0) };
+}
+
+/** 環山二道東段（x > -4.5）的路面與北側路肩：路從第二層緩升到第三層，兩旁由大草坪和擋土牆承接。 */
+function eastRingAt(x, z) {
+  if (x < -9 || z < 20) return null;
+  const p = roadsNear(x, z).find(q => q.road === ring);
+  if (!p || p.s <= RING_S.level2 || p.end) return null;
+  if (p.d <= ROAD_HALF) return { kind: 'hillside', h: p.h, road: true };
+  return p.side < 0 && p.d <= SHOULDER ? { kind: 'hillside', h: p.h } : null;
+}
+
+/** 環山二道西段靠山側擋土牆頂的平台高度；不在範圍內回傳 null。牆面以內（路緣）貼路面。 */
+export function bankAt(x, z) {
+  const p = roadsNear(x, z).find(q => q.road === ring);
+  if (!p || p.side > 0 || p.s <= BANK.from || p.s >= BANK.to || p.d <= ROAD_HALF || p.d > BANK.face + BANK.reach) return null;
+  if (p.d < BANK.face) return p.h;
+  return p.h + bankHeight(p.s) - BANK.drop * (p.d - BANK.face);
 }
 
 /** 範圍外的網格點吸附到最近的山坡邊界，回傳 [x, 高度, z]；邊緣格子因此貼齊坡腳線與平台邊。 */

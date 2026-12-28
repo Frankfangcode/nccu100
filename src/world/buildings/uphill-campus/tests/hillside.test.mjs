@@ -112,8 +112,11 @@ test('好漢坡踏面是沿路線方向的整塊踏板（每階一塊、轉角�
 test('環山一道依照片有雙黃中線、白邊線、紅色禁停線、外側路燈與牆邊停車，停車不擋路中線', async () => {
   const { ringRoadProps } = await import('../hillside-model.js');
   const { parts, colliders } = ringRoadProps();
-  const colors = new Set(parts.map(p => p.color));
-  for (const c of ['#f2c230', '#f4f4ee', '#d65a4f', '#5d6470']) assert.ok(colors.has(c), `缺 ${c}`);
+  // 標線改由 road-model.js 沿平順路線整條產生，這裡看環山道沿線真的畫了哪些顏色。
+  const THREE = await import('three'), { roadMarks } = await import('../road-model.js'), { marks } = roadMarks();
+  const colors = new Set(), c = new THREE.Color(), { position, color } = marks.attributes, line = LAYOUT.roads.find(r => r.osm === 261595331).pts;
+  for (let i = 0; i < position.count; i += 3) if (projectToPath(position.getX(i), position.getZ(i), line).distance < 4 ** 2) colors.add('#' + c.fromBufferAttribute(color, i).getHexString());
+  for (const [name, hex] of [['黃中線', '#f2c230'], ['白邊線', '#f4f4ee'], ['紅色禁停線', '#d65a4f']]) assert.ok(colors.has('#' + c.set(hex).getHexString()), `缺${name}`);
   const cars = colliders.filter(c => c.kind === 'car'), lamps = colliders.filter(c => c.kind === 'lamp');
   assert.ok(cars.length >= 3 && lamps.length >= 5);
   const ring = LAYOUT.roads.find(r => r.osm === 261595331).pts;
