@@ -86,6 +86,7 @@ async function studio() {
   const T = await import(three), { scene, renderer } = await import('/src/core/engine.js'), { rooms, switchTo } = await import('/src/core/rooms.js');
   const { player, shadowBlob } = await import('/src/actors/player.js'), { NPCS } = await import('/src/actors/npc.js'), { crystals } = await import('/src/systems/stories.js'), { pang } = await import('/src/actors/pangolin.js'), { police } = await import('/src/actors/police-car.js');
   const { world, heightAt } = await import('/src/world/registry.js'), { colliders } = await import('/src/core/collision.js'), { canStand, spots } = await import('/src/core/gameplay.js'), { gridOf } = await import('/src/systems/culture/nav/index.js');
+  const { show: showFar } = await import('/src/world/far/index.js'), { mapOf } = await import('/src/world/far/placement.js');
   const { createFlow, FAR } = await import('/src/systems/culture/nav/flow.js'), { state } = await import('/src/core/state.js');
   const movers = () => [player, shadowBlob, pang, police, ...NPCS.map(n => n.g), ...crystals.map(c => c.g), ...scene.children.filter(o => /naiwa|奶蛙/.test(o.name))];
   const ground = map => (map.room ? (x, z) => rooms[map.room].def.heightAt(x, z) : heightAt), areaOf = map => map.area || rooms[map.room].def.bounds;
@@ -95,7 +96,9 @@ async function studio() {
   async function enter(map) {
     if (map.room === 'uphill-campus') (await import('/src/world/buildings/uphill-campus/map.js')).skyClock.setMode('day', 0);
     if (map.room === 'dah-hsian') (await import('/src/world/buildings/dah-hsian/visual-clock.js')).dahClock.setMode('afternoon', 0);
-    rooms[state.room]?.def.onExit?.(); switchTo(map.room); state.room = map.room; rooms[map.room]?.def.onEnter?.(); await document.fonts.ready;
+    rooms[state.room]?.def.onExit?.(); switchTo(map.room); state.room = map.room; rooms[map.room]?.def.onEnter?.();
+    const viewer = mapOf(map.room); if (viewer) await showFar(viewer);   // 圖的邊緣拍到的是隔壁那張地圖真正的樣子，不是假背景
+    await document.fonts.ready;
   }
   /** 鏡頭：正交、從南邊的斜上方看。same 是公尺換成像素的算法，跟鏡頭用同一組數字算出來 */
   function rig(map) {
@@ -108,7 +111,8 @@ async function studio() {
   /** 藏起會動的、會洩漏的、只有近看才對的東西；回傳還原的函式 */
   function tidy(sc) {
     const undo = [], hide = o => { if (o?.visible) { o.visible = false; undo.push(() => { o.visible = true; }); } };
-    movers().forEach(hide); sc.children.forEach(o => { if (o.isMesh && o.geometry?.type === 'SphereGeometry') hide(o); }); sc.traverse(o => { if (o.isSprite || o.isPoints) hide(o); });
+    movers().forEach(hide); sc.children.forEach(o => { if (o.userData.far?.includes('dorm') && mapOf(state.room) !== 'dorm') hide(o); });   // 宿舍區的遠看版只有朝向另外兩張地圖的那幾面，從正上方看會缺牆
+    sc.children.forEach(o => { if (o.isMesh && o.geometry?.type === 'SphereGeometry') hide(o); }); sc.traverse(o => { if (o.isSprite || o.isPoints) hide(o); });
     const { fog, background } = sc; sc.fog = null; sc.background = null; undo.push(() => { sc.fog = fog; sc.background = background; });
     return () => undo.forEach(f => f());
   }

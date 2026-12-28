@@ -116,10 +116,10 @@ export const PLACES = {
 export const LABELS = {
   campus: [
     { n: '指南路二段', x: -118, z: 25, kind: 'road' }, { n: '四維道', x: -44, z: -68.2, kind: 'road' }, { n: '八德道', x: -14, z: -12.8, kind: 'road' },
-    { n: '醉夢溪', x: -140, z: -141, kind: 'water' }, { n: '景美溪', x: 212, z: -118, deg: -86, kind: 'water' }, { n: '道南橋', x: 206, z: 25, kind: 'road' }, { n: '濟賢橋', x: -88, z: -150, kind: 'road' },
+    { n: '醉夢溪', x: -140, z: -141, kind: 'water' }, { n: '景美溪', x: 212, z: -118, deg: -86, kind: 'water' }, { n: '道南橋', x: 206, z: 25, kind: 'road' }, { n: '濟賢橋', x: -88, z: -150, kind: 'road' }, { n: '往山上校區', x: 97, z: -224, kind: 'road' },
   ],
   [HALL]: [
-    { n: '環山一道', x: -48, z: 55, deg: -78, kind: 'road' }, { n: '環山一道', x: 105, z: -72, deg: -24, kind: 'road' }, { n: '指南溪', x: -46, z: 122, deg: -20, kind: 'water' }, { n: '景美溪', x: 55, z: 100, deg: -86, kind: 'water' },
+    { n: '環山一道', x: -48, z: 55, deg: -78, kind: 'road' }, { n: '環山一道', x: 105, z: -72, deg: -24, kind: 'road' }, { n: '指南溪', x: -46, z: 122, deg: -20, kind: 'water' }, { n: '景美溪', x: 55, z: 100, deg: -86, kind: 'water' }, { n: '往宿舍區', x: 52, z: -104, kind: 'road' },
   ],
   [DORM]: [{ n: '環山一道', x: -112, z: 25, deg: -80, kind: 'road' }, { n: '環山二道', x: 20, z: 31, deg: -12, kind: 'road' }],
   [DAH]: [],
