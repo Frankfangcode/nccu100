@@ -10,7 +10,7 @@
  */
 import { defineBuilding } from '../../registry.js';
 import { R, SPAWN, STOP } from './layout.js';
-import { buildMap, buildAnjiu, mapHeight, mapLight, mapZone, updateMap, skyClock, fireworks } from './map.js';
+import { buildMap, buildAnjiu, mapHeight, mapLight, mapZone, updateMap, shadeTrees, skyClock, fireworks } from './map.js';
 import { MODE_LABELS } from './day-night.js';
 import { SIGN } from './fireworks.js';
 import { state } from '../../../core/state.js';
@@ -59,8 +59,8 @@ export default defineBuilding({
     zone: mapZone,
     // 日夜時鐘與跨年煙火每一幀更新；天色按鈕只在山上顯示。
     update() { updateMap(state.time); },
-    onEnter() { enterUphill(); updateMap(state.time); },
-    onExit() { if (timeButton) timeButton.hidden = true; },
+    onEnter() { enterUphill(); shadeTrees(true); updateMap(state.time); },
+    onExit() { shadeTrees(false); if (timeButton) timeButton.hidden = true; },
     // 搭公車的轉場畫面與小地圖文字（見 core/gameplay.js、systems/feel.js）
     ride: { up: '搭乘校園公車「一路」前往山上校區宿舍區', down: '搭乘校園公車「一路」返回山下校區' },
     miniSub: '公車站在南邊',

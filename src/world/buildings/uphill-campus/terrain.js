@@ -1,6 +1,7 @@
 // 依三層分區查詢地面高度，保持純函式，供後續階梯、坡道與場景共用。
 import { REGIONS, FILL_REGIONS, LEVELS, STAIRS, RAMPS, R, LAYOUT, PLAZA, ZQ10 } from './layout.js';
 import { hillsideAt, hillRoadAt, bindStairHeight, HILL_SEAMS, HILL_SIDE, inHill, jointAt } from './hillside.js';
+import { EAST_SEAM, NORTH_FOOT, northField } from './slopes.js';
 
 /** 投影到最近的折線段，等距時保留較小的沿線距離。 */
 export function projectToPath(x, z, path) {
@@ -52,6 +53,11 @@ export function stairHeight(stair, s) {
   if (s <= 0) return from;
   if (s >= length) return to;
   let risen = 0;
+  // 有轉角的階梯在 layout.js 直接寫好每一段的踏階位置，轉角前後留平台，走上去不會一次高好幾階。
+  if (stair.flights) {
+    for (const [first, count, gap] of stair.flights) if (s + 1e-10 >= first) risen += Math.min(count, Math.floor((s - first) / gap + 1e-9) + 1);
+    return from + Math.min(risen, steps) * 0.3;
+  }
   for (let step = 1; step <= steps; step++) {
     const end = step * 0.8 + Math.floor((step - 1) / 12) * landingDepth;
     if (s + 1e-10 < end) break;
@@ -123,6 +129,8 @@ export function rampLandscape(x, z) {
         const along = ((x-a[0])*dx+(z-a[1])*dz)/length;
         if ((i === 1 && along < 0) || (i === ramp.path.length-1 && along > length)) break;
         const d = Math.sqrt(p.distance), edge = ramp.width / 2;
+        // 坡道起點是五六舍前的路口，人行道從路口圓弧收完的地方（2.6 公尺）開始，不伸進車道。
+        if (i === 1 && along < 2.6) break;
         if (signed > 0 && d > edge && d <= edge + 4.2) {
           const h = rampHeight(ramp,p.s);
           // 草坡外緣接回當地平台高度：九舍土坡是 15 公尺，坡道下段旁的低處是 12 公尺，不再一律拉到 15 而形成直壁。
@@ -331,6 +339,8 @@ export function wallSegments() {
       // 照片修正區由草坡與磁磚矮牆承接，不再沿舊分區或新樓梯長出高牆。
       const jiu = STAIRS.find(stair => stair.id === 'jiu-plaza');
       if ((jiu && projectToPath(...middle,jiu.path).distance <= 2.2 ** 2)
+        // 安九往十舍的樓梯兩側由 hillside-model.js 的矮牆收邊。
+        || owner?.id === 'anjiu-east'
         || (source === 'region' && ['sidewalk','grass-slope','bank','plaza'].includes(landscapeAt(...middle)?.kind))) { run=null;continue; }
       // 保留整個取樣小段的開口，避免小段端點伸入通路。
       const blocked = passages.some(passage => passage !== owner
@@ -338,6 +348,9 @@ export function wallSegments() {
       const roadOpening = LAYOUT.roads.some(road => [510739837,1313447898,1313447899].includes(road.osm)
         && projectToPath(...middle, road.pts).distance <= (0.9 + length / count / 2) ** 2);
       if (blocked || roadOpening) { run = null; continue; }
+      // 分區界線從北坡底下穿過時兩側都是連續陡坡，坡度大不算斷差，不長牆。
+      const nx = -(b[1] - a[1]) / length * 0.3, nz = (b[0] - a[0]) / length * 0.3;
+      if (source === 'region' && [-1, 1].every(k => northField.at(middle[0] + nx * k, middle[1] + nz * k) !== null)) { run = null; continue; }
       const heights = wallHeights(start, end);
       if (heights.high - heights.low <= 0.5) { run = null; continue; }
       const merged = run && wallHeights(run.a, end);
@@ -362,8 +375,8 @@ export function wallSegments() {
   for (const region of [...REGIONS, ...FILL_REGIONS]) {
     region.poly.forEach((a, i) => sampleLine(a, region.poly[(i + 1) % region.poly.length], 'region'));
   }
-  // 山坡與平台交界（例如好漢坡東側的接縫）也依高差長牆。
-  for (const seam of HILL_SEAMS) seam.slice(1).forEach((b, i) => sampleLine(seam[i], b, 'region'));
+  // 山坡與平台交界（例如好漢坡東側的接縫）、北坡坡腳、環山二道東段路肩也依高差長牆。
+  for (const seam of [...HILL_SEAMS, NORTH_FOOT.map(([x, z]) => [x, z]), EAST_SEAM]) seam.slice(1).forEach((b, i) => sampleLine(seam[i], b, 'region'));
   for (const passage of passages) for (const sign of [-1, 1]) {
     // 九舍樓梯與十舍兩座樓梯的擋牆各自建模，碰撞由各自模組提供。
     if(passage.id === 'jiu-plaza' || passage.id.startsWith('zq10')) continue;

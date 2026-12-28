@@ -67,7 +67,8 @@ test('主線範圍優先於平台，兩端往外半公尺沒有高度跳躍', ()
   const reverse = [...stair.path].reverse();
   // 頂端外半公尺是往西緩降的路面，只差路面坡度（約 0.04 公尺）。
   assert.ok(Math.abs(terrain.heightAt(...pointAt(reverse, -0.5)) - 11.1) < 0.05);
-  close(terrain.heightAt(...pointAt(stair.path, length)), 11.1);
+  // 坡頂接的路改成圓角平順路線（roads.js），接點高度差在 1 公分內就算平接。
+  assert.ok(Math.abs(terrain.heightAt(...pointAt(stair.path, length)) - 11.1) < 0.01);
   // 第一段北側，距中線 1.59 公尺仍在範圍，1.61 公尺已在 L1 平台。
   const [x, z] = pointAt(stair.path, 2);
   const [a, b] = stair.path;

@@ -16,3 +16,4 @@ import './dorms.test.mjs';
 import './fireworks.test.mjs';
 import './statue.test.mjs';
 import './dorm9.test.mjs';
+import './roads.test.mjs';

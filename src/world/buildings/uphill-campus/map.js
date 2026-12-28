@@ -9,11 +9,14 @@
  */
 import * as THREE from 'three';
 import { scene } from '../../../core/engine.js';
-import { BOX, GRAD, basic, block, canvasTex, flat, mk, plane, toon, vText, hText } from '../../../render/kit.js';
+import { GRAD, basic, block, canvasTex, flat, mk, plane, toon, vText, hText } from '../../../render/kit.js';
 import { boxC, obbC } from '../../../core/collision.js';
-import { BUS_SHELTER, R, SIZE, STOP } from './layout.js';
+import { BUS_SHELTER, LOBBY, R, SIZE, STOP } from './layout.js';
 import { heightAt } from './terrain.js';
+import { FOLIAGE } from '../../vegetation.js';
 import { createGreybox, greyboxColliders, fenceRails } from './greybox.js';
+import { createTrees, fadeList } from './trees.js';
+import { createOutskirts } from './outskirts.js';
 import { zoneName } from './zone-names.js';
 import { createLandmarks, landmarkColliders, landmarkSigns } from './landmarks.js';
 
@@ -21,10 +24,10 @@ import { buildCourtyardScenery, batchCourtyardScene } from './courtyard-scenery.
 import {installLobbyRoof,signTextLayout} from './lobby.js';
 import {createAnjiu,anjiuColliders} from './anjiu-interior.js';
 import { buildZq10 } from './zq10.js';
-import { buildShanju } from './shanju.js';
+import { buildShanju, mergeStatic, openBox } from './shanju.js';
 import { buildDorms } from './dorms.js';
 import { buildDorm9 } from './dorm9.js';
-import { createTaipeiView, VIEW, valleyDrop } from './taipei-view.js';
+import { createTaipeiView, VIEW } from './taipei-view.js';
 import { createSkyClock } from './day-night.js';
 import { SIGN, createFireworks } from './fireworks.js';
 
@@ -77,14 +80,12 @@ export function buildAnjiu() {
 
 const SKY = '#bfe4f6';
 
-/* ---------- 外圍山坡，校區地面由灰盒建立 ---------- */
-function ground() {
-  // 外圍（看得到但走不到）：比校區暗一點的山坡綠。
-  // 北邊圖外是往台北市區下降的山谷（照片 9088、9100），地面一路往下掉，市景才會在腳下展開。
-  const g = new THREE.PlaneGeometry(SIZE.w + 600, SIZE.d + 600, 48, 48).rotateX(-Math.PI / 2), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setY(i, -0.05 - valleyDrop(p.getX(i), p.getZ(i)));
-  g.computeVertexNormals();
-  const m = new THREE.Mesh(g, toon('#6fae5c')); m.receiveShadow = true; m.name = '圖外山坡'; scene.add(m);
+/* ---------- 外圍山坡與樹林，校區地面由灰盒建立 ---------- */
+/** 圖外（看得到但走不到）的坡地、出圖的路與樹林，形狀在 outskirts.js。 */
+function outskirts() {
+  const group = createOutskirts();
+  group.traverse(o => { if (o.isMesh) { o.material.gradientMap = GRAD; o.receiveShadow = o.name === '圖外山坡'; } });
+  scene.add(group);
 }
 
 /* ---------- 四周圍籬：木樁加兩條橫木（木樁用 InstancedMesh，手機也順） ---------- */
@@ -93,23 +94,24 @@ function fence() {
   const posts = [];
   for (let x = R.x0; x <= R.x1 + 0.01; x += gap) posts.push([x, R.z0], [x, R.z1]);
   for (let z = R.z0 + gap; z < R.z1 - 0.01; z += gap) posts.push([R.x0, z], [R.x1, z]);
-  const inst = new THREE.InstancedMesh(BOX, wood, posts.length), o = new THREE.Object3D();
+  const inst = new THREE.InstancedMesh(openBox('down'), wood, posts.length), o = new THREE.Object3D();
   posts.forEach(([x, z], i) => { o.position.set(x, heightAt(x, z) + H / 2, z); o.scale.set(0.18, H, 0.18); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); });
   inst.name = '圍籬木樁'; inst.userData.noOcc = true; scene.add(inst);
   const rails = fenceRails();
-  const bars = new THREE.InstancedMesh(BOX, wood, rails.length);
+  const bars = new THREE.InstancedMesh(openBox('down', 'ends'), wood, rails.length);
   rails.forEach(({ a, b, y }, i) => {
     o.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2);
-    o.scale.set(Math.abs(b[0] - a[0]) || 0.08, 0.09, Math.abs(b[1] - a[1]) || 0.08);
+    // 橫木一律沿自己的 x 軸拉長，南北向的轉 90 度：兩端插在木樁裡看不到，不畫。
+    o.scale.set(Math.hypot(b[0] - a[0], b[1] - a[1]), 0.09, 0.08); o.rotation.y = a[0] === b[0] ? Math.PI / 2 : 0;
     o.updateMatrix(); bars.setMatrixAt(i, o.matrix);
   });
   bars.name = '圍籬橫木'; bars.userData.noOcc = true; scene.add(bars);
 }
 
 /* ---------- 遠山：圍一圈綠色山丘，北邊高（往更高的山上），南邊低（看得到山下） ---------- */
+/** 八座山丘合成一個網格、一次畫完；離得遠，低面數就夠圓。 */
 function hills() {
-  const geo = new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-  const cols = ['#4f9152', '#6aa85e', '#3f7d45', '#7fb36c'];
+  const cols = ['#4f9152', '#6aa85e', '#3f7d45', '#7fb36c'], base = new THREE.SphereGeometry(1, 18, 5, 0, Math.PI * 2, 0, Math.PI / 2), group = [];
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * Math.PI * 2, north = -Math.cos(a);           // a = 0 在南邊，往北越來越高
     const dist = Math.max(SIZE.w, SIZE.d) / 2 + 110 + (i % 3) * 20;
@@ -117,11 +119,12 @@ function hills() {
     const bearing = Math.atan2(Math.sin(a), -Math.cos(a)), city = Math.abs(bearing - VIEW.tower.bearing) < 80 * Math.PI / 180;
     if (city) continue;
     const h = 18 + Math.max(0, north) * 34 + (i % 2) * 8;
-    const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ color: cols[i % cols.length], gradientMap: GRAD }));
-    m.position.set(Math.sin(a) * dist, -1, Math.cos(a) * dist);
-    m.scale.set(48 + (i % 4) * 10, h, 40 + (i % 3) * 8);
-    m.userData.noOcc = true; scene.add(m);
+    const m = new THREE.Mesh(base, toon(cols[i % cols.length]));
+    m.position.set(Math.sin(a) * dist, -1, Math.cos(a) * dist); m.scale.set(48 + (i % 4) * 10, h, 40 + (i % 3) * 8);
+    group.push(m);
   }
+  group.forEach(m => scene.add(m));
+  mergeStatic(group, '遠山').forEach(m => { m.userData.noOcc = true; });
 }
 
 /* ---------- 山上公車站：候車亭、長椅、站牌 ---------- */
@@ -148,12 +151,14 @@ function busStop() {
   });
   const board = block(x, 2.2, z, 0.9, 1.1, 0.06, '#2f6f4f', 0.02);
   [1, -1].forEach(s => { const p = plane(0.84, 1.04, basic({ map: t }), x, 2.2, z + s * 0.035, 0, s > 0 ? 0 : Math.PI); p.renderOrder = 1; });
-  board.name = 'uphill-bus-sign';
+  board.name = 'uphill-bus-sign'; board.userData.noOcc = true;
   // 車道上的公車停靠區（黃線框）
   const c = '#f2c94c', bz = STOP.z + 3.2, bx0 = x - 6, bx1 = x + 6;
   flat(bx1 - bx0, 0.15, c, x, 0.04, bz - 0.8); flat(bx1 - bx0, 0.15, c, x, 0.04, bz + 0.8);
   flat(0.15, 1.6, c, bx0, 0.04, bz); flat(0.15, 1.6, c, bx1, 0.04, bz);
   scene.children.slice(start).forEach(object => { object.position.y += base; });
+  // 站牌本體留著給名字查找，其餘零件依材質合成幾個網格。
+  mergeStatic(scene.children.slice(start).filter(o => o !== board), '公車站');
 }
 
 /** 場景與碰撞的登記入口，純模型留在 greybox.js 供離線驗收。 */
@@ -197,14 +202,35 @@ export function buildGreybox() {
       }));o.material=basic({map:tex,transparent:true});
     }
   });
+  // 路面「慢」字（實拍環山二道）：白色粗體，順著車行方向拉長。
+  const slow = canvasTex(128, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.save(); g.scale(1, 2); g.fillStyle = '#f4f4ee'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 112px "Noto Sans TC",sans-serif'; g.fillText('慢', w / 2, h / 4 + 4); g.restore();
+  });
+  Object.assign(group.getObjectByName('路面慢字').material, { map: slow, color: new THREE.Color('#ffffff'), alphaTest: 0.4, transparent: false });
   for(const [name,text,vertical] of [['九舍大廳橫幅','政大學生宿舍歡迎您',false],['九舍大廳直式牌','自強第九宿舍',true]]) {
     const sign=group.getObjectByName(name);
     const tex=vertical?vText(text,'#385846','700 54px "Noto Sans TC",sans-serif',96,64)
       :hText(text,'#385846','700 52px "Noto Sans TC",sans-serif',1024,80,64);
     sign.material=basic({map:tex,transparent:true});
   }
-  scene.add(group);
+  scene.add(group); lobbyDetail(group);
   for (const c of greyboxColliders()) obbC(c.cx, c.cz, c.hx, c.hz, c.th);
+}
+
+/**
+ * 九舍大廳的室內陳設（旋轉樓梯、販賣機、桌椅等約 7000 個三角形）只有走近才看得到：
+ * 離大廳 46 公尺以上換成幾面外牆，屋頂照舊。
+ */
+function lobbyDetail(group) {
+  const inside = group.getObjectByName('九舍大廳室內'), parts = inside.children.filter(o => o.isMesh && o.visible), { x0, x1, z0, z1 } = LOBBY.bounds;
+  const lod = new THREE.LOD(), near = new THREE.Group(), far = new THREE.Group(), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  lod.name = '九舍大廳陳設'; lod.position.set(cx, LOBBY.base, cz); near.name = '大廳陳設（近）'; far.name = '大廳外牆（遠）';
+  near.position.set(-cx, -LOBBY.base, -cz); parts.forEach(o => near.add(o));
+  const wall = toon('#c8dfcc');
+  for (const [x, z, w, d] of [[0, z0 - cz, x1 - x0, 0.3], [0, z1 - cz, x1 - x0, 0.3], [x0 - cx, 0, 0.3, z1 - z0], [x1 - cx, 0, 0.3, z1 - z0]]) block(x, LOBBY.ceiling / 2, z, w, LOBBY.ceiling, d, wall, 0, far);
+  mergeStatic([far], '大廳外牆（遠）').forEach(m => { far.clear(); far.add(m); });
+  lod.addLevel(near, 0); lod.addLevel(far, 46); far.visible = false; scene.add(lod);
 }
 
 /** 純模型與碰撞接入場景，只有此處需要瀏覽器的文字畫布。 */
@@ -293,6 +319,41 @@ function fireworksSign() {
     face.position.set(0, 1.45, side * 0.045); face.rotation.y = side > 0 ? 0 : Math.PI; g.add(face);
   }
   obbC(SIGN.x, SIGN.z, 1.05, 0.12, SIGN.yaw);
+  // 牌子三個方塊、三道描邊、兩面字，合成三個網格留在同一個群組裡。
+  scene.remove(g); g.updateMatrixWorld(true);
+  const kept = new THREE.Group(); kept.name = g.name; scene.add(kept);
+  mergeStatic([g], '跨年煙火告示牌').forEach(m => kept.add(m));
+}
+
+/* ---------- 樹 ---------- */
+let fading = [];
+/**
+ * 樹冠材質：卡通光階加上和 world/prefabs 相同的網點淡出（aFade 是每一團葉叢的淡出值）。
+ * 樹冠擋在鏡頭和主角中間時由 systems/foliage-fade.js 調淡，一批照樣一次畫完。
+ */
+function fadeShader(material, ink) {
+  material.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFade;\nvarying float vFade;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = aFade;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying float vFade;
+float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }`)
+      .replace('void main() {', ink ? 'void main() {\n  if (vFade < 0.95) discard;' : 'void main() {\n  if (vFade < 0.999 && bayer4(gl_FragCoord.xy) >= vFade) discard;');
+  };
+  material.customProgramCacheKey = () => (ink ? 'uphill-crown-ink' : 'uphill-crown');
+}
+function plantTrees() {
+  const root = createTrees(), { leaf, far, ink, trunk } = root.userData;
+  for (const m of [leaf, far, trunk]) m.gradientMap = GRAD;
+  fadeShader(leaf, false); fadeShader(far, false); fadeShader(ink, true);
+  scene.add(root); fading = fadeList(root);
+}
+/** 進出宿舍區時登記、撤下會擋鏡頭的樹（index.js 的 onEnter、onExit 呼叫），山下時不用每一幀多檢查這幾百棵。 */
+export function shadeTrees(on) {
+  const i = FOLIAGE.indexOf(fading[0]);
+  if (on && i < 0) FOLIAGE.push(...fading);
+  if (!on && i >= 0) FOLIAGE.splice(i, fading.length);
 }
 
 /** 煙火亮點畫成中心亮、外圈淡的圓點。 */
@@ -318,9 +379,29 @@ export function updateMap(time) {
   fireworks.update(time);
 }
 
+/**
+ * 裝飾用的實例批次（圍籬、冷氣、植栽、招牌）補上整批的範圍，鏡頭看不到時整批跳過。
+ * three r149 的實例網格預設不裁切，背對宿舍時還是每一批都畫。做法同 world/prefabs：共用形狀資料，另外標範圍。
+ */
+function cullInstances(objects) {
+  const m = new THREE.Matrix4(), p = new THREE.Vector3();
+  for (const root of objects) root.traverse(o => {
+    if (!o.isInstancedMesh || o.frustumCulled || !o.userData.noOcc) return;
+    const box = new THREE.Box3(), src = o.geometry; let scale = 0;
+    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); box.expandByPoint(p.setFromMatrixPosition(m)); scale = Math.max(scale, m.getMaxScaleOnAxis()); }
+    if (!src.boundingSphere) src.computeBoundingSphere();
+    const g = new THREE.BufferGeometry(); g.setIndex(src.index);
+    for (const k in src.attributes) g.setAttribute(k, src.attributes[k]);
+    for (const { start, count, materialIndex } of src.groups) g.addGroup(start, count, materialIndex);
+    g.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += (src.boundingSphere.center.length() + src.boundingSphere.radius) * scale;
+    o.geometry = g; o.frustumCulled = true;
+  });
+}
+
 /** 建立山上校區（第一次搭公車上山時呼叫一次） */
 export function buildMap() {
-  ground();
+  const first = scene.children.length;
+  outskirts();
   fence();
   hills();
   busStop();
@@ -333,8 +414,10 @@ export function buildMap() {
   taipei();
   fireworksSign();
   fireworksShow();
+  plantTrees();
   const scenery=buildCourtyardScenery();
   batchCourtyardScene(scene.getObjectByName('山上校區灰盒'),scenery);
+  cullInstances(scene.children.slice(first));
 }
 
 /** 燈光與天空：跟山下差不多的明亮白天，加一點霧讓遠山變淡 */
@@ -342,6 +425,12 @@ export function mapLight(s) {
   installLobbyRoof(s);
   s.background = new THREE.Color(SKY);
   s.fog = new THREE.Fog(SKY, 90, 320);
+  // 變成雄鷹往上飛時把霧往外推，空中看得清整個宿舍區；站在地面時和原本一樣。
+  s.onBeforeRender = (renderer, target, camera) => {
+    if (!s.fog) return;
+    const up = Math.max(0, camera.position.y - 32);
+    s.fog.near = 90 + up * 2; s.fog.far = 320 + up * 3.4;
+  };
   const hemi = new THREE.HemisphereLight('#eaf6ff', '#7aa060', 0.95);
   s.add(hemi);
   const sun = new THREE.DirectionalLight('#fff4e2', 0.85);
