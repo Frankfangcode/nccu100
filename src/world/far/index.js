@@ -34,7 +34,7 @@ const HERE = { at: [0, 0, 0], turn: 0 };
 
 /** 正在畫的時候換背景：把現在的畫面抄下來蓋在上面，再慢慢淡掉 */
 function dissolve() {
-  const c = renderer.domElement; if (!c.isConnected || document.body.classList.contains('title')) return () => {};
+  const c = renderer.domElement; if (!c.isConnected || state.busy || document.body.classList.contains('title')) return () => {};   // 轉場時畫面是黑的，鏡頭也還沒就位，直接換
   if (POST) POST.render(ROOMS.activeScene(), camera, state.time, false); else renderer.render(ROOMS.activeScene(), camera);   // 畫完馬上抄，晚一點就空了
   const v = document.createElement('canvas'), k = Math.min(1, 1280 / c.width); v.width = c.width * k; v.height = c.height * k; v.getContext('2d').drawImage(c, 0, 0, v.width, v.height); v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .7s linear'; v.setAttribute('aria-hidden', 'true'); c.after(v);
   return () => requestAnimationFrame(() => requestAnimationFrame(() => { v.style.opacity = 0; setTimeout(() => { v.width = v.height = 1; v.remove(); }, 800); }));

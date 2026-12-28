@@ -184,7 +184,7 @@ function scatter(viewer) {
     const x = box[0] + rnd() * (box[1] - box[0]), z = box[2] + rnd() * (box[3] - box[2]), a = rnd(), b = rnd(), c = rnd(); if (!allowed(viewer, x, z)) continue; const y = f(x, z); let ok = false;
     if (viewer === 'downhill') { const d = out2('teaching', x, z), [mx, , mz] = toSource(viewer, 'dorm', [x, 0, z]); ok = y > 2.2 && !dormBlock(mx, mz, 4) && ((d > 0.5 && d < 64) || (d > 0.5 && !!dormBlock(mx, mz, 26))); }
     else if (viewer === 'teaching') { const g = FRAME.teaching, d = Math.hypot(Math.max(g.x0 - x, 0, x - g.x1), Math.max(g.z0 - z, 0, z - g.z1)), [mx, , mz] = toSource(viewer, 'dorm', [x, 0, z]); ok = y > 1.5 && !dormBlock(mx, mz, 4) && ((x < g.x0 && z > 60 && d < 60) || (z < g.z0 && !!dormBlock(mx, mz, 30))); }
-    else { const d = out2('teaching', x, z), own = FRAME.dorm, m = Math.hypot(Math.max(own.x0 - x, 0, x - own.x1), Math.max(own.z0 - z, 0, z - own.z1)); ok = m > 7 && d > 0.5 && d < 60 && y > -37 && toSource(viewer, 'downhill', [x, 0, z])[2] < -214; }
+    else { const d = out2('teaching', x, z), own = FRAME.dorm, m = Math.hypot(Math.max(own.x0 - x, 0, x - own.x1), Math.max(own.z0 - z, 0, z - own.z1)); ok = m > 7 && !(x < 26 && z > -132) && d > 0.5 && d < 60 && y > -37 && toSource(viewer, 'downhill', [x, 0, z])[2] < -214; }
     if (!ok) continue; const gx = Math.floor(x / gap), gz = Math.floor(z / gap); let close = false; for (let i = -1; i <= 1 && !close; i++) for (let j = -1; j <= 1; j++) { const t = grid.get(`${gx + i},${gz + j}`); if (t && Math.hypot(t[0] - x, t[1] - z) < gap) { close = true; break; } } if (close) continue; grid.set(`${gx},${gz}`, [x, z]);
     const r = 2.3 + a * 1.2, base = seat(f, x, z, r * 0.8); out.push([x, base, z, r, y - base + r * (1.45 + b * 0.5), Math.floor(c * 5), 0]);
   }
@@ -342,7 +342,7 @@ export async function bake({ draft = false, only = null } = {}) {
         const v = toViewer(viewer, s, c), f = GROUND[viewer]; if (!allowed(viewer, v[0], v[2]) || c[7] === -99 || c[4] < 1.2) return;
         if (s === 'downhill' && (c[0] > 62 && c[2] < -192 && viewer === 'teaching' || viewer === 'dorm' && c[2] < -190 || Math.abs(c[0] - 88) < 9 && c[2] < -186)) return;
         if (s === 'teaching') { const [mx, , mz] = toSource('teaching', 'dorm', c); if (viewer === 'downhill' && dormBlock(mx, mz, 3)) return; }
-        if (viewer === 'dorm' && Math.hypot(Math.max(-120 - v[0], 0, v[0] - 120), Math.max(-95 - v[2], 0, v[2] - 100)) < 6) return;   // 圍籬邊留一點空
+        if (viewer === 'dorm' && Math.hypot(Math.max(-120 - v[0], 0, v[0] - 120), Math.max(-95 - v[2], 0, v[2] - 100)) < 6 || viewer === 'dorm' && v[0] < 26 && v[2] > -132) return;   // 圍籬邊留一點空；北邊西段留給台北市景
         const h = f(v[0], v[2]), base = s === 'dorm' ? v[1] : s === 'downhill' ? h + c[1] : c[6] ? v[1] : seat(f, v[0], v[2], c[3] * 0.8); if (viewer === 'downhill' && h < -0.4) return; crowns.push({ source: s, i, need: c[6] ? 14 : 26, view: [v[0], base, v[2], c[3], c[6] || s !== 'teaching' ? c[4] : Math.max(h - base + c[3] * 1.3, Math.min(h - base + c[3] * 1.9, v[1] + c[4] - base)), c[5], c[6]] });
       });
     }

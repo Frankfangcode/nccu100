@@ -36,7 +36,7 @@ export const downhillWalk = (x, z) => z > southBank(x) || (Math.abs(x - 88) < 3.
 export function allowed(viewer, x, z) {
   if (viewer === 'downhill') return !downhillWalk(x, z);
   const f = FRAME[viewer]; if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) return true;
-  if (viewer !== 'teaching') return false; const [mx, , mz] = toSource('teaching', 'dorm', [x, 0, z]); return !!dormBlock(mx, mz, 1.5);   // 宿舍樓就在教學區後山的樹林裡，那裡走不進去
+  if (viewer !== 'teaching') return false; const [mx, , mz] = toSource('teaching', 'dorm', [x, 0, z]); return !!dormBlock(mx, mz, 4);   // 宿舍樓就在教學區後山的樹林裡，那裡走不進去
 }
 
 /**

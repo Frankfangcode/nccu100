@@ -57,7 +57,7 @@ test('風雨走廊的掛牌位置跟教學區的模型一樣', () => {
 });
 test('走得到的範圍：橋上、河濱、教學區的路都算，宿舍樓的位置沒有壓到教學區的路', () => {
   assert.ok(downhillWalk(88, -205) && downhillWalk(0, -60) && downhillWalk(190, -200)); assert.ok(!downhillWalk(88, -216) && !downhillWalk(60, -230)); assert.ok(!allowed('teaching', 0, 0) && allowed('teaching', 0, 160) && !allowed('dorm', 100, -90));
-  for (const b of DORM_BLOCKS) for (let x = b.box[0]; x <= b.box[1]; x += 2) for (let z = b.box[2]; z <= b.box[3]; z += 2) { const [tx, , tz] = toViewer('teaching', 'dorm', [x, 0, z]); assert.ok(!validateWalk({ x: tx, z: tz }), `${b.id} 壓到教學區 (${tx}, ${tz})`); }
+  for (const b of DORM_BLOCKS) for (let x = b.box[0] - 4; x <= b.box[1] + 4; x += 2) for (let z = b.box[2] - 4; z <= b.box[3] + 4; z += 2) { const [tx, , tz] = toViewer('teaching', 'dorm', [x, 0, z]); assert.ok(!validateWalk({ x: tx, z: tz }), `${b.id} 壓到教學區 (${tx}, ${tz})`); }
   assert.equal(dormBlock(80, -30).id, '自強十舍');
 });
 
@@ -72,7 +72,7 @@ test('不伸進走得到的範圍：框內只能有藏在地面底下的地形',
     for (let i = 0; i < g.position.length; i += 4) { const [x, y, z] = toViewer(v, m, [g.position[i] * UNIT, g.position[i + 1] * UNIT, g.position[i + 2] * UNIT]);
       if (allowed(v, x, z) || y < own[v](x, z) - 0.25) continue; const f = FRAME[v], edge = f ? Math.min(x - f.x0, f.x1 - x, z - f.z0, f.z1 - z) : 0; if (f && edge < 4) continue;   // 樹冠的寬度、接橋的疊接
       if (v === 'downhill' && !downhillWalk(x, z - 4.5)) continue;   // 樹冠伸到溪面上
-      if (v === 'teaching' && Math.hypot(x + 110, z - 148) < 5.6) continue;   // 渡賢橋北端的接縫，還沒走到就換地圖了
+      if (v === 'teaching' && Math.hypot(x + 112, z - 148) < 5.2) continue;   // 渡賢橋北端的接縫，還沒走到就換地圖了
       bad++; worst ||= `${m} (${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`; }
     assert.equal(bad, 0, `從${v}看：${worst} 等 ${bad} 點`);
   }
