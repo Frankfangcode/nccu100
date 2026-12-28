@@ -31,7 +31,9 @@ import { keys } from './input.js';
 import { camT, groundH, indoor, lerpA, pos, sheltered, spots, vel, zoneOf } from './gameplay.js';
 import { NPCS, npcUpdate } from '../actors/npc.js';
 import { carSpot, exitCar, sirenB, sirenR, updateDrive } from '../systems/police-drive.js';
+import { OUT } from '../render/kit.js';
 import { buildOccluders, camDir, camRay } from '../systems/camera-occlusion.js';
+import { resolveCameraCollider, setCameraColliderScene, stepCameraColliders } from '../systems/camera-colliders.js';
 import {frameRoomCamera,roomOrbitDirection,roomCameraAtHeight} from '../systems/room-view.js';
 import { updateFoliage } from '../systems/foliage-fade.js';
 import { cameraFov, drawMini, heroJuice, placePrompt, puff, updatePuffs } from '../systems/feel.js';
@@ -152,7 +154,8 @@ function update(dt){
   const RC=roomCameraAtHeight(ROOMS.current&&ROOMS.current.def&&ROOMS.current.def.camera,pos.y);
   let dWant=indoor()?Math.min(state.dist,(RC&&RC.maxDist)||6.5):(state.driving?Math.max(state.dist,10):state.dist); if(tf) dWant=Math.min(dWant,4.6);
   roomOrbitDirection(camDir,state.yaw,state.pitch,camT,dWant,RC);
-  if(state.OCC.length&&!roofing){ camRay.set(camT,camDir); camRay.far=dWant+0.6; const hit=camRay.intersectObjects(state.OCC,false)[0]; if(hit) dWant=Math.max(0.9,hit.distance-0.45); }
+  stepCameraColliders(pos.x,pos.z,state.time);
+  if(!roofing) dWant=resolveCameraCollider(camT,camDir,dWant,dt,{indoor:indoor(),ceil:RC&&RC.ceil,fallbackOcc:state.OCC,raycaster:camRay});
   if(roofing) dWant=roofCamera(camT,camDir,dWant,dt);   // 飛行時改查真正的模型：OCC 沒有山上合併過的建築，站上屋頂又會落在擋鏡頭的隱形量體裡
   state.camD=dWant<state.camD?dWant:state.camD+(dWant-state.camD)*(1-Math.exp(-dt*3));
   camera.position.copy(camT).addScaledVector(camDir,state.camD);
@@ -160,12 +163,23 @@ function update(dt){
   if(RC){ camera.position.x=Math.max(RC.x0,Math.min(RC.x1,camera.position.x)); camera.position.z=Math.max(RC.z0,Math.min(RC.z1,camera.position.z)); if(RC.ceil) camera.position.y=Math.min(RC.ceil,camera.position.y); }
   if(RC&&RC.ground) camera.position.y=Math.max(camera.position.y,groundH(camera.position.x,camera.position.z)+RC.ground);   // 山坡上：鏡頭不能鑽進地裡
   frameRoomCamera(camera,camT,state.pitch,RC);
+  hideHeroInsideHead();
   // 除錯用的自由視角（__game.view），平常不會用到
   if(state.viewCam){ const v=state.viewCam; camera.position.set(v[0],v[1],v[2]); camera.lookAt(v[3],v[4],v[5]); }
   updateFoliage(dt,camera,camT);   // 擋住視線的樹冠變透明
   sky.position.copy(camera.position);
   { const by=indoor()?Math.round(pos.y/2)*2:0; const at=state.viewFocus||pos; sun.position.set(at.x+SUN.x*70,by+SUN.y*70,at.z+SUN.z*70); sun.target.position.set(at.x,by,at.z); }   // 望遠鏡頭看遠處時，影子算在看的地方   // 山坡上影子的範圍跟著高度走
   placePrompt();
+}
+// 窄巷裡鏡頭被夾到最近距離又抬到角色頭頂時，鏡頭會落在頭髮裡，整個畫面只剩頭髮。
+// 這時暫時藏起角色本體（影子留著），鏡頭離開頭部範圍再顯示；只動 rig，不和自拍、開車等對 player.visible 的控制打架。
+let heroHiddenInHead=false;
+function hideHeroInsideHead(){
+  if(state.viewCam) return;
+  const dx=camera.position.x-pos.x, dz=camera.position.z-pos.z, dy=camera.position.y-(pos.y+1.3);
+  const d=Math.hypot(dx,dy,dz), r=heroHiddenInHead?0.95:0.8;
+  const hide=!state.driving&&d<r;
+  if(hide!==heroHiddenInHead){ heroHiddenInHead=hide; rig.visible=!hide; }
 }
 // 畫目前所在的場景：戶外是校園，室內是那個房間自己的場景（core/rooms.js）
 /* 手機掉到 20 幀以下時，一幀分成兩三小步補足時間，角色才不會變成慢動作（每小步仍不超過 50 ms，碰撞不受影響）。
@@ -240,7 +254,8 @@ crystals.forEach(c=>c.g.userData.noOcc=true);
 // 鏡頭防穿模的牆：每個場景各一份，換場景時切換（室內第一次進去才建立）
 const OUTDOOR_OCC=buildOccluders();
 state.OCC=OUTDOOR_OCC;
-late.onSceneChange=()=>{ const r=ROOMS.current; if(!r){ state.OCC=OUTDOOR_OCC; return; } if(!r.occ) r.occ=buildOccluders(r.scene); state.OCC=r.occ; };
+setCameraColliderScene(scene,{id:'',outline:OUT,sky,x:pos.x,z:pos.z,time:state.time});
+late.onSceneChange=()=>{ const r=ROOMS.current; if(!r){ state.OCC=OUTDOOR_OCC; setCameraColliderScene(scene,{id:'',outline:OUT,sky,x:pos.x,z:pos.z,time:state.time}); return; } if(!r.occ) r.occ=buildOccluders(r.scene); state.OCC=r.occ; setCameraColliderScene(r.scene,{id:state.room||'',bounds:r.def&&r.def.bounds,outline:OUT,sky,x:pos.x,z:pos.z,time:state.time}); };
 loop();
 // 在載入幕下補畫一次，完成後讓選單和校園在同一幀出現。
 export function showTitle() {

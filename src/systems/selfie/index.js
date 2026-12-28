@@ -12,6 +12,7 @@
 import './selfie.css';
 import * as THREE from 'three';
 import { state } from '../../core/state.js';
+import { rayCameraCollider, sightCameraCollider } from '../camera-colliders.js';
 import { late } from '../../core/late.js';
 import { $ } from '../../core/dom.js';
 import { camera, contextRecovery } from '../../core/engine.js';
@@ -98,7 +99,7 @@ function gaze() {
   eye.set(pos.x, pos.y + 1.05, pos.z); way.set(-Math.sin(face) * Math.cos(tilt), Math.sin(tilt), -Math.cos(face) * Math.cos(tilt)); look.copy(eye).addScaledVector(way, 10); aim.copy(look);
   state.viewFov = 2 * Math.atan(innerHeight / 2 / f) * 180 / Math.PI; state.farSight = Math.max(1, S.lens * 1.6); camera.fov = state.viewFov; camera.setViewOffset(innerWidth, innerHeight, innerWidth / 2 - (cx + cw / 2), innerHeight / 2 - (cy + ch / 2), innerWidth, innerHeight);
   /* 拉近看遠處：影子改算在看的那個地方。四公尺一格，影子才不會一直抖 */
-  if (S.lens > 2.5 && !state.room) { let far = 120; if (state.OCC?.length) { ray.set(eye, way); ray.far = 120; const hit = ray.intersectObjects(state.OCC, false)[0]; if (hit) far = hit.distance; } if (way.y < -0.004) far = Math.min(far, (eye.y - groundH(pos.x, pos.z)) / -way.y); focus.copy(eye).addScaledVector(way, far); focus.x = Math.round(focus.x / 4) * 4; focus.z = Math.round(focus.z / 4) * 4; state.viewFocus = focus; } else state.viewFocus = null;
+  if (S.lens > 2.5 && !state.room) { let far = rayCameraCollider(eye.x, eye.y, eye.z, way.x, way.y, way.z, 120, state.OCC, ray); if (way.y < -0.004) far = Math.min(far, (eye.y - groundH(pos.x, pos.z)) / -way.y); focus.copy(eye).addScaledVector(way, far); focus.x = Math.round(focus.x / 4) * 4; focus.z = Math.round(focus.z / 4) * 4; state.viewFocus = focus; } else state.viewFocus = null;
   state.viewCam = [eye.x, eye.y, eye.z, look.x, look.y, look.z]; camT.set(pos.x, pos.y + 0.9, pos.z);
 }
 /** 鏡頭中央對準了誰：人、水豚、穿山甲。被牆擋住的不算 */
@@ -108,7 +109,7 @@ function subject() {
   const test = (x, y, z, name) => { spotV.set(x, y, z).sub(eye); const d = spotV.length(); if (d < 1.2 || d > 220 || 1.4 / d * Math.max(crop[2], crop[3]) / 36 * 26 * S.lens < crop[3] * 0.1) return; spotV.divideScalar(d); const off = Math.acos(clamp(spotV.dot(way), -1, 1)) * S.lens, reach = Math.max(0.1, 0.6 / d * S.lens); if (off / reach < 1 && off < best + reach) { if (who && off > best) return; best = off; who = name; dist = d; focusOn.copy(spotV); } };
   for (const n of NPCS) if ((n.room || null) === room() && n.g.visible && n.rig.visible) test(n.g.position.x, n.g.position.y + (n.kind === 'capybara' ? 0.55 : 0.85), n.g.position.z, n.tag ? n.title || '' : n.title);
   if (!room() && pang?.visible) test(pang.position.x, pang.position.y + 0.35, pang.position.z, '穿山甲');
-  if (!who) return seen; if (state.OCC?.length) { ray.set(eye, focusOn); ray.far = dist - 0.6; if (ray.far > 0 && ray.intersectObjects(state.OCC, false)[0]) return seen; }
+  if (!who) return seen; if (dist - 0.6 > 0 && rayCameraCollider(eye.x, eye.y, eye.z, focusOn.x, focusOn.y, focusOn.z, dist - 0.6, state.OCC, ray) < dist - 0.6) return seen;
   return (seen = `對準了：${who}，約 ${Math.round(dist)} 公尺`);
 }
 const focusOn = new THREE.Vector3();
@@ -116,7 +117,7 @@ function pose3() {
   const near = S.shot === 'selfie', flying = state.isEagle && !state.grounded, tan = Math.tan(camera.fov * Math.PI / 360), hat = toyHero?.toy?.look.parts[0] === 'head.gcap', tall = near ? (hat ? 1.5 : 1.34) : 2.0, wide = near ? (hat ? 1.3 : 1.12) : 1.35, [cx, cy, cw, ch] = crop;
   const goal = Math.max(tall / (2 * tan * ch / innerHeight), wide / (2 * tan * cw / innerHeight)) * zoom + (flying ? 0.4 : 0);
   aim.set(pos.x, pos.y + (near ? (hat ? 0.9 : 0.87) : 0.74) + (flying ? 0.05 : 0), pos.z); const e = tilt - (flying ? 0.22 : 0); way.set(Math.sin(face) * Math.cos(e), Math.sin(e), Math.cos(face) * Math.cos(e));
-  let d = goal; if (state.OCC?.length) { ray.set(aim, way); ray.far = goal + 0.35; const hit = ray.intersectObjects(state.OCC, false)[0]; if (hit) d = Math.max(0.55, hit.distance - 0.3); }
+  let d = sightCameraCollider(aim, way, goal, { pad: 0.3, minDist: 0.55, side: 0.25, fallbackOcc: state.OCC, raycaster: ray });
   eye.copy(aim).addScaledVector(way, d); const RC = ROOMS.current?.def?.camera;
   if (RC) { if (Number.isFinite(RC.x0)) eye.x = clamp(eye.x, RC.x0, RC.x1); if (Number.isFinite(RC.z0)) eye.z = clamp(eye.z, RC.z0, RC.z1); if (RC.ceil) eye.y = Math.min(RC.ceil, eye.y); }
   eye.y = Math.max(eye.y, groundH(eye.x, eye.z) + 0.12); d = eye.distanceTo(aim); cramped = d < goal * 0.72;
