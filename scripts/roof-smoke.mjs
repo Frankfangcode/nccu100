@@ -118,7 +118,19 @@ async function open(save = null, query = '?debug&culture=0') {
         const u = ((s[i + 5] - s[i + 8]) * (X - s[i + 6]) + (s[i + 6] - s[i + 3]) * (Z - s[i + 8])) / D, w = ((s[i + 8] - s[i + 2]) * (X - s[i + 6]) + (s[i] - s[i + 6]) * (Z - s[i + 8])) / D; if (u < 0 || w < 0 || u + w > 1) continue;
         const h = u * s[i + 1] + w * s[i + 4] + (1 - u - w) * s[i + 7]; if (h < y + 0.45 && Math.abs(h - y) < Math.abs(best - y)) best = h;
       }
+      // 縫的規則（core/roof.js 的 floorAt）：前後或左右 20 公分都有面、只有正中間是一條縫，就站在兩側比較低的那一面上
+      if (Math.abs(best - y) > 0.2) for (const [gx, gz] of [[.2, 0], [0, .2]]) { const low = Math.min(S.under(x + gx, y, z + gz), S.under(x - gx, y, z - gz)); if (Math.abs(low - y) < Math.abs(best - y)) best = low; }
       return best;
+    };
+    /** 這一點不高於腳（加一階）的最高面，一樣直接從模型的三角形算 */
+    S.under = (X, y, Z) => {
+      let top = -1e9; const s = S.near;
+      for (let i = 0; i < s.length; i += 9) {
+        const D = (s[i + 5] - s[i + 8]) * (s[i] - s[i + 6]) + (s[i + 6] - s[i + 3]) * (s[i + 2] - s[i + 8]); if (Math.abs(D) < 1e-9) continue;
+        const u = ((s[i + 5] - s[i + 8]) * (X - s[i + 6]) + (s[i + 6] - s[i + 3]) * (Z - s[i + 8])) / D, w = ((s[i + 8] - s[i + 2]) * (X - s[i + 6]) + (s[i] - s[i + 6]) * (Z - s[i + 8])) / D; if (u < 0 || w < 0 || u + w > 1) continue;
+        const h = u * s[i + 1] + w * s[i + 4] + (1 - u - w) * s[i + 7]; if (h < y + 0.45 && h > top) top = h;
+      }
+      return top;
     };
     /** 鏡頭和主角之間有沒有牆 */
     S.camBlocked = () => { const c = E.camera.position, a = G.camT, dx = c.x - a.x, dy = c.y - a.y, dz = c.z - a.z, l = Math.hypot(dx, dy, dz); return S.game.roof().index.ray(a.x, a.y, a.z, dx / l, dy / l, dz / l, l) < l - 0.02; };
