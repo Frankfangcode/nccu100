@@ -26,13 +26,13 @@ export const miniStats = { paints: 0, skips: 0, picture: false };
 /**
  * 有變才畫，畫了回傳 true。
  * @param {CanvasRenderingContext2D} g 正方形的畫布
- * @param {{room:string|null, x:number, z:number, yaw:number, face:number, quest:object|null, own:object|null, area:Function|null}} o
- *   yaw 是鏡頭、face 是主角朝哪邊；quest、own 是任務和自己選的地方（這張地圖上的位置）；area 是地圖自己的簡圖（room 的 miniMap）
+ * @param {{room:string|null, x:number, z:number, yaw:number, face:number, quest:object|null, own:object|null, area:Function|null, wait?:boolean}} o
+ *   yaw 是鏡頭、face 是主角朝哪邊；quest、own 是任務和自己選的地方（這張地圖上的位置）；area 是地圖自己的簡圖（room 的 miniMap）；wait 是還在開始畫面，先不下載圖
  * @returns {boolean|null} null 表示這個房間沒有小地圖（真正的室內）
  */
 export function drawMiniMap(g, o) {
   const shot = shotOf(o.room), mini = shot?.mini; if (!shot && !o.area) return null;
-  const pic = mini && picture(mini.file), size = g.canvas.width;
+  const pic = mini && !o.wait && picture(mini.file), size = g.canvas.width;
   now[0] = Math.round(o.x * 20); now[1] = Math.round(o.z * 20); now[2] = Math.round(o.yaw * 60); now[3] = Math.round(o.face * 40); now[4] = o.quest ? o.quest.x : 1e6; now[5] = o.quest ? o.quest.z : 0; now[6] = o.own ? o.own.x : 1e6; now[7] = o.own ? o.own.z : 0; now[8] = pic ? 1 : 0; now[9] = shot ? KEYS.findIndex(k => SHOTS[k] === shot) : -1; now[10] = size; now[11] = o.dirty ? 1 : 0;
   let same = !o.dirty; for (let k = 0; same && k < now.length; k++) same = now[k] === was[k]; if (same) { miniStats.skips++; return false; } was.set(now); miniStats.paints++; miniStats.picture = !!pic;
   const mid = size / 2, m = mini || SHOTS.campus.mini;

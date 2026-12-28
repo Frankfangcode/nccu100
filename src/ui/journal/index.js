@@ -270,7 +270,7 @@ const mapHost = el('div', 'j-campus'), mapWait = el('p', 'j-note', '正在攤開
 mapWait.setAttribute('role', 'status'); mapHost.append(mapWait); pages.map.append(mapHost, treasure, slot('maps', '這裡的導覽'));
 function renderMap(j, focus) {
   treasure.textContent = !j.main.haveMap ? '百年秘寶地圖還沒取得。拜訪校長之後，圖上才會標出校園故事。' : '寶石是還沒找到的校園故事，打勾是已經收集的，問號是百年寶藏。';
-  if (campusMap && focus === undefined) { campusMap.refreshMap(); return; }   // 開著的時候進度變了，只更新標記，不要把圖拉回原位
+  if (focus === undefined) return;   // 開著的時候進度變了：地圖自己會更新標記，不要重新打開、把圖拉回原位
   import('../map/index.js').then(m => { campusMap = m; if (!dialog.open || pages.map.hidden) return; mapWait.hidden = true; m.openMap(mapHost, { go: close, focus }); },
     error => { console.warn('[journal] 地圖', error); mapWait.textContent = '地圖沒有下載成功。檢查網路，重新整理網頁再試一次。'; });
 }
@@ -385,7 +385,7 @@ function refreshGoal() {
     if (ready && cardsFound !== null && j.culture.found > cardsFound && !(dialog.open && !pages.collection.hidden)) { tabs.collection.classList.add('new'); if (!dialog.open) menu.classList.add('new'); }
     cardsFound = j.culture.found;
   }
-  if (dialog.open) RENDER[current]?.(j); else campusMap?.refreshMap();
+  if (dialog.open) RENDER[current]?.(j);
 }
 late.mapOpened = () => { hintMap = false; mapHint.hidden = true; quickMap.classList.remove('new'); };
 mapHint.textContent = touch.matches ? '點這裡打開地圖' : '點這裡或按 M 打開地圖';

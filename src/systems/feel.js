@@ -59,14 +59,13 @@ function placePrompt(){
 }
 /* ---------- 小地圖：怎麼畫在 ui/map/mini.js，這裡只把現在的狀態交給它 ---------- */
 const minic=$('minic'), mg=minic.getContext('2d'), miniNorth=document.querySelector('#mini .n');
-const mini={ room:null, x:0, z:0, yaw:0, face:0, quest:null, own:null, area:null, dirty:true };
+const mini={ room:null, x:0, z:0, yaw:0, face:0, quest:null, own:null, area:null, wait:true, dirty:true };
 let miniT=0, miniName='';
 function drawMini(dt){
-  if(!state.started) return;   // 開始畫面看不到小地圖，圖也等開始玩才下載
   miniT+=dt; if(miniT<0.08) return; miniT=0;
   const def=ROOMS.current?.def;
   mini.room=state.room||null; mini.x=pos.x; mini.z=pos.z; mini.yaw=state.yaw; mini.face=state.driving?state.carYaw:player.rotation.y;
-  mini.quest=questSpot(); mini.own=ownSpot(); mini.area=def?.miniMap||null;   // 有自己簡圖的戶外地圖：{ canvas, x1, z1, k }，空拍圖還沒來時用
+  mini.wait=!state.started; mini.quest=questSpot(); mini.own=ownSpot(); mini.area=def?.miniMap||null;   // 有自己簡圖的戶外地圖：{ canvas, x1, z1, k }，空拍圖還沒來時用
   if(drawMiniMap(mg,mini)!==null){ mini.dirty=false; if(miniName){ miniName=''; } miniNorth.hidden=mini.room==='dah-hsian'; return; }   // 達賢的實際方位還沒確認，不寫北方
   // 真正的室內沒有地圖，寫房間名稱就好；名稱沒變就不重畫
   const name=def?.name||'室內', sub=def?.miniSub||'室內'; mini.dirty=true; if(miniName===name+sub) return; miniName=name+sub; miniNorth.hidden=true;

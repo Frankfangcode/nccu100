@@ -74,7 +74,9 @@
 .narrow .cm-tabs button{padding:6px 11px;font-size:14px}
 .narrow .cm-say{font-size:16px;padding:10px 18px}
 /* 手機的手帳裡：地方小，任務的卡片外面就有，只在插了旗時出現 */
-.small .cm-goal:not(.flag){display:none}
+.small .cm-goal:not(.flag),.small .cm-far,.small .cm-wait small,.small .cm-wait span{display:none}
+.small .cm-wait{margin-top:2px;padding-top:0;border-top:0}
+.small .cm-tabs button{padding:6px 9px;font-size:13.5px}
 .small .cm-zoom{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}.small .cm-north{display:none}
 /* 橫拿手機：下面排成一列 */
 .short .cm-low{flex-direction:row-reverse;align-items:stretch;justify-content:space-between;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}

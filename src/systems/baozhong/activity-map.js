@@ -84,7 +84,7 @@ export function mountActivityMap({ layout, content, state, getPosition, fountain
   }
   function update(dt = 1) {
     if (disposed) return;
-    targetHUD.hidden = !active || !selected || !!state.room || !!state.busy;
+    targetHUD.hidden = !active || !selected || !!state.room || !!state.busy || doc.getElementById?.('mapw')?.hidden === false;   // 校園地圖打開時不要浮在上面
     if (selected && !state.room) { const d = activityDirection(getPosition(), selected), way = guide?.ownOnFoot() && d?.distance >= 3 ? guide.ownGuide() : null; targetHUD.textContent = way ? `${selected.id} ${selected.name}｜${way.line}` : d ? `${selected.id} ${selected.name}｜${d.label} · ${Math.round(d.distance)} 公尺（直線）` : ''; }
     elapsed += dt; if (opened && elapsed >= .15) { elapsed = 0; drawMap(); }
   }

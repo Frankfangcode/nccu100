@@ -87,7 +87,7 @@ export function ownGuide() {
   return view?.line === line && view.name === own.name ? view : (view = { kind: own.kind, name: own.name, line, hint: ownStop.hint || '' });
 }
 /** 目標卡上寫的是什麼：{ title, name, room, x, z }，手帳更新目標卡時告訴這裡。百年秘寶那一條沒有足跡，只有位置，或連位置都沒有 */
-export function setGoal(next) { goal = next; }
+export function setGoal(next) { const same = goal?.title === next?.title && goal?.x === next?.x && goal?.z === next?.z; goal = next; if (!same) listeners.forEach(fn => fn()); }
 export const goalNow = () => goal;
 /** 任務有沒有足跡可以跟（不管現在輪到誰） */
 export const questLeads = () => !!questStop;

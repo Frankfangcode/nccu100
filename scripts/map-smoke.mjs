@@ -5,6 +5,7 @@
  *
  * 門口：四張地圖上每一個地點，從校門（或下車的地方）都算得出一條路。
  * 走過去：手機直式，打開地圖、點圖書館、按「帶我去」、跟著紅色足跡走到、自動收旗、任務的金色足跡回來。
+ * 空地：點草地插旗、點溪中間（走不到）不插；點金色的「！」就是改回任務。
  * 過橋：目的地在教學區，先帶到渡賢橋，換了地圖接著帶。
  * 沒有任務系統：網址加 ?culture=0，旗子照樣帶路。
  * 圖載不到：用簡圖，照樣點得到、帶得到。
@@ -77,6 +78,13 @@ const CASES = {
     await walk(page, () => !window.__guide.own()); assert.equal(await page.locator('#toast').textContent(), '到了中正圖書館，任務接著帶路'); await page.waitForFunction(() => window.__guide.nav().ready); assert.equal(await page.evaluate(() => window.__guide.lead()), 'quest'); assert.equal(await page.locator('#quest .q').textContent(), quest); assert.equal(await page.locator('#goalWait').isVisible(), false);
     // 再插一支，按「改回任務」：地圖打開時角色不動，關掉馬上能走
     await openMap(page); await pick(page, 'gym'); await page.locator('.cm-go').tap(); await page.locator('#goalWait button').tap(); assert.equal(await page.evaluate(() => window.__guide.lead()), 'quest'); await page.screenshot({ path: path.join(out, 'back.png') }); return { context, errors };
+  },
+  空地: async () => {
+    const { context, page, errors } = await start({ viewport: { width: 1280, height: 720 } }, { save: QUEST }); await openMap(page); const tap = async (x, z) => page.mouse.click(...await page.evaluate(([x, z]) => window.__map().at(x, z), [x, z]));
+    await tap(-60, -66); await page.waitForFunction(() => window.__map().mine?.done); const got = await page.evaluate(() => window.__map().pick); assert.deepEqual([got.kind, got.name], ['spot', '你選的位置']); await page.locator('.cm-go').click(); const own = await page.evaluate(() => window.__guide.own()); assert.ok(Math.hypot(own.x + 60, own.z + 66) < 3.1, `旗子插在 ${own.x}, ${own.z}`);
+    await openMap(page); await tap(-115, -143); await page.waitForFunction(() => document.querySelector('.cm-say').textContent === '這裡走不到'); assert.equal(await page.evaluate(() => window.__map().pick), null, '走不到的地方不插旗，原本的旗還在'); assert.ok(await page.evaluate(() => window.__guide.own()));
+    // 圖釘：支線起點寫傳聞，不說出名字；任務的金色「！」是黃色按鈕，按了就是改回任務
+    const gold = await page.evaluate(() => { const s = window.__map(); return s.at(s.goal.x, s.goal.z); }); await page.mouse.click(gold[0], gold[1] - 18); await page.waitForFunction(() => window.__map().pick?.kind === 'goal'); assert.match(await page.locator('.cm-go').getAttribute('class'), /gold/); await page.locator('.cm-go').click(); assert.equal(await page.evaluate(() => window.__guide.lead()), 'quest'); return { context, errors };
   },
   過橋: async () => {
     const { context, page, errors } = await start(PORT, { save: { ...QUEST, spot: { room: null, x: 88, z: -198, yaw: 0, pitch: 0.3 } } }); await openMap(page); await pick(page, 'uphill-teaching/comm'); assert.match(await page.locator('.cm-pick span').textContent(), /先到渡賢橋/); await page.locator('.cm-go').tap();

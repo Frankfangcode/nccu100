@@ -82,7 +82,8 @@ function read(file) { try { return JSON.parse(fs.readFileSync(path.join(DATA, fi
 
 /* ---------- 以下在遊戲頁面裡跑 ---------- */
 async function studio() {
-  const T = await import('/node_modules/.vite/deps/three.js'), { scene, renderer } = await import('/src/core/engine.js'), { rooms, switchTo } = await import('/src/core/rooms.js');
+  const three = (await (await fetch('/src/core/engine.js')).text()).match(/from\s*"([^"]*three[^"]*)"/)[1];   // 跟遊戲用同一份 three，不要另外載一份
+  const T = await import(three), { scene, renderer } = await import('/src/core/engine.js'), { rooms, switchTo } = await import('/src/core/rooms.js');
   const { player, shadowBlob } = await import('/src/actors/player.js'), { NPCS } = await import('/src/actors/npc.js'), { crystals } = await import('/src/systems/stories.js'), { pang } = await import('/src/actors/pangolin.js'), { police } = await import('/src/actors/police-car.js');
   const { world, heightAt } = await import('/src/world/registry.js'), { colliders } = await import('/src/core/collision.js'), { canStand, spots } = await import('/src/core/gameplay.js'), { gridOf } = await import('/src/systems/culture/nav/index.js');
   const { createFlow, FAR } = await import('/src/systems/culture/nav/flow.js'), { state } = await import('/src/core/state.js');

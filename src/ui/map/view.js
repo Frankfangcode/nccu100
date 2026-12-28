@@ -13,7 +13,7 @@ import { player } from '../../actors/player.js';
 import { crystals } from '../../systems/stories.js';
 import { cultureMarks } from '../../systems/culture/index.js';
 import { samePlace } from '../../systems/guide/arbiter.js';
-import { goalNow, guideLead, ownPlace, plant, planner, questLeads, release, stopFor } from '../../systems/guide/index.js';
+import { goalNow, guideLead, onGuide, ownPlace, plant, planner, questLeads, release, stopFor } from '../../systems/guide/index.js';
 import SHOTS from './shots.json';
 import PLACES from './places.json';
 import { mapFile } from './mini.js';
@@ -94,7 +94,7 @@ const far = l => (!l ? '' : !l.way.done ? '找路中' : l.way.none ? '這裡走�
 /* ---------- 右上、左上、下面的卡片 ---------- */
 function ui() {
   const own = ownPlace(), spot = goalNow(), leading = guideLead(), flagOn = !!own;
-  goal.classList.toggle('flag', flagOn); goal.hidden = !flagOn && !spot?.title; goalTag.textContent = flagOn ? '紅旗帶路中' : leading === 'quest' ? '任務帶路中' : '目前目標';
+  goal.classList.toggle('flag', flagOn); goal.hidden = !flagOn && !spot?.title; goalTag.textContent = flagOn ? (own.kind === 'booth' ? '攤位帶路中' : '紅旗帶路中') : leading === 'quest' ? '任務帶路中' : '目前目標';
   goalName.textContent = flagOn ? `前往${own.name}` : spot?.title || ''; goalFar.textContent = flagOn ? (pick ? '' : far(mine)) : far(waits); goalFar.hidden = !goalFar.textContent;
   const same = flagOn && goalMark && samePlace(own, goalMark); wait.hidden = !flagOn || !spot?.title || same; waitName.textContent = spot?.title || '';
   const p = pick, l = p?.kind === 'goal' ? waits : mine; go.classList.toggle('gold', p?.kind === 'goal');
@@ -113,7 +113,7 @@ function choose(p) {
 /** 目的地和主角盡量一起看得到；太遠就讓目的地留在畫面裡，往主角那一側靠 */
 function frameUp(p, z = s) {
   const ax = X0(p), ay = Y0(p), dx = me.map === map ? X0(me) - ax : 0, dy = me.map === map ? Y0(me) - ay : 0, fit = (d, most) => Math.sign(d) * Math.min(Math.abs(d) / 2, Math.max(0, most) / z);
-  const cx = ax + fit(dx, W / 2 - 80), cy = ay + fit(dy, (H - inset()) / 2 - 100), x = X(p), y = Y(p), seen = q => q[0] > 50 && q[0] < W - 60 && q[1] > 90 && q[1] < H - inset(); if (z === s && seen([x, y]) && (me.map !== map || seen([X(me), Y(me)]))) return;
+  const side = W < 600 ? 120 : 80, cx = ax + fit(dx, W / 2 - side), cy = ay + fit(dy, (H - inset()) / 2 - 100), x = X(p), y = Y(p), seen = q => q[0] > 50 && q[0] < W - side + 10 && q[1] > 90 && q[1] < H - inset(); if (z === s && seen([x, y]) && (me.map !== map || seen([X(me), Y(me)]))) return;
   glide(cx, cy, z);
 }
 const placeOf = (id, p) => ({ kind: 'place', id: p.id, map: id, room: SHOTS[id].room, name: p.n, x: p.d[0], z: p.d[1], y: p.y, box: p.box });
@@ -212,6 +212,9 @@ stage.addEventListener('pointermove', e => {
 const lifted = e => { if (!fingers.delete(e.pointerId)) return; stage.classList.remove('drag'); if (e.type === 'pointerup' && !fingers.size && moved <= 7) tap(...at(e)); };
 stage.addEventListener('pointerup', lifted); stage.addEventListener('pointercancel', lifted); stage.addEventListener('pointerleave', () => { if (hot) { hot = null; dirty = true; } });
 stage.addEventListener('wheel', e => { e.preventDefault(); fly = null; zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), ...at(e)); }, { passive: false });
+// 用 Tab 走到畫面外的地名：地圖滑過去，不讓瀏覽器自己捲動這一格
+names.addEventListener('focusin', e => { const t = tags.find(q => q.n === e.target); if (!t) return; const x = t.x * s + tx, y = t.y * s + ty; if (x < 60 || x > W - 80 || y < 80 || y > H - inset() - 20) glide(t.x, t.y); });
+stage.addEventListener('scroll', () => { stage.scrollLeft = stage.scrollTop = 0; });
 /** 地圖打開時的按鍵；處理掉了就回傳 true。選單、按鈕自己會用的鍵不搶 */
 export function mapKey(e) {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target?.tagName === 'SELECT') return false;
@@ -271,8 +274,8 @@ export function openMap(host, { go: done, focus = null } = {}) {
 }
 /** 停下來，不再每一幀畫。圖留在記憶體，下次打開馬上看得到 */
 export function closeMap() { cancelAnimationFrame(frame); frame = 0; pick = null; mine = waits = null; clearTimeout(bell); say.classList.remove('on'); }
-/** 進度變了（撿到故事、任務換了一步）：重新標一次 */
-export function refreshMap() { if (!frame) return; whereAmI(); collect(); if (pick?.kind === 'goal') pick = goalMark; replan(); }
+/** 開著的時候任務才載好、換了一步、換誰帶路：重新標一次，圖留在原位 */
+onGuide(() => { if (!frame) return; whereAmI(); collect(); if (pick?.kind === 'goal') pick = goalMark; replan(); });
 export const focusStage = () => stage.focus({ preventScroll: true });
 /** 給測試看 */
 export const mapState = () => ({ map, me: { ...me }, s, min, W, H, tx, ty, pick: pick && { name: pick.name, kind: pick.kind, id: pick.id }, goal: goalMark && { x: goalMark.x, z: goalMark.z, map: goalMark.map, title: goalMark.title }, hints: hints.map(h => h.id), things: things.map(p => p.kind), photo: photo.classList.contains('on'),
