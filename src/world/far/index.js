@@ -23,7 +23,7 @@ const ON = new URLSearchParams(location.search).get('far') !== '0';
 
 async function fetchMap(map) {
   if (typeof DecompressionStream === 'undefined') throw new Error('瀏覽器不支援 DecompressionStream');
-  const res = await fetch(`${import.meta.env.BASE_URL}far/${map}.bin?v=${stamp.from[map]}`); if (!res.ok) throw new Error(`遠看版下載失敗：${res.status}`);
+  const res = await fetch(`${import.meta.env.BASE_URL}far/${map}.bin?v=${stamp.file[map]}`); if (!res.ok) throw new Error(`遠看版下載失敗：${res.status}`);
   // 有些伺服器會自己標成 gzip，瀏覽器就先解開了；看開頭兩個位元組判斷
   const raw = new Uint8Array(await res.arrayBuffer()); return raw[0] === 31 && raw[1] === 139 ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : raw;
 }

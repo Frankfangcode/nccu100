@@ -33,6 +33,11 @@ function borrowTown(place, keep, material = town.material) {
   const t = new THREE.InstancedMesh(town.geometry, material, src.length); src.forEach((i, k) => { town.getMatrixAt(i, M); t.setMatrixAt(k, M); town.getColorAt(i, c); t.setColorAt(k, c); }); t.position.set(...place.at); t.rotation.y = place.turn; t.name = '遠看版 木柵市街'; t.userData.noOcc = true; t.frustumCulled = false; return t;
 }
 
+/** 宿舍區往外看：這個範圍的坡地換成教學區的地形 */
+const north = (x, z) => z < -96 || (x > 121 && z < -24);
+/** 教學區的地形只蓋到這裡，再往東沿用宿舍區自己的坡地，不然會看到一道斷面 */
+const eastern = (x, z) => x > 232 && z > -190;
+
 export const SWAP = {
   downhill(scene) {
     drop(scene, /^(過橋後的舊景|山上宿舍遠景)$/);
@@ -52,7 +57,7 @@ export const SWAP = {
   dorm(scene, place) {
     const lawn = (x, z, m = 0) => { const [gx, , gz] = toSource('dorm', 'downhill', [x, 0, z]); return gx > -300 - m && gx < 340 + m && gz > -330 - m && gz < 190 + m; };
     // 圖外的坡地、樹和山丘：北邊、東北邊換成教學區的地形，其他方向照舊
-    const north = (x, z) => z < -96 || (x > 121 && z < -24), slope = scene.getObjectByName('圖外山坡'); if (slope) { slope.updateMatrixWorld(true); slope.geometry = cutGeometry(slope.geometry, slope.matrixWorld, north); }
+    const slope = scene.getObjectByName('圖外山坡'); if (slope) { slope.updateMatrixWorld(true); slope.geometry = cutGeometry(slope.geometry, slope.matrixWorld, (x, z) => north(x, z) && !eastern(x, z)); }
     scene.traverse(o => { if (o.isInstancedMesh && /^圖外樹林/.test(o.name)) { o.updateMatrixWorld(true); cutInstances(o, (x, z) => north(x, z - 16)); } });
     for (const o of scene.children.slice()) if (o.isMesh && !o.isInstancedMesh && /^遠山/.test(o.name)) { o.updateMatrixWorld(true); o.geometry = cutGeometry(o.geometry, o.matrixWorld, (x, z) => x > 118 && z < 8); } else if (o.isMesh && !o.name && o.geometry.type === 'SphereGeometry' && o.scale.x > 40 && o.position.x > 118 && o.position.z < 8) scene.remove(o);
     const view = scene.getObjectByName('台北市區遠景'), woods = view?.getObjectByName('山谷樹林'); woods?.removeFromParent(); woods?.geometry.dispose();
