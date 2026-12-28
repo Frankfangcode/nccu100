@@ -1,0 +1,13 @@
+{
+  "note": "由 scripts/far-bake.mjs 產生，請勿手改",
+  "from": {
+    "downhill": "104e65cdeae03250",
+    "teaching": "df27fe6492e64586",
+    "dorm": "8deee50a8011aecc"
+  },
+  "size": {
+    "downhill": 204493,
+    "teaching": 245511,
+    "dorm": 122429
+  }
+}

@@ -51,7 +51,7 @@ export const RIDGES = [
   // 陽明山群峰：七星山是最高的圓錐，左邊大屯山。
   { name: '陽明山', d: 940, color: ['#b9cfd8', '#a2bccb'], pts: [[-88, 64], [-76, 96], [-62, 138], [-52, 150], [-44, 128], [-34, 160], [-28, 172], [-22, 150], [-10, 118], [4, 104], [18, 92], [32, 70]] },
   // 四獸山與南港山：拇指山的尖峰在 101 右邊。
-  { name: '四獸山', d: 840, color: ['#a8c3b8', '#87ab9b'], pts: [[-2, 30], [6, 58], [12, 78], [17, 74], [21, 96], [23, 104], [26, 88], [34, 92], [44, 80], [56, 66], [70, 40]] },
+  { name: '四獸山', d: 840, color: ['#a8c3b8', '#87ab9b'], pts: [[-2, 30], [6, 58], [12, 78], [17, 74], [21, 96], [23, 104], [26, 88], [34, 92], [44, 80], [56, 66], [70, 54], [84, 60], [98, 46], [112, 30], [126, 8]] },   // 東邊接到山下校園後面，從高處看才不會斷在半空
 ];
 /** 一條稜線做成朝向觀景步道的弧形山牆，頂點色上深下淡。 */
 export function ridgeGeometry(ridge) {
@@ -156,10 +156,11 @@ export function createTaipeiView() {
     woods.setMatrixAt(i, o.matrix); woods.setColorAt(i, c.set(color));
   });
   woods.name = '山谷樹林'; root.add(woods);
-  for (const ridge of RIDGES) {
-    const m = new THREE.Mesh(ridgeGeometry(ridge), new THREE.MeshToonMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }));
-    m.name = `遠山：${ridge.name}`; root.add(m);
-  }
+  // 兩道遠山合成一個網格，少畫一次。
+  const ranges = RIDGES.map(ridgeGeometry), hills = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'color']) hills.setAttribute(name, new THREE.Float32BufferAttribute(ranges.flatMap(g => [...g.attributes[name].array]), 3));
+  const far = new THREE.Mesh(hills, new THREE.MeshToonMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }));
+  far.name = `遠山：${RIDGES.map(v => v.name).join('、')}`; root.add(far);
   root.traverse(m => { m.userData.noOcc = true; });
   return root;
 }

@@ -54,11 +54,12 @@ function merge(list) {
     [-17, 2, 1, 9, 4, 7, R], [-17, 5, 1, 11.5, 2, 9, Y, 0.6], [17, 2, 1, 9, 4, 7, R], [17, 5, 1, 11.5, 2, 9, Y, 0.6]]);
   g.scale(0.75, 0.75, 0.75); g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(-x, -32 - z)).setPosition(x, y, z)); parts.push(g);
 }
-/* ---------- 山上校區：半山腰的宿舍群 ---------- */
+/* ---------- 山上校區：半山腰的宿舍群。真正的樣子載好之前先用這個 ---------- */
 {
   const [x, y, z] = DATA.dorm, list = [];
   [[-20, 0, 0], [-6, 2.5, -7], [9, 1, -3], [23, -1, 4], [2, -2.5, 9]].forEach(([dx, dy, dz], i) => { const h = 8 + i % 3; list.push([dx, dy + h / 2, dz, 12, h + 3, 7, i % 2 ? '#d9b79c' : '#ece6d8'], [dx, dy + h + 1.8, dz, 13, 1, 8, '#a9664c']); for (let f = 0; f < 3; f++) list.push([dx, dy + 2.2 + f * 2.6, dz + 3.55, 10.6, 0.9, 0.2, '#6b8190']); });
-  const g = boxes(list); g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(-x, -32 - z)).setPosition(x, y - 1, z)); parts.push(g);
+  const g = boxes(list); g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(-x, -32 - z)).setPosition(x, y - 1, z));
+  add(new THREE.Mesh(g, mat), '山上宿舍遠景');   // 單獨一個網格：遠看版（world/far）載好就換成真的宿舍
 }
 
 /* ---------- 纜線與車廂 ---------- */

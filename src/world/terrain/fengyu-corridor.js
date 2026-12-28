@@ -19,7 +19,7 @@ import { A, BR0, BR1, D, END, NORTH, TOP, ease, line, nearest, rise, riseHeight,
 
 const TILE = '#cdc8bd', GROUT = '#99938a', BEAM = '#b8b3a8', SLAB = '#b0ada3', DARK = '#8f8a7e', STEEL = '#8f979c', WHITE = '#eeece4', WALL = '#b3aea2', GRASS = '#7a9a4c';
 const MURAL = ['#e0a3b4', '#a99ac8', '#e3b7a4', '#a9c25a', '#6d97c4', '#7cc0c4', '#e8c766'], H = 2.62;
-const b = new Batch(), roof = new Batch(), s = new Strips('風雨走廊鋪面');
+let b = new Batch(), roof = new Batch(), s = new Strips('風雨走廊鋪面');
 const LOOP = new THREE.TorusGeometry(0.25, 0.035, 5, 8, Math.PI).rotateZ(-Math.PI / 2);
 const LEAF = new THREE.IcosahedronGeometry(1, 1);
 const tan = p => [p.nz, -p.nx];
@@ -38,8 +38,8 @@ function post(x, z, y, t, h, w = 0.44) {
   appendPostHull(chunk.solid, p); appendPostHull(chunk.outline, p, 0.03);
   circC(x, z, w / 2 + 0.08);
 }
-function buildPosts() {
-  const group = new THREE.Group(); group.name = '風雨走廊小方磚柱'; group.userData.noOcc = true;
+function buildPosts(name = '風雨走廊小方磚柱') {
+  const group = new THREE.Group(); group.name = name; group.userData.noOcc = true;
   const make = (data, material, shadow) => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(data.position, 3));
@@ -55,7 +55,7 @@ function buildPosts() {
     const chunk = new THREE.Group(); chunk.name = '風雨走廊小方磚柱 ' + key;
     chunk.add(make(solid, postMaterial, true), make(outline, OUT, false)); group.add(chunk);
   }
-  scene.add(group); postChunks.clear();
+  scene.add(group); postChunks.clear(); return group;
 }
 /** 一段走廊：中心離線 d，柱距 w，s0 到 s1；Y 是沿線高度；rail 是扶手在哪一側；open(i) 為真的那一間不放扶手 */
 function run(l, { d, w, s0, s1, Y, rail, step = 3.6, open = i => i % 3 === 1, last = true, notice = false }) {
@@ -154,7 +154,12 @@ run(line, { d: D0, w: W, s0: GATE + 2.4, s1: END, Y: rise, rail: 1, open: i => i
     const g = P(k * 2.05, -0.9 * k); b.box([g[0], T + 0.35, g[1]], [t[1], -t[0]], 1.25, 0.46, 0.2, '#2d3436', 0.03); for (const [i, c] of ['#5a2f2c', '#5c4f2c', '#4fd08a'].entries()) { const q = P(k * 2.17, -0.9 * k + (i - 1) * 0.38 * k); b.box([q[0], T + 0.35, q[1]], [t[1], -t[0]], 0.26, 0.26, 0.05, c, 0); } }
 }
 
-/* ---------- 過橋後：路接著往山上爬，走廊又從左側開始 ---------- */
+s.build(); b.build('風雨走廊'); buildPosts();
+// 屋頂板不接影子：底面離自己的影子太近，會出現一條一條的細紋
+roof.build('風雨走廊屋頂').traverse(o => { o.receiveShadow = false; });
+
+/* ---------- 過橋後：路接著往山上爬，走廊又從左側開始。這是遠看版載好之前的替身 ---------- */
+b = new Batch(); roof = new Batch(); s = new Strips('過橋後的鋪面');
 { const l = smooth([[DUXIAN.x, DUXIAN.z1 + 0.5], [88, -222], [92, -236], [104, -251], [124, -264], [150, -274]]), Y = q => TOP + q * 0.055;
   const slope = (d0, y0, d1, y1, c) => { for (let i = 0; i + 1 < l.length; i++) { const p = l[i], q = l[i + 1], a = at(p, d0), e = at(p, d1), g = at(q, d1), f = at(q, d0); s.quad([a[0], y0(p.s), a[1]], [e[0], y1(p.s), e[1]], [g[0], y1(q.s), g[1]], [f[0], y0(q.s), f[1]], c); } };
   const y = e => q => Y(q) + e, flat0 = () => -0.05, grow = q => ease(q / 13), y2 = e => q => -0.05 + (Y(q) + e) * grow(q) + 0.35 * (1 - grow(q));   // 山坡從溪岸慢慢長高，不會是一刀切的斷面
@@ -174,10 +179,9 @@ run(line, { d: D0, w: W, s0: GATE + 2.4, s1: END, Y: rise, rail: 1, open: i => i
   run(l, { d: -5.1, w: 2.5, s0: 1.6, s1: 30, Y, rail: 1, notice: true });
   // 入口掛牌，和山上那頭同一塊
   { const p = point(l, 1.6), [x, z] = at(p, -5.1), tex = canvasTex(640, 200, g => { g.fillStyle = '#d9772f'; g.fillRect(0, 0, 640, 200); g.strokeStyle = '#fff3dc'; g.lineWidth = 8; g.strokeRect(12, 12, 616, 176); g.fillStyle = '#fffaf0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 92px "Noto Serif TC","Noto Sans TC",serif'; g.fillText('風雩走廊', 320, 84, 580); g.font = '700 36px "Noto Sans TC",sans-serif'; g.fillText('Fongyu Corridor', 320, 158); });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.625), basic({ map: tex })); m.position.set(x, Y(1.6) + H - 0.28, z + 0.26); m.userData.noOcc = true; scene.add(m); }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.625), basic({ map: tex })); m.position.set(x, Y(1.6) + H - 0.28, z + 0.26); m.name = '風雩走廊掛牌'; m.userData.noOcc = true; scene.add(m); }
 }
-s.build(); b.build('風雨走廊'); buildPosts();
-// 屋頂板不接影子：底面離自己的影子太近，會出現一條一條的細紋
-roof.build('風雨走廊屋頂').traverse(o => { o.receiveShadow = false; });
+// 過橋後的東西收成一組：遠看版（world/far）載好之後整組拿掉，換成教學區真正的樣子
+{ const old = new THREE.Group(); old.name = '過橋後的舊景'; old.userData.noOcc = true; scene.add(old); old.add(s.build(), b.build('過橋後的走廊與山坡'), buildPosts('過橋後的小方磚柱'), roof.build('過橋後的走廊屋頂')); old.children[3].traverse(o => { o.receiveShadow = false; }); }
 
 registerZone(24, p => { if (Math.abs(p.x - 17) < 2 && p.z < -104 && p.z > -165) return '風雨走廊'; if (p.x < 14 || p.x > 77 || p.z > -160 || p.z < -200) return null; const { s: q, d } = nearest(p.x, p.z); return q > GATE - 2 && q < END && d < -2.8 && d > -6 ? '風雨走廊' : null; });

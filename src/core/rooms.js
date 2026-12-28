@@ -63,6 +63,10 @@ function build(r) {
 /** 目前所在房間（戶外是 null） */
 export let current = null;
 
+/** 換場景之後要通知誰：fn(房間 id 或 null)。這時新場景已經蓋好，畫面還沒畫（world/far 用來準備遠景） */
+const entered = [];
+export function onEnterScene(fn) { entered.push(fn); }
+
 /** 換到某個房間；id 是 null 表示回到戶外。回傳要畫的場景 */
 export function switchTo(id) {
   const r = id ? room(id) : null;
@@ -74,6 +78,7 @@ export function switchTo(id) {
   setRoomClamp(r && r.def ? ((p,context) => clampToRoom(r.def,p,context)) : null, r && r.def ? (p => validateRoom(r.def,p)) : null, !!r?.def?.validatePosition);
   resetCollisionHistory();
   current = r;
+  for (const fn of entered) { try { fn(id || null); } catch (e) { console.error('[rooms] 換場景通知', e); } }
   return target;
 }
 
