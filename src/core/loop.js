@@ -11,6 +11,7 @@ import { createFrameTiming } from './frame-timing.js';
 import { performanceMonitor } from '../ui/performance.js';
 import { updateInteraction } from '../ui/interaction.js';
 import { resolve, resolveLanding } from './collision.js';
+import { roofBegin, roofCamera, roofSettle, roofStep } from './roof.js';
 import { SUN, sky, skyU, sun } from '../world/environment/sky.js';
 import { waterU } from '../render/water.js';
 import { palms } from '../world/vegetation.js';
@@ -42,6 +43,7 @@ let nextMusicSample=0;
 const act=$('act'), actText=$('actText'), act2=$('act2'), act2Text=$('act2Text');
 function update(dt){
   if(state.recoveryOpen) return;
+  let roofing=false;   // 這一幀用不用屋頂規則（雄鷹在天上或站在屋頂上，見 core/roof.js）
   state.time+=dt; grassU.value=state.time; waterU.t.value=state.time;
   const mapOpen=!$('mapw').hidden; if(mapOpen){ keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false; }
   // A booth poster is a reading modal: no drift, falling, or held-stick movement.
@@ -60,23 +62,25 @@ function update(dt){
   const previous={x:pos.x,y:pos.y,z:pos.z};
   pos.x+=vel.x*dt; pos.z+=vel.z*dt;
   const flying=state.isEagle&&!state.grounded;
-  if(!flying) resolve(pos,undefined,previous);   // 雄鷹飛在空中時不擋建築，可以飛過去
+  const rule=roofBegin(flying); roofing=rule==='roof';
+  if(rule==='walk'||!flying&&!roofing) resolve(pos,undefined,previous);   // 空中與屋頂上改用模型的牆（roofStep），不用地面的平面碰撞
+  let asc=false;
   if(state.isEagle){
     // 雄鷹飛行：按住空白鍵／跳躍鍵持續上升，放開緩緩下降
-    const asc=state.started&&dlg.hidden&&!state.busy&&(keys.Space||state.flyHeld);
+    asc=state.started&&dlg.hidden&&!state.busy&&(keys.Space||state.flyHeld);
     state.vy=asc?Math.min(state.vy+dt*22,7.2):Math.max(state.vy-dt*30,-2.4);
     if(state.vy>0&&pos.y>=90) state.vy=0;
   } else {
     state.vy-=18*dt;
   }
   pos.y+=state.vy*dt; pos.y=Math.min(pos.y,90);
-  let gh=groundH(pos.x,pos.z);
+  let gh=roofing?roofStep(pos,previous,dt,asc,ix*ix+iy*iy>.01):groundH(pos.x,pos.z);
   if(pos.y<=gh){ if(!state.grounded&&state.vy<-4) AU.sfx('land'); pos.y=gh; state.vy=0; state.grounded=true; }
   else if(state.isEagle) state.grounded=false;
-  // 先讓屋頂／踏面承住角色，再查本幀下落後新生效的牆與欄杆。
-  if(!flying||state.grounded){
+  // 先讓屋頂／踏面承住角色，再查本幀下落後新生效的牆與欄杆。還在屋頂規則裡就不查，踩回地面才交回來。
+  if(roofing?roofSettle(pos,previous):!flying||state.grounded){
     const x=pos.x,z=pos.z;
-    resolveLanding(pos,previous,previous.y,!!flying);
+    resolveLanding(pos,previous,previous.y,!!flying||roofing);
     if(pos.x!==x||pos.z!==z){ gh=groundH(pos.x,pos.z); if(pos.y<=gh){pos.y=gh;state.vy=0;state.grounded=true;}else if(state.isEagle) state.grounded=false; }
   }
   player.position.copy(pos);
@@ -145,7 +149,8 @@ function update(dt){
   const RC=roomCameraAtHeight(ROOMS.current&&ROOMS.current.def&&ROOMS.current.def.camera,pos.y);
   let dWant=indoor()?Math.min(state.dist,(RC&&RC.maxDist)||6.5):(state.driving?Math.max(state.dist,10):state.dist); if(tf) dWant=Math.min(dWant,4.6);
   roomOrbitDirection(camDir,state.yaw,state.pitch,camT,dWant,RC);
-  if(state.OCC.length){ camRay.set(camT,camDir); camRay.far=dWant+0.6; const hit=camRay.intersectObjects(state.OCC,false)[0]; if(hit) dWant=Math.max(0.9,hit.distance-0.45); }
+  if(state.OCC.length&&!roofing){ camRay.set(camT,camDir); camRay.far=dWant+0.6; const hit=camRay.intersectObjects(state.OCC,false)[0]; if(hit) dWant=Math.max(0.9,hit.distance-0.45); }
+  if(roofing) dWant=roofCamera(camT,camDir,dWant,dt);   // 飛行時改查真正的模型：OCC 沒有山上合併過的建築，站上屋頂又會落在擋鏡頭的隱形量體裡
   state.camD=dWant<state.camD?dWant:state.camD+(dWant-state.camD)*(1-Math.exp(-dt*3));
   camera.position.copy(camT).addScaledVector(camDir,state.camD);
   // 室內：鏡頭不能出房間、不能高過天花板（範圍由房間設定的 camera 決定）

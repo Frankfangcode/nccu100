@@ -10,8 +10,9 @@ const loop=read('core/loop.js'),start=loop.indexOf('  const flying=state.isEagle
 assert.ok(start>=0&&end>start,'找不到遊戲實際落地流程');
 const verticalSource=loop.slice(start,end);
 assert.ok(verticalSource.includes('resolveLanding(')&&verticalSource.includes('state.grounded=true'),'落地流程不完整');
-const stepVertical=new Function('state','pos','dt','keys','dlg','groundH','AU','resolve','resolveLanding','previous',verticalSource);
-const vertical=(state,pos,dt,keys,dlg,groundH,AU,resolveFn)=>stepVertical(state,pos,dt,keys,dlg,groundH,AU,resolveFn,resolveLanding,{x:pos.x,y:pos.y,z:pos.z});
+// 這支測的是「降到地面、交回地面碰撞」那一段。屋頂規則（core/roof.js）要有整張地圖的模型才能跑，這裡讓它回答「不歸我管」，它自己的測試在 scripts/roof-index.test.mjs 與 roof-smoke.mjs。
+const stepVertical=new Function('state','pos','dt','keys','dlg','groundH','AU','resolve','resolveLanding','previous','roofBegin','ix','iy',`let roofing=false;${verticalSource}`);
+const vertical=(state,pos,dt,keys,dlg,groundH,AU,resolveFn)=>stepVertical(state,pos,dt,keys,dlg,groundH,AU,resolveFn,resolveLanding,{x:pos.x,y:pos.y,z:pos.z},()=>false,0,0);
 const save=read('systems/save.js'),a=save.indexOf('function rememberSpot()'),b=save.indexOf('function saveGame()',a);
 const gameplay=read('core/gameplay.js'),c=gameplay.indexOf('function canStand('),d=gameplay.indexOf('function arrival(',c);
 assert.ok(a>=0&&b>a&&c>=0&&d>c,'找不到遊戲實際存檔或站立點驗證流程');
