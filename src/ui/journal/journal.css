@@ -13,20 +13,30 @@
 #mapQuick{color:var(--j-blue)}
 #rescueOpen{color:#1E7F72}
 .hud-round.new::after,.j-tab.new::after{content:"";position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;background:#D9483B;border:2px solid var(--j-card)}
-#quest{display:block;position:relative;box-sizing:border-box;width:290px;max-width:none;text-align:left;background:var(--j-card);color:var(--j-ink);border:2px solid var(--j-ink);border-radius:14px;padding:8px 14px 10px 18px;box-shadow:0 3px 0 rgba(42,44,74,.3);overflow:hidden;pointer-events:auto;touch-action:manipulation}
+#quest{display:block;position:relative;box-sizing:border-box;width:100%;max-width:none;text-align:left;background:var(--j-card);color:var(--j-ink);border:2px solid var(--j-ink);border-radius:14px;padding:8px 14px 10px 18px;box-shadow:0 3px 0 rgba(42,44,74,.3);overflow:hidden;pointer-events:auto;touch-action:manipulation}
 #quest::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--j-gold)}
 #quest .tag{display:block;font:900 11px var(--sans);letter-spacing:.1em;color:#7A5A12}
 #quest .q{display:block;font-size:15px;font-weight:900;line-height:1.4}
 #quest .h{display:block;font-size:12px;font-weight:500;line-height:1.45;color:var(--j-soft)}
+/* 插了紅旗：書籤條變紅，下面接一小張「任務先等你」 */
+#goalBox{position:relative;width:290px;pointer-events:none}
+#goalBox.flag #quest{border-radius:14px 14px 0 0;border-bottom-width:0;box-shadow:none}
+#goalBox.flag #quest::before{background:#E8412F}
+#goalWait{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;box-sizing:border-box;padding:5px 6px 6px 18px;background:var(--j-paper);color:var(--j-ink);border:2px solid var(--j-ink);border-radius:0 0 14px 14px;box-shadow:0 3px 0 rgba(42,44,74,.3);pointer-events:auto}
+#goalWait small{font-size:12px;font-weight:700;color:var(--j-soft)}
+#goalWait span{grid-column:1;font-size:13px;font-weight:900;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#goalWait button{grid-column:2;grid-row:1/span 2;min-height:44px;padding:4px 12px;border:2px solid var(--j-ink);border-radius:10px;background:var(--j-card);font-size:14px;font-weight:900;touch-action:manipulation}
+#goalWait.bare small,#goalWait.bare span{display:none}
+#goalWait.bare button{grid-column:1/-1;margin:1px 0 1px -10px}
 #quest .d{display:block;margin-top:2px;font-size:14px;font-weight:900;line-height:1.45;color:var(--j-blue);font-variant-numeric:tabular-nums;word-break:keep-all;text-wrap:balance}
 #mapHint{position:absolute;right:0;top:calc(100% + 10px);background:var(--j-blue);color:#fff;font:900 14px var(--sans);border:2px solid var(--j-ink);border-radius:12px;padding:10px 16px;min-height:46px;white-space:nowrap;pointer-events:auto;touch-action:manipulation;z-index:1}
 body.title #hudSide,body.title #hudSide *{pointer-events:none}
 /* --goal-bottom：帶路時目標卡的底（手帳的 measureGoal），沒接任務是 0，位置就跟原本一樣 */
-@media (max-width:520px){#quest{width:min(250px,calc(100vw - 32px - 96px - 12px))}#banner{top:max(19%,calc(var(--goal-bottom,0px) + 10px))}}
+@media (max-width:520px){#goalBox{width:min(250px,calc(100vw - 32px - 96px - 12px))}#banner{top:max(19%,calc(var(--goal-bottom,0px) + 10px))}}
 @media (pointer:coarse){
   body.talk #hudSide{opacity:0;visibility:hidden}
   /* 直拿手機：目標卡放在小地圖右邊，不往下壓到路 */
-  #quest{width:min(250px,calc(100vw - 32px - 88px - 12px))}
+  #goalBox{width:min(250px,calc(100vw - 32px - 88px - 12px))}
 }
 @media (pointer:coarse) and (orientation:portrait){
   #toast{top:max(calc(env(safe-area-inset-top,0px) + 176px),calc(var(--goal-bottom,0px) + 10px))}
@@ -37,7 +47,8 @@ body.title #hudSide,body.title #hudSide *{pointer-events:none}
   .hud-round .j-ico svg{width:30px;height:30px}
   #hud{justify-content:flex-start}
   #hudSide{position:relative;right:auto;flex:1;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}
-  #quest{width:330px;margin-left:8px}
+  #goalBox{width:330px;margin-left:8px}
+  #goalWait small{font-size:15px}#goalWait span{font-size:16px}#goalWait button{min-height:58px;font-size:18px}
   #quest .q{font-size:17px}#quest .h{font-size:15px}#quest .d{font-size:17px}#quest .tag{font-size:14px}
   #mapHint{top:68px;font-size:17px;min-height:58px}
   /* 地區名稱橫幅讓到目標卡下面 */
@@ -145,20 +156,12 @@ body.title #hudSide,body.title #hudSide *{pointer-events:none}
 .j-help{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 20px}
 .j-help div{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
 .j-help b{min-width:88px;font-weight:900}
-/* 地圖頁 */
-.j-map-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
-.j-map-side{display:flex;flex-direction:column;gap:12px}
-.j-map{border:2px solid var(--j-ink);border-radius:14px;overflow:hidden;background:#f3e6c6}
-.j-map.big{overflow:auto;overscroll-behavior:contain;aspect-ratio:1040/800}
-.j-map-inner{position:relative}
-.j-map.big .j-map-inner{width:250%}
-.j-map canvas{display:block;width:100%;height:auto}
-.j-pin{position:absolute;transform:translate(var(--shift,-50%),calc(-100% - 12px));background:var(--j-blue);color:#fff;border:2px solid var(--j-card);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:900;white-space:nowrap;pointer-events:none}
-.j-pin::after{content:"";position:absolute;left:calc(var(--shift,-50%) * -1);top:100%;margin:-1px 0 0 -7px;border:7px solid transparent;border-top-color:var(--j-blue)}
-.j-pin.low{transform:translate(var(--shift,-50%),12px)}
-.j-pin.low::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--j-blue)}
-.j-card label{display:block;font-weight:900;font-size:15px;margin-bottom:6px}
-.j-select{width:100%;min-height:46px;border:2px solid var(--j-ink);border-radius:12px;background:#fff;color:inherit;font-size:16px;font-weight:700;padding:6px 10px}
+/* 地圖頁：地圖（ui/map）佔滿剩下的高度，下面留一行說明 */
+.j-body.maps .j-main{display:flex;flex-direction:column}
+.j-body.maps .j-page{flex:1;min-height:0}
+.j-campus{position:relative;flex:1 0 300px;border:2px solid var(--j-ink);border-radius:14px;overflow:hidden;background:#8fae4f}
+.j-campus>.j-note{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font-size:15px;font-weight:900;color:var(--j-ink)}
+.j-page>.j-note{margin:0;font-size:13px;line-height:1.6;color:var(--j-soft)}
 
 /* 直式：書籤移到下面，單欄 */
 @media (max-width:760px) and (orientation:portrait){
@@ -169,7 +172,6 @@ body.title #hudSide,body.title #hudSide *{pointer-events:none}
   .j-tab.new::after{right:calc(50% - 20px);top:6px}
   .j-main{padding:6px 14px 16px}
   .j-head{padding:10px 14px 6px 18px}
-  .j-map-wrap{grid-template-columns:minmax(0,1fr)}
 }
 /* 手機橫向：高度很少，標題與書籤都壓扁，關閉鈕仍有 44 px */
 @media (max-height:520px) and (orientation:landscape){
@@ -180,6 +182,6 @@ body.title #hudSide,body.title #hudSide *{pointer-events:none}
   .j-head{padding:6px 12px 4px 18px}.j-head small{display:none}.j-head h2{font-size:20px}
   .j-close{width:44px;height:44px}
   .j-main{padding:4px 14px 12px 18px}
-  .j-map-wrap{grid-template-columns:minmax(0,1.3fr) minmax(190px,1fr)}
+  .j-campus{flex-basis:230px}
 }
 @media (prefers-reduced-motion:no-preference){#journal[open] .j-sheet{animation:jIn .18s ease-out}@keyframes jIn{from{transform:translateY(10px);opacity:0}}}

@@ -11,13 +11,13 @@ import './journal.css';
 import { state } from '../../core/state.js';
 import { late } from '../../core/late.js';
 import { $ } from '../../core/dom.js';
-import { indoor, pos, vel } from '../../core/gameplay.js';
+import { vel } from '../../core/gameplay.js';
 import { resetHeldInput } from '../../core/input.js';
 import { world } from '../../world/registry.js';
-import { MAP_BOUNDS } from '../../world/layout.js';
 import { crystals } from '../../systems/stories.js';
-import { drawMap } from '../../systems/items.js';
-import { cardPic, cultureGuide, cultureLines, cultureOnMap, cultureProgress, focusChapter, followCulture, openCaseFile, openExhibit, openLine } from '../../systems/culture/index.js';
+import { onGuide, ownGuide, ownPlace, release as releaseFlag, setGoal } from '../../systems/guide/index.js';
+import { samePlace } from '../../systems/guide/arbiter.js';
+import { cardPic, cultureGuide, cultureLines, culturePlace, cultureProgress, focusChapter, followCulture, openCaseFile, openExhibit, openLine } from '../../systems/culture/index.js';
 import ACHIEVEMENTS from '../../content/achievements.json';
 import GYM from '../../content/gym.json';
 import FESTIVAL from '../../content/baozhong.json';
@@ -50,8 +50,10 @@ const ALL_ACHIEVEMENTS = [
 let track = 'culture';   // 目標卡顯示百年秘寶（main），還是百年記憶與支線（culture，哪一條由任務系統的 focusChapter 決定）。只記在記憶體
 const read = () => buildJournal({ state, stories: crystals, buildings: world.buildings, achievements: ALL_ACHIEVEMENTS,
   texts: { eagle: GYM.sideQuest.text }, touch: touch.matches, culture: cultureProgress(), lines: cultureLines(), track });
-/** 目標在校園地圖上的位置：百年記憶的地點可能在別張地圖，改標該先去的地方 */
-const targetOf = j => (j.goal?.placeId ? cultureOnMap(j.goal.placeId) : j.target);
+/** 建築在哪裡：有登記入口就用門口，不然是建築中心 */
+const doorOf = p => { const e = p && world.interiors[p.id]?.entrance; return p && { name: p.name, room: null, x: e && !e.room ? e.x : p.x, z: e && !e.room ? e.z : p.z }; };
+/** 目標在哪裡（可能在別張地圖）；沒有固定位置就是 null */
+const targetOf = j => (j.goal?.placeId ? culturePlace(j.goal.placeId) : doorOf(j.target));
 
 /* ---------- 骨架 ---------- */
 const el = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text) n.textContent = text; return n; };
@@ -138,7 +140,7 @@ function renderQuest(j) {
   const stories = el('div', 'j-stories');
   for (const s of j.stories) stories.append(storyStamp(s));
   if (j.main.haveMap || j.main.found) card.append(stories);
-  if (goal) card.append(action(goal.target ? '在地圖上看四維堂' : '在地圖上看位置', () => { show('map'); mark(j.main.target); }));
+  if (goal) card.append(action(goal.target ? '在地圖上看四維堂' : '打開校園地圖', () => show('map', doorOf(j.main.target))));
   if (goal && j.goal !== goal) card.append(trackButton('main'));
   if (!j.festival) nodes.push(card);   // 活動中只在下面列進度，不催主線
   // 正在追蹤的那一條排最前面
@@ -153,7 +155,7 @@ function renderQuest(j) {
 }
 /* 百年主線《失落的百年記憶》 */
 const redraw = () => { stamp = ''; signature = ''; refreshGoal(); show('quest'); };
-const trackButton = id => action('目標卡改顯示這一條', () => { track = id; redraw(); }, 'j-btn plain');   // 百年秘寶
+const trackButton = id => action('目標卡改顯示這一條', () => { track = id; releaseFlag(); redraw(); }, 'j-btn plain');   // 百年秘寶
 function cultureCard(c, j) {
   if (!c.accepted) return section('校園傳聞', el('p', '', `${c.rumor}。`));   // 還沒接下任務，只留一句傳聞
   const card = el('section', 'j-card main'), goal = c.main; card.append(el('span', 'j-label', '百年記憶'));
@@ -172,9 +174,9 @@ function cultureCard(c, j) {
   }
   return card;
 }
-const onMapButton = placeId => { const at = cultureOnMap(placeId); return at ? [action('在地圖上看位置', () => { show('map'); mark(at); })] : []; };
-/** 目標卡改追蹤這一章（主線或支線）。一次只追一條 */
-const follow = chapterId => { track = 'culture'; focusChapter(chapterId); redraw(); };
+const onMapButton = placeId => { const at = culturePlace(placeId); return at ? [action('在地圖上看位置', () => show('map', at))] : []; };
+/** 目標卡改追蹤這一章（主線或支線）。一次只追一條；玩家自己插的旗也收起來，足跡換成這一條的 */
+const follow = chapterId => { track = 'culture'; focusChapter(chapterId); releaseFlag(); redraw(); };
 
 /* 六條支線：一條一張小卡，整區可以收合（收合只記在記憶體） */
 let folded = false;
@@ -213,7 +215,7 @@ function paintVisit(card, id) {
 async function visitLine(l) {
   if (visits.get(l.id) === 'stuck') { location.reload(); return; }
   const set = s => { visits.set(l.id, s); paintVisit(pages.quest.querySelector(`[data-line="${l.id}"]`), l.id); }; set('wait');
-  if (await openLine(l.id)) { visits.delete(l.id); track = 'culture'; focusChapter(l.id); refreshGoal(); close(); toast(`跟著箭頭走，去${l.from}看看`); return; }
+  if (await openLine(l.id)) { visits.delete(l.id); track = 'culture'; focusChapter(l.id); releaseFlag(); refreshGoal(); close(); toast(`跟著箭頭走，去${l.from}看看`); return; }
   set(packOf(l.id)?.stuck ? 'stuck' : 'again');
 }
 const pics = new Map();   // 卡片 → 照片。畫面重排時沿用同一個元素，不重新沖洗
@@ -263,43 +265,17 @@ function renderCollection(j) {
   achievementList.replaceChildren(...j.achievements.map(a => { const r = row(`${a.icon} ${a.title}`, a.desc, '已獲得', true); r.classList.remove('done'); return r; }));
 }
 
-/* ---------- 校園地圖 ---------- */
-const mapFrame = el('div', 'j-map'), mapInner = el('div', 'j-map-inner'), pin = el('div', 'j-pin'), mapSide = el('div', 'j-map-side');
-let mapCanvas = null;
-const zoom = action('放大地圖', () => { const big = mapFrame.classList.toggle('big'); zoom.textContent = big ? '縮小地圖' : '放大地圖'; zoom.setAttribute('aria-pressed', String(big)); if (big) centre(); }, 'j-btn plain');
-zoom.setAttribute('aria-pressed', 'false');
-const place = el('select', 'j-select'); place.id = 'journal-place';
-const placeLabel = el('label', '', '找一個地點'); placeLabel.htmlFor = place.id;
-const whereNote = el('p', 'j-note'), treasure = el('p', 'j-note'); pin.hidden = true;
-mapInner.append(pin); mapFrame.append(mapInner);
-{ const wrap = el('div', 'j-map-wrap'), left = el('div', 'j-map-left'); left.append(mapFrame, zoom); mapSide.append(section('', placeLabel, place, whereNote), section('百年秘寶地圖', treasure), slot('maps', '這裡的導覽')); wrap.append(left, mapSide); pages.map.append(wrap); }
-let marked = null;
-function centre() {
-  const at = marked || (indoor() ? null : pos); if (!at) return;
-  const [x, y] = onMap(at); mapFrame.scrollTo(mapInner.clientWidth * x - mapFrame.clientWidth / 2, mapInner.clientHeight * y - mapFrame.clientHeight / 2);
+/* ---------- 校園地圖：跟按 M 打開的是同一張（ui/map），翻到這一頁才下載、搬過來 ---------- */
+const mapHost = el('div', 'j-campus'), mapWait = el('p', 'j-note', '正在攤開地圖'), treasure = el('p', 'j-note'); let campusMap = null;
+mapWait.setAttribute('role', 'status'); mapHost.append(mapWait); pages.map.append(mapHost, treasure, slot('maps', '這裡的導覽'));
+function renderMap(j, focus) {
+  treasure.textContent = !j.main.haveMap ? '百年秘寶地圖還沒取得。拜訪校長之後，圖上才會標出校園故事。' : '寶石是還沒找到的校園故事，打勾是已經收集的，問號是百年寶藏。';
+  if (focus === undefined) return;   // 開著的時候進度變了：地圖自己會更新標記，不要重新打開、把圖拉回原位
+  import('../map/index.js').then(m => { campusMap = m; if (!dialog.open || pages.map.hidden) return; mapWait.hidden = true; m.openMap(mapHost, { go: close, focus }); },
+    error => { console.warn('[journal] 地圖', error); mapWait.textContent = '地圖沒有下載成功。檢查網路，重新整理網頁再試一次。'; });
 }
-const onMap = p => [(MAP_BOUNDS.x1 - p.x) / (MAP_BOUNDS.x1 - MAP_BOUNDS.x0), (MAP_BOUNDS.z0 - p.z) / (MAP_BOUNDS.z0 - MAP_BOUNDS.z1)];
-function mark(p) {
-  marked = p; pin.hidden = !p; place.value = p ? p.id : '';
-  if (!p) return;
-  const [x, y] = onMap(p); pin.style.left = `${x * 100}%`; pin.style.top = `${y * 100}%`; pin.textContent = p.name; pin.classList.toggle('low', y < .15);
-  pin.style.setProperty('--shift', x < .18 ? '0%' : x > .82 ? '-100%' : '-50%');
-  if (mapFrame.classList.contains('big')) centre();
-}
-place.addEventListener('change', () => mark(read().places.find(p => p.id === place.value) || null));
-function renderMap(j) {
-  if (!mapCanvas) {
-    mapCanvas = el('canvas'); mapCanvas.width = 1040; mapCanvas.height = 800; mapCanvas.setAttribute('role', 'img'); mapCanvas.setAttribute('aria-label', '政大山下校園地圖，北方在上');
-    mapInner.prepend(mapCanvas);
-    place.append(new Option('選擇建築', ''), ...j.places.filter(p => { const [x, y] = onMap(p); return x > 0 && x < 1 && y > 0 && y < 1; })
-      .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant')).map(p => new Option(p.name, p.id)));
-  }
-  drawMap(mapCanvas);
-  whereNote.textContent = indoor() ? '你在室內或山上校區，這張圖不會標出你的位置。' : '紅點是你現在的位置，北方在上。';
-  treasure.textContent = !j.main.haveMap ? '還沒取得。拜訪校長之後，地圖上才會標出校園故事。'
-    : '菱形是還沒找到的校園故事，打勾是已經收集的，紅色問號是百年寶藏。';
-  if (!marked) { const at = targetOf(j); if (at) mark(at); }
-}
+/** 換頁或關掉手帳時讓地圖停下來 */
+const leaveMap = () => { if (mapHost.contains(campusMap?.root)) campusMap.closeMap(); };
 
 /* ---------- 開始收納（所有頁面的格子都建好之後） ---------- */
 slots.sound.append($('snd'), $('sndSettings'));
@@ -316,23 +292,22 @@ $('go').addEventListener('click', () => setTimeout(() => { sync(); ready = true;
 /* ---------- 開關 ---------- */
 let current = 'quest', ownsLock = false, priorLock;
 const RENDER = { quest: renderQuest, map: renderMap, collection: renderCollection };
-function show(id) {
-  current = id; heading.textContent = TABS.find(t => t[0] === id)[1];
+function show(id, focus = null) {
+  if (id !== 'map') leaveMap(); current = id; heading.textContent = TABS.find(t => t[0] === id)[1];
   for (const [key] of TABS) { const on = key === id; pages[key].hidden = !on; tabs[key].classList.toggle('on', on); tabs[key].setAttribute('aria-selected', String(on)); tabs[key].tabIndex = on ? 0 : -1; }
-  tabs[id].classList.remove('new'); adopt(); RENDER[id]?.(read()); main.scrollTop = 0;
+  tabs[id].classList.remove('new'); adopt(); RENDER[id]?.(read(), focus); main.scrollTop = 0; body.classList.toggle('maps', id === 'map');
 }
 const canOpen = () => state.started && !state.busy && !state.bzBoothBrowsing && !state.recoveryOpen && dlg.hidden && $('mapw').hidden && $('audioSettings').hidden && !document.querySelector('dialog[open]');
 function open(id = 'quest') {
   if (dialog.open) { show(id); return true; }
   if (!canOpen()) return false;
-  mark(null);
   // 沿用閱讀視窗的輸入鎖，打開時角色不會繼續走
   resetHeldInput(); vel.set(0, 0, 0); priorLock = state.bzBoothBrowsing; state.bzBoothBrowsing = true; ownsLock = true;
   try { dialog.showModal(); } catch (error) { release(); console.warn('[journal]', error); return false; }
   menu.setAttribute('aria-expanded', 'true'); menu.classList.remove('new'); show(id); tabs[id].focus({ preventScroll: true });
   return true;
 }
-function release() { if (!ownsLock) return; ownsLock = false; state.bzBoothBrowsing = priorLock; resetHeldInput(); menu.setAttribute('aria-expanded', 'false'); }
+function release() { leaveMap(); if (!ownsLock) return; ownsLock = false; state.bzBoothBrowsing = priorLock; resetHeldInput(); menu.setAttribute('aria-expanded', 'false'); }
 // 解鎖要跟關閉同時發生，後面接著打開的視窗（換衣間、護照）才拿得到輸入鎖
 function close() { if (dialog.open) dialog.close(); release(); }
 dialog.addEventListener('close', release);
@@ -340,6 +315,7 @@ dialog.addEventListener('click', e => { const item = e.target.closest('.j-slot >
 document.addEventListener('pointerdown', e => { if (dialog.open && !sheet.contains(e.target)) close(); }, true);
 for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, e => {
   e.stopPropagation();
+  if (type === 'keydown' && !pages.map.hidden && mapHost.contains(e.target) && campusMap?.mapKey(e)) { e.preventDefault(); return; }
   if (type === 'keydown' && e.code === 'KeyJ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); close(); }
 });
 nav.addEventListener('keydown', e => {
@@ -355,23 +331,37 @@ addEventListener('keydown', e => { if (e.code === 'KeyJ' && !e.repeat && !e.ctrl
 late.openJournal = open;
 
 /* ---------- 畫面上的目前目標 ---------- */
-let stamp = '', seenCulture = null, begun = null, signature = '', hadMap = null, hintMap = false, goalHint = '', cardsFound = null, guiding = false, way = null;
+let stamp = '', seenCulture = null, begun = null, signature = '', hadMap = null, hintMap = false, goalHint = '', cardsFound = null, guiding = false, way = null, base = null, flagged = null;
 const goalTitle = goalCard.querySelector('.q'), goalNote = goalCard.querySelector('.h'), goalTag = goalCard.querySelector('.tag'), goalTagText = goalTag.textContent;
 const goalWay = el('span', 'd'); goalWay.hidden = true; goalCard.append(goalWay);
+const goalBox = $('goalBox'), goalWait = $('goalWait'), waitText = goalWait.querySelector('span'), waitButton = goalWait.querySelector('button');
+waitButton.addEventListener('click', () => releaseFlag()); waitButton.addEventListener('keydown', e => { if (e.key === 'Enter') e.stopPropagation(); });
 const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
-/** 百年記憶的目標多一行方向與距離；目標在別張地圖時，提示換成怎麼過去。字沒變時 cultureGuide 會回同一個物件，那就不碰畫面 */
+/**
+ * 目標卡的字。平常是任務（base）；玩家自己插了紅旗，就換成「前往○○」，任務寫在下面等著，可以按「改回任務」。
+ * 旗子剛好插在任務要去的地方時，照樣寫任務的名字，下面不用再寫一次。
+ */
+function paintGoal() {
+  const own = ownPlace(), place = own?.kind === 'flag' ? own : null, same = place && base && samePlace(place, base.at); flagged = place;
+  setHidden(goalCard, !base && !place); goalBox.classList.toggle('flag', !!place); setHidden(goalWait, !place);
+  write(goalTag, place ? '紅旗帶路中' : base?.label || goalTagText); write(goalTitle, place && !same ? `前往${place.name}` : base?.title || ''); goalHint = place ? '' : base?.hint || '';
+  if (place) { const waits = !!base && !same; goalWait.classList.toggle('bare', !waits); write(waitText, waits ? base.title : ''); write(waitButton, waits ? '改回任務' : '收旗'); }
+  refreshWay(true); measureGoal();
+}
+/** 多一行方向與距離；目標在別張地圖時，提示換成怎麼過去。字沒變時兩邊都會回同一個物件，那就不碰畫面 */
 function refreshWay(force) {
-  const next = guiding ? cultureGuide() : null;
+  const next = flagged ? ownGuide() : guiding ? cultureGuide() : null;
   if (next === way && !force) return;
   way = next; write(goalWay, way?.line || ''); setHidden(goalWay, !way); write(goalNote, way?.hint || goalHint);
 }
-/** 百年記憶的目標卡多一行，手機上別的東西要往下讓開：互動提示看 state.hudBottom（feel.js 的 placePrompt），地名大字和小提示看 --goal-bottom（journal.css）。沒在帶路時都是 0，位置跟原本一樣 */
+onGuide(paintGoal);
+/** 有在帶路時目標卡會變高，手機上別的東西要往下讓開：互動提示看 state.hudBottom（feel.js 的 placePrompt），地名大字和小提示看 --goal-bottom（journal.css）。沒在帶路時都是 0，位置跟原本一樣 */
 function measureGoal() {
-  const r = guiding && !goalCard.hidden ? goalCard.getBoundingClientRect() : null;
+  const r = (guiding || flagged) && !goalCard.hidden ? goalBox.getBoundingClientRect() : null;
   state.hudBottom = r && r.width > innerWidth * 0.45 ? r.bottom + 48 : 0;
   document.documentElement.style.setProperty('--goal-bottom', `${r ? Math.ceil(Math.max(r.bottom, mapHint.getBoundingClientRect().bottom)) : 0}px`);   // 「點這裡打開地圖」排在目標卡下面，沒顯示時量到 0
 }
-if (typeof ResizeObserver === 'function') { const sizes = new ResizeObserver(measureGoal); sizes.observe(goalCard); sizes.observe(mapHint); }
+if (typeof ResizeObserver === 'function') { const sizes = new ResizeObserver(measureGoal); sizes.observe(goalBox); sizes.observe(mapHint); }
 setInterval(refreshWay, 100);   // 跑步 0.25 秒就走 2 公尺，更新太慢會在轉角衝過頭；沒變時一次不到 1 微秒
 /** 每秒看兩次，不放進每一幀的更新。會影響畫面的進度都沒變就立刻回來；有變才重算，算出來真的不同才改畫面 */
 function refreshGoal() {
@@ -388,9 +378,8 @@ function refreshGoal() {
   setHidden(mapHint, !hintMap); quickMap.classList.toggle('new', hintMap);
   if (now === signature) return;
   signature = now;
-  goalCard.hidden = !j.goal; goalHint = j.goal?.hint || ''; guiding = j.goal?.id === 'culture'; followCulture(guiding || track === 'culture');
-  if (j.goal) goalTitle.textContent = j.goal.title;
-  write(goalTag, j.goal?.label || goalTagText); refreshWay(true); measureGoal();
+  guiding = j.goal?.id === 'culture'; followCulture(guiding || track === 'culture');
+  const at = targetOf(j); base = j.goal && { title: j.goal.title, hint: j.goal.hint, label: j.goal.label, at }; setGoal(base && { title: base.title, name: at?.name || '', room: at?.room || null, x: at?.x, z: at?.z }); paintGoal();
   if (j.culture) {
     // 這次遊玩新找到的圖鑑卡片：跟新道具一樣亮紅點
     if (ready && cardsFound !== null && j.culture.found > cardsFound && !(dialog.open && !pages.collection.hidden)) { tabs.collection.classList.add('new'); if (!dialog.open) menu.classList.add('new'); }

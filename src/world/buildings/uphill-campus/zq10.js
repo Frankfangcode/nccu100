@@ -6,13 +6,11 @@
 import * as THREE from 'three';
 import { mergeBufferGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { scene } from '../../../core/engine.js';
-import { colliders } from '../../../core/collision.js';
-import { tree, FOLIAGE } from '../../vegetation.js';
 import { basic, canvasTex, toon } from '../../../render/kit.js';
 import { BUILDING_FLOORS, FLOOR_H, LAYOUT, LEVELS, LOBBY, STAIRS, footprintOf } from './layout.js';
 import { heightAt, platformLevel, pointInPoly } from './terrain.js';
 import { clipBuildingX } from './greybox.js';
-import { ANNEX, BANK, BAY_WINDOW, BED, BENCH, BOLLARDS, DECK_EDGES, ENTRY, LINK, NOTICE_WALL, EGGS, GARDEN, GARDEN_TREES, GATE, JIU_PLAZA, LAMP_POSTS, LAWNS, PASSAGE_WOOD, PLANTERS, PODIUM, STAIR_CHEEKS, UNDER_COLUMNS, WALKWAY, ZQ10, arcadeColumns } from './zq10-model.js';
+import { ANNEX, BANK, BAY_WINDOW, BED, BENCH, BOLLARDS, DECK_EDGES, ENTRY, LINK, NOTICE_WALL, EGGS, GARDEN, GATE, JIU_PLAZA, LAMP_POSTS, LAWNS, PASSAGE_WOOD, PLANTERS, PODIUM, STAIR_CHEEKS, UNDER_COLUMNS, WALKWAY, ZQ10, arcadeColumns } from './zq10-model.js';
 
 const BASE = 15, TOP = BASE + 8 * FLOOR_H, BAY = 3.2, DECK = ZQ10.deck;
 const ZQ10_BUILDINGS = [...LAYOUT.buildings.filter(b => /十舍/.test(b.name)).map(b => ({ ...b, pts: footprintOf(b) })), LINK];
@@ -140,7 +138,7 @@ function textures() {
   Object.assign(shared, {
     orange: toon('#e5974b'), ceiling: toon('#d98a45'), concrete: toon('#e4e2dc'), slab: toon('#d6d2ca'),
     brown: toon('#4b3a32'), grass: toon('#7fbf5e'), shrub: toon('#4f8f3e'), stone: toon('#e9e6de'),
-    dark: toon('#5d5a55'), path: toon('#b9b4aa'), table: toon('#3d3a38'), lamp: toon('#2f3133'), glow: toon('#fff6d6'), deckWood: toon('#c99a6a'), soil: toon('#80634a'), yellowLine: toon('#e8c440'),
+    dark: toon('#5d5a55'), path: toon('#b9b4aa'), table: toon('#3d3a38'), lamp: toon('#2f3133'), glow: toon('#fff6d6'), deckWood: toon('#c99a6a'), soil: toon('#80634a'),
     beige: toon('#e8e1d3'), olive: toon('#a9b96c'), redTop: toon('#a0604f'), greenTop: toon('#9cb070'), glass: toon('#bfd8dd'), pole: toon('#f2f0ea'), jiuCap: toon('#5a4038'), jiuWall: toon('#c7aaa0'), hedge: toon('#93b84b'), stoneWall: toon('#9b9a96'),
   });
   return shared;
@@ -443,16 +441,11 @@ function hedges(t) {
  * 跨馬路的大雨遮從九舍 D 區東端圓弧陽台樓旁出發，落在十舍服務亭前的紅磚人行道。
  */
 function connection(parts, t) {
-  // 照片 8991、8993：九舍與十舍之間的馬路中央雙黃線。
-  const centre = [[56.8, -6.1], [56.7, -14.9], [56.2, -46.1], [56.2, -58]];
-  for (let i = 1; i < centre.length; i++) {
-    const [a, b] = [centre[i - 1], centre[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-    for (const off of [-0.1, 0.1]) parts.push(boxAt(t.yellowLine, (a[0] + b[0]) / 2 + off, BASE + 0.045, (a[1] + b[1]) / 2, len, 0.01, 0.08, ang));
-  }
+  // 照片 8991、8993：馬路中央雙黃線與邊線由 road-model.js 沿整條路畫。
   // 跨馬路大雨遮本身是地標「遮雨棚」，由 landmarks.js 建立。
   const W = WALKWAY, A = ANNEX;
   // 照片 8991：十舍這一側是紅磚人行道。
-  const red = ground([[58.4, -34], [60.35, -34], [60.25, -58], [58.4, -58]], BASE + 0.045, t.brick, 0.5);
+  const red = ground([[59.5, -34], [60.35, -34], [60.25, -58], [59.45, -58]], BASE + 0.045, t.brick, 0.5);
   parts.push(red);
   parts.push(ground(JIU_PLAZA, BASE + 0.035, t.paverGarden, 1.2));
   for (const [x, z, w, d] of [[49.8, -21.4, 3.2, 2.6], [42.6, -25.4, 3.6, 1.8]]) {
@@ -480,7 +473,7 @@ function connection(parts, t) {
     parts.push([new THREE.CylinderGeometry(r + 0.18, r + 0.18, 0.28, 16, 1, false, 0, Math.PI).translate(bx, y, bz), t.jiuCap]);
   }
   // 照片 9005、9008：九舍這一側也有灰石板人行道，避開入口廣場。
-  for (const [z0, z1] of [[-18.7, -2], [-52, -29.8]]) parts.push(ground([[52.45, z0], [53.5, z0], [53.5, z1], [52.45, z1]], BASE + 0.03, t.paverGarden, 1.2));
+  for (const [x0, x1, z0, z1] of [[52.35, 53.25, -18.7, -3.4], [52, 52.9, -47, -29.8]]) parts.push(ground([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], BASE + 0.03, t.paverGarden, 1.2));
   // 照片 8992、8995：C 棟西翼坐在臨馬路的草坡上，坡腳一道混凝土矮牆。
   const K = BANK, rise = DECK - 0.4 - (BASE + 0.7), runX = K.x1 - K.x0 - 0.15, slope = Math.hypot(runX, rise);
   parts.push(boxAt(t.stoneWall, K.x0, BASE + 0.35, (K.z0 + K.z1) / 2, 0.3, 0.7, K.z1 - K.z0));
@@ -515,22 +508,6 @@ function stairCheeks(parts, t) {
   for (let k = 0; k < steps; k++) {
     const f = (k + 0.5) / steps, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f, h = heightAt(x, z);
     parts.push(boxAt(t.deckWood, x, (BASE + h + 0.015) / 2, z, s.width, h + 0.015 - BASE, run));
-  }
-}
-
-/** 共用樹先在空地建立，再搬到中庭並併入靜態網格。 */
-function trees(parts) {
-  for (const [x, z, s] of GARDEN_TREES) {
-    const n = scene.children.length, c = colliders.length, f = FOLIAGE.length;
-    tree(1000, 1000, s);
-    for (const o of scene.children.slice(n)) {
-      o.position.x += x - 1000; o.position.z += z - 1000; o.position.y += heightAt(x, z);
-      o.updateMatrixWorld(true);
-      o.traverse(m => { if (m.isMesh) parts.push([m.geometry.clone().applyMatrix4(m.matrixWorld), m.material]); });
-      scene.remove(o);
-    }
-    // 樹幹碰撞統一由 zq10Colliders 提供。
-    colliders.splice(c); FOLIAGE.splice(f);
   }
 }
 
@@ -572,7 +549,7 @@ export function buildZq10() {
   const t = textures(), parts = [];
   // 連通段本體（灰盒沒有這棟），外牆由 facades 一起貼。
   parts.push(boxAt(t.beige, 98.55, (BASE + TOP) / 2, -45.475, 4.4, TOP - BASE, 4.75));
-  facades(parts, t); jiuFacades(parts, t); deck(parts, t); stairCheeks(parts, t); garden(parts, t); connection(parts, t); trees(parts);
+  facades(parts, t); jiuFacades(parts, t); deck(parts, t); stairCheeks(parts, t); garden(parts, t); connection(parts, t);
   hedges(t);
   return merge(parts);
 }

@@ -42,6 +42,7 @@ import './world/environment/grass.js';
 import './world/environment/particles.js';
 import './world/prefabs/flush.js'; // 全部建好後，把工具箱的東西合成一批一批畫（要在所有建築、地形之後）
 import './world/bake/flush.js'; // 再把剩下沒名字、純色的小方塊合併成幾個大網格（要在工具箱之後、鏡頭防穿模之前）
+import './world/far/index.js'; // 山下、教學區、宿舍區互相看得到：走進那張地圖才下載遠看版（要在建築都蓋好之後）
 import './render/mobile-shadows.js'; // 手機：很小的東西不投影，少畫一輪（要在烘焙之後）
 import './actors/player.js';
 import './actors/pangolin.js';

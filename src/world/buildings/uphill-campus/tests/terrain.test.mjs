@@ -1,7 +1,7 @@
 // 驗證三層地形的座標查詢與分區空隙備援，供後續階梯和坡道共用。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pointInPoly, regionAt, heightAt, landscapeAt } from '../terrain.js';
+import { pointInPoly, platformLevel, regionAt, heightAt, landscapeAt } from '../terrain.js';
 import { R } from '../layout.js';
 
 test('三個地標回傳核可的平台高度', () => {
@@ -63,10 +63,14 @@ test('分區空隙採用最近多邊形邊的層高', () => {
   // 西北角距 L1 北緣約 17 公尺；東側點距 L3 東緣約 8 公尺。
   // （40，−65）距 L3 北邊約 5.5 公尺、L1 邊約 13.3 公尺，
   // 但最近頂點屬 L1，可抓出只比較頂點而沒有投影到邊的錯誤。
-  for (const [x, z, height] of [[0, 100, 12], [-120, -60, 0], [120, -40, 15], [40, -65, 15]]) {
+  for (const [x, z, height] of [[0, 100, 12], [-120, -60, 0], [120, -40, 15]]) {
     assert.equal(regionAt(x, z), null, `分區外（${x}，${z}）`);
     assert.equal(heightAt(x, z), height, `最近層高（${x}，${z}）`);
   }
+  // （40，−65）現在是九舍北側的樹林陡坡（slopes.js），分區仍屬第三層，高度落在坡腳與坡頂之間。
+  assert.equal(regionAt(40, -65), null);
+  assert.equal(platformLevel(40, -65), 'L3');
+  assert.ok(heightAt(40, -65) > 2 && heightAt(40, -65) < 15);
 });
 
 test('共用邊與頂點仍有有限的平台高度', () => {

@@ -7,6 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { stale } from './far/stamp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const B = path.join(root, 'src/world/buildings');
@@ -74,4 +75,8 @@ for (const f of walk(S).filter(f => f.endsWith('.js'))) {
 }
 
 if (errs.length) { console.error('檢查沒過：\n- ' + errs.join('\n- ')); process.exit(1); }
+// 模型改了，從別張地圖望過來的遠看版還沒跟著重做：只提醒，不擋
+const old = stale(root);
+if (old === null) console.warn('提醒：找不到 src/world/far/stamp.json，請跑 npm run far 產生遠看版');
+else if (old.length) console.warn(`提醒：${old.join('、')} 的模型改過了，從別張地圖望過來還是舊的樣子。有空跑 npm run far 更新（說明在 src/world/far/README.md）`);
 console.log('檢查通過 ✓');

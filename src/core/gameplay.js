@@ -62,7 +62,7 @@ function canStand(s,id=state.room){
 }
 function arrival(spawn,id){ return safeArrival(spawn,(x,z)=>groundH(x,z,id),p=>canStand(p,id)); }
 function standAt(s){
-  late.resetHeldInput?.(); resetCollisionHistory();
+  late.resetHeldInput?.(); resetCollisionHistory(); late.resetRoof?.();   // 從屋頂上脫困：回到地面規則（core/roof.js）
   pos.set(s.x,s.y??groundH(s.x,s.z),s.z); vel.set(0,0,0);
   state.vy=0; state.grounded=true; state.swimming=false; state.near=null;
   state.talkFocus=null; state.yaw=s.yaw??0; state.pitch=s.pitch??.3;
