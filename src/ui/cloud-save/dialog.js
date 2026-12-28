@@ -77,13 +77,13 @@ function show(title, message, ...content) {
   modal.scrollTop = 0;
   heading.focus({ preventScroll: true });
 }
-async function pending(title, task) {
+async function pending(title, task, message = '正在與 Google 雲端硬碟連線，請先不要關閉分頁。') {
   if (busy) return;
   busy = true;
   try {
-    show(title, '正在與 Google 雲端硬碟連線，請先不要關閉分頁。');
+    show(title, message);
     modal.querySelector('.sv-dismiss').hidden = true;
-    await task();
+    return await task();
   } catch (error) {
     report(error, () => profiles.active ? manage() : connect());
   } finally {
