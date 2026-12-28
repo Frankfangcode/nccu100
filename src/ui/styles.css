@@ -42,7 +42,7 @@ button.chip:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(35,42,77,.2
 #snd.off .ico{background:#b9bccb}
 #mini{position:relative;width:128px;height:128px;border-radius:50%;box-shadow:var(--lift),inset 0 0 0 5px var(--paper);background:var(--paper2);overflow:hidden;transition:opacity .4s}
 #mini canvas{width:100%;height:100%;display:block}
-#mini .n{position:absolute;left:50%;top:3px;transform:translateX(-50%);font:900 11px var(--round);color:var(--coral)}
+#mini .n{position:absolute;left:50%;top:3px;transform:translateX(-50%);font:900 12px var(--round);color:#c23b2e;-webkit-text-stroke:3px var(--paper);paint-order:stroke fill}
 @media (max-width:520px){#mini{width:96px;height:96px}}
 
 /* ---------- region title ---------- */
@@ -85,16 +85,13 @@ button.chip:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(35,42,77,.2
 #toast::before{content:"★";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:13px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- treasure map ---------- */
-#mapw{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(35,42,77,.45);z-index:5}
-#mapw .sheet{position:relative;width:min(100%,600px);background:#f3e2bb;border-radius:20px;padding:20px 20px 14px;box-shadow:0 0 0 6px #c79552,0 8px 0 6px rgba(35,42,77,.25),0 20px 50px rgba(0,0,0,.35);color:#4a3520;box-sizing:border-box;animation:dlgIn2 .35s cubic-bezier(.2,1.4,.4,1)}
-@keyframes dlgIn2{from{transform:scale(.9) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
-#mapw h2{margin:0 0 2px;font-weight:900;letter-spacing:.2em;font-size:24px;text-align:center}
-#mapw .sub{text-align:center;font-size:13px;margin-bottom:10px;color:#7a5a36;font-weight:700}
-#mapw canvas{width:100%;height:auto;display:block;border-radius:10px}
-#mapw .close{position:absolute;right:-10px;top:-10px;background:var(--coral);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font:900 22px var(--round);box-shadow:0 4px 0 rgba(35,42,77,.3)}
-#mapw .legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:12px;font-weight:700;margin-top:10px}
-
+/* ---------- 校園地圖的全畫面層（地圖本身的樣式在 ui/map/map.css，跟地圖一起下載） ---------- */
+#mapw{position:fixed;inset:0;z-index:5;background:#8fae4f;animation:mapIn .22s ease-out}
+@keyframes mapIn{from{opacity:0}}
+#mapHost{position:absolute;inset:0}
+#mapNote{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:max-content;max-width:min(80vw,340px);margin:0;padding:14px 22px;box-sizing:border-box;background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;font-size:16px;font-weight:900;line-height:1.6;text-align:center}
+#mapClose{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);width:48px;height:48px;padding:0;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:50%;font:900 24px/1 var(--round);box-shadow:0 4px 0 rgba(35,42,77,.28)}
+#mapClose:hover{background:#fff1d0}
 /* ---------- iris transition ---------- */
 #fade{position:fixed;inset:0;background:var(--ink);pointer-events:none;--r:160vmax;-webkit-mask:radial-gradient(circle at 50% 55%,transparent var(--r),#000 calc(var(--r) + 1px));mask:radial-gradient(circle at 50% 55%,transparent var(--r),#000 calc(var(--r) + 1px));z-index:6}
 
@@ -139,7 +136,7 @@ body.loading #go .ready,body.loading #go small,body:not(.loading) #go .wait{disp
 #go small{display:block;font:800 10px var(--round);letter-spacing:.4em;opacity:.7;margin-top:2px}
 @keyframes blink{50%{box-shadow:0 6px 0 var(--gold2),0 0 0 10px rgba(255,182,39,.25),0 14px 26px rgba(35,42,77,.3)}}
 .card .note{font-size:11px;font-weight:700;margin-top:18px;color:#fff;text-shadow:0 1px 0 rgba(35,42,77,.6);letter-spacing:.06em}
-@media (prefers-reduced-motion:reduce){.dnext,.card h1,.card h1 span,#go,#prompt button,#dlg{animation:none}#banner,#intro,#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.dnext,.card h1,.card h1 span,#go,#prompt button,#dlg,#mapw{animation:none}#banner,#intro,#toast{transition:none}}
 
 /* ---------- 手機橫向（畫面很扁）與加入主畫面的全螢幕 ---------- */
 /* 開始畫面不顯示搖桿和跳躍鍵 */

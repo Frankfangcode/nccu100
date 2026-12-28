@@ -41,7 +41,7 @@
       <button type="button" id="rescueOpen" class="hud-round" aria-label="脫困救援" aria-haspopup="dialog" aria-expanded="false" aria-controls="recoveryDialog"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7"/><path d="M12 12l7 7M29 29l7 7M36 12l-7 7M19 29l-7 7"/></svg></span></button>
       <button type="button" id="hudMenu" class="hud-round" aria-label="開啟冒險手帳" aria-haspopup="dialog" aria-expanded="false" aria-controls="journal"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 14h30M9 24h30M9 34h30"/></svg></span></button>
     </div>
-    <button type="button" id="quest" hidden><span class="tag">目前目標</span><span class="q"></span><span class="h"></span></button>
+    <div id="goalBox"><button type="button" id="quest" hidden><span class="tag">目前目標</span><span class="q"></span><span class="h"></span></button><div id="goalWait" hidden><small>任務先等你</small><span></span><button type="button"></button></div></div>
     <button type="button" id="mapHint" hidden></button>
   </div>
 </div>
@@ -52,7 +52,7 @@
 <div id="keys"><span><kbd>WASD</kbd>移動</span><span><kbd>Shift</kbd>奔跑</span><span><kbd>Space</kbd>跳躍</span><span><kbd>E</kbd>互動</span><span><kbd>Q</kbd>其他</span><span><kbd>M</kbd>地圖</span><span><kbd>J</kbd>手帳</span><span>拖曳轉視角</span></div>
 <div id="dlg" hidden><div id="dname"></div><div id="dtext"></div><div class="dnext"></div></div>
 <div id="toast"></div>
-<div id="mapw" hidden><div class="sheet"><button class="close" id="mapClose" type="button" aria-label="關閉地圖">×</button><h2>百年秘寶地圖</h2><div class="sub">政大創校一百週年．收集校園故事，寶藏就會現身</div><canvas id="mapc" width="1040" height="800"></canvas><div class="legend"><span>◆ 校園故事（未找到）</span><span>✔ 已收集</span><span>？ 百年寶藏</span><span>● 你的位置</span></div></div></div>
+<div id="mapw" hidden role="dialog" aria-modal="true" aria-label="校園地圖"><div id="mapHost"></div><p id="mapNote" role="status"></p><button class="close" id="mapClose" type="button" aria-label="關閉地圖">×</button></div>
 <div id="audioSettings" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="audioTitle"><h2 id="audioTitle">音量設定</h2><label for="musicVolume">背景音樂</label><input id="musicVolume" type="range" min="0" max="100" value="100"><label for="sfxVolume">遊戲音效</label><input id="sfxVolume" type="range" min="0" max="100" value="100"><button id="audioClose" type="button">完成</button></section></div>
 <dialog id="recoveryDialog" aria-labelledby="rescueTitle" aria-describedby="rescueDesc">
   <h2 id="rescueTitle">脫困救援</h2>

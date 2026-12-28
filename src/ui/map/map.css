@@ -1,0 +1,91 @@
+/* 校園地圖（view.js）。紙色卡片、墨色邊框、圓體，跟介面其他地方一樣。按元件自己的大小排，全畫面和手帳裡都能用：
+   narrow 窄（直拿手機）、short 扁（橫拿手機）、small 又窄又矮（手機的手帳裡） */
+.cm{--cm-ink:#232a4d;--cm-paper:#fffaef;--cm-soft:#5d6180;position:absolute;inset:0;overflow:hidden;background:#8fae4f;color:var(--cm-ink);font:500 16px/1.5 var(--sans);-webkit-user-select:none;user-select:none}
+.cm *{box-sizing:border-box}
+.cm [hidden]{display:none!important}
+.cm button,.cm select{font-family:var(--sans);color:inherit;cursor:pointer;touch-action:manipulation}
+.cm :focus-visible{outline:3px solid #2d6fff;outline-offset:2px}
+.cm-card{position:absolute;background:var(--cm-paper);border:2.5px solid var(--cm-ink);border-radius:18px;box-shadow:0 4px 0 rgba(35,42,77,.28)}
+.cm-btn{min-height:44px;padding:8px 16px;border:2.5px solid var(--cm-ink);border-radius:14px;background:var(--cm-paper);font-size:16px;font-weight:900;white-space:nowrap}
+.cm-btn:hover{background:#fff1d0}
+
+/* ---------- 圖 ---------- */
+.cm-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;outline-offset:-4px!important}
+.cm-stage:focus:not(:focus-visible){outline:0}
+.cm-stage.hand{cursor:pointer}.cm-stage.drag{cursor:grabbing}
+.cm-plain,.cm-photo,.cm-names{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
+.cm-photo{opacity:0;transition:opacity .25s}.cm-photo.on{opacity:1}
+.cm-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 地名：字外面一圈紙色，不管底下是草地還是屋頂都看得清楚。按得到的範圍用 ::after 撐到 44 像素高 */
+.cm-nm{position:absolute;left:0;top:0;padding:0;border:0;background:none;white-space:nowrap;font:700 13px/1.25 var(--sans);-webkit-text-stroke:4.5px var(--cm-paper);paint-order:stroke fill;pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
+.cm-nm::after{content:"";position:absolute;inset:-9px -6px}
+.cm-nm.on{opacity:1;visibility:visible}
+.cm-nm.r1{font-size:16.5px;font-weight:900;-webkit-text-stroke-width:5.5px}
+.cm button.cm-nm.sel{color:#c02a20;font-weight:900}
+.cm-nm.water{color:#1b638c;letter-spacing:.12em;pointer-events:none}
+.cm-nm.road{color:#474c63;letter-spacing:.1em;pointer-events:none}
+.cm-nm.water::after,.cm-nm.road::after{display:none}
+.short .cm-nm{font-size:12px}.short .cm-nm.r1{font-size:14.5px}
+
+/* ---------- 左上：現在的目標 ---------- */
+.cm-goal{left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);max-width:min(320px,calc(100% - 150px));padding:9px 16px 11px}
+.cm-tag{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900}
+.cm-tag::before{content:"";width:12px;height:12px;border:2px solid var(--cm-ink);border-radius:50%;background:#ffb627}
+.cm-goal.flag .cm-tag::before{background:#ee4b3e;border-radius:2px}
+.cm-goal b{display:block;font-size:17px;font-weight:900;line-height:1.35}
+.cm-far{display:block;font-size:14px;font-weight:700;color:var(--cm-soft)}
+.cm-wait{margin-top:8px;padding-top:8px;border-top:2px dashed #d9d0ba;font-size:14px;font-weight:700;line-height:1.4}
+.cm-wait small{display:block;font-size:13px;color:var(--cm-soft)}
+.cm .cm-link{display:block;min-height:44px;margin:0 0 -8px;padding:0;border:0;background:none;color:#1f57c9;font-size:15px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- 右邊：找地點、縮放 ---------- */
+.cm-find{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);width:128px;box-shadow:0 4px 0 rgba(35,42,77,.28);-webkit-appearance:none;appearance:none;padding-right:30px;background:var(--cm-paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%23232a4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center}
+.cm-find:hover{background-color:#fff1d0}
+#mapHost .cm-find{right:calc(env(safe-area-inset-right,0px) + 72px);height:48px}
+.cm-zoom{right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;overflow:hidden}
+.cm-zoom button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-top:2px solid #e6dcc4;background:none;font:800 22px var(--round)}
+.cm-zoom button:hover{background:#fff1d0}
+.cm-zoom button:focus-visible{outline-offset:-4px}
+.cm-north{display:grid;justify-items:center;padding:5px 0 3px;font:900 13px/1 var(--round);color:#c23b2e}
+.cm-north::before{content:"";border:6px solid transparent;border-top-width:0;border-bottom:9px solid #c23b2e;margin-bottom:2px}
+.cm-north[hidden]+button{border-top:0}
+
+/* ---------- 下面：選了哪裡、四張地圖 ---------- */
+.cm-low{position:absolute;left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.cm-low>*{position:static;pointer-events:auto}
+.cm-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100%,460px);min-height:68px;padding:10px 12px 10px 18px}
+.cm-pick>div:first-child{min-width:0}
+.cm-pick b{display:block;font-size:18px;font-weight:900;line-height:1.3}
+.cm-pick span{display:block;font-size:14px;font-weight:700;line-height:1.4;color:var(--cm-soft);text-wrap:balance}
+.cm-acts{display:flex;gap:8px;flex:none}
+.cm .cm-go{background:#e8412f;color:#fff}.cm .cm-go:hover{background:#d2382a}
+.cm .cm-go.gold{background:#ffb627;color:var(--cm-ink)}.cm .cm-go.gold:hover{background:#ffc552}
+.cm-tabs{display:flex;max-width:100%;padding:3px;overflow-x:auto;border-radius:16px;scrollbar-width:none}
+.cm-tabs button{flex:none;min-height:44px;padding:6px 15px;border:0;border-radius:11px;background:none;font-size:15px;font-weight:900;white-space:nowrap}
+.cm-tabs [aria-selected=true]{background:var(--cm-ink);color:var(--cm-paper)}
+.cm-tabs button:focus-visible{outline-offset:-3px}
+.cm-say{left:50%;top:24%;padding:12px 24px;font-size:18px;font-weight:900;white-space:nowrap;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.cm-say.on{opacity:1;transform:translate(-50%,0)}
+
+.narrow .cm-goal{max-width:calc(100% - 144px);padding:8px 13px 9px}
+.narrow .cm-goal b{font-size:15.5px}
+.narrow .cm-find{width:108px;padding-left:12px;font-size:15px}
+#mapHost .narrow .cm-find{right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 68px)}
+.narrow .cm-zoom{bottom:calc(env(safe-area-inset-bottom,0px) + 160px)}
+.narrow .cm-pick{padding:9px 10px 9px 14px;gap:8px}.narrow .cm-pick b{font-size:16.5px}.narrow .cm-pick span{font-size:13.5px}.narrow .cm-pick .cm-btn{padding:8px 13px}
+.narrow .cm-tabs button{padding:6px 11px;font-size:14px}
+.narrow .cm-say{font-size:16px;padding:10px 18px}
+/* 手機的手帳裡：地方小，任務的卡片外面就有，只在插了旗時出現 */
+.small .cm-goal:not(.flag){display:none}
+.small .cm-zoom{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}.small .cm-north{display:none}
+/* 橫拿手機：下面排成一列 */
+.short .cm-low{flex-direction:row-reverse;align-items:stretch;justify-content:space-between;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+.short .cm-pick{flex:1;max-width:390px;min-height:52px;padding:4px 6px 4px 14px;border-radius:16px}.short .cm-pick b{font-size:15px}.short .cm-pick span{font-size:13px}.short .cm-pick .cm-btn{padding:6px 12px;font-size:15px}
+.short .cm-tabs button{padding:6px 10px;font-size:14px}
+.short .cm-goal{padding:6px 13px 7px;max-width:min(300px,46%)}.short .cm-goal b{font-size:15px}.short .cm-far{font-size:13px}.short .cm-wait{margin-top:4px;padding-top:4px;font-size:13px}.short .cm-wait small{display:inline;margin-right:6px}.short .cm-link{margin-top:-6px}
+.short .cm-zoom{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 70px)}.short .cm-north{display:none}.short .cm-zoom button{height:44px}
+/* 手帳裡的橫拿手機最矮：任務那張只留名字和「改回任務」 */
+#journal .short .cm-zoom{top:62px}
+#journal .short .cm-goal:not(.flag),#journal .short .cm-far,#journal .short .cm-wait small,#journal .short .cm-wait span{display:none}
+#journal .short .cm-wait{margin-top:2px;padding-top:0;border-top:0}
+@media (prefers-reduced-motion:reduce){.cm *{transition:none!important;animation:none!important}}

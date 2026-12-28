@@ -26,6 +26,7 @@ import { LINES, isStuck, loadLine, wantLines } from './lines.js';
 import { PRINCIPAL_PLACE, createProgress, lines, normalizeContent } from './progress.js';
 import { choiceFlags, readChoices } from './choices.js';
 import { guideLine, nextStop } from './guide.js';
+import { guideTick, hold, navDebug, questWay, setQuest } from '../guide/index.js';
 import { callUi, choose, exclusive, isRunning, loadUi, say, watch } from './runner.js';
 import { attend, buildNpcs, clearView, level, npcAt, relabel, removeNpcs, sendHome } from './npcs.js';
 import { drawHints, hintInfo, markInfo, setHints, setMark, updateMark } from './world-marks.js';
@@ -228,13 +229,9 @@ function buildSpots() {
 }
 
 /* ---------- 進度變了才更新：互動點的字、標記、帶路 ---------- */
-let drawn = null, stop = null, aim = '', guide = null, nav = null, asked = false, following = true;
-/** 換目標。帶路演算法（nav/）第一次有目標時才下載，還沒接任務的人不用；載好之前目標卡先用直線 */
-function headTo(next) {
-  stop = next; guide = null;
-  if (stop && !asked) { asked = true; import('./nav/index.js').then(m => { nav = m; nav.navTo(stop); }, () => { asked = false; }); }
-  nav?.navTo(stop);
-}
+let drawn = null, stop = null, aim = '', guide = null, following = true;
+/** 換目標，跟帶路的總機（systems/guide）說一聲。玩家自己插了旗的時候，任務只是等著，足跡先不動 */
+function headTo(next) { stop = next; guide = null; setQuest(stop, places[aim]); }
 /** 重新看一次進度，沒有改變就立刻回來。換場景、剛按開始、玩法剛收起來時用 refresh(true) 全部重擺一次 */
 function refresh(force) {
   now = read();
@@ -247,7 +244,7 @@ function refresh(force) {
     if (offer) { const { step } = stepDef(offer.chapterId, offer.stepId); spot.label = (offer.item ? step.items.find(it => it.id === offer.item) : step).label || '看一看'; } else if (extra) spot.label = extra.label;
   }
   const room = state.room || null, t = state.started && following && now.tracked;   // 開始畫面的環繞鏡頭不放標記
-  aim = t ? nearest(t, room) : ''; headTo(t ? nextStop({ placeId: aim, room, places, routes, interiors: world.interiors }) : null);
+  aim = t ? nearest(t, room) : ''; hold(false); headTo(t ? nextStop({ placeId: aim, room, places, routes, interiors: world.interiors }) : null);
   if (stop?.final && t.area) stop.area = true;
   dress(); relabel(offerAt, ask);
   setMark(state.started ? pickMark(room) : null); setHints(state.started ? pickHints(room) : []);
@@ -267,7 +264,7 @@ const ask = {
 /** 道具與人物照現在的情況出現或收起來。說話、玩玩法的時候先不換（寫了 now 的道具例外），結束後再換 */
 function dress() { const busy = isRunning(); sets?.showProps(state.room || null, ask, places, now.paused, busy); if (!busy) attend(ask); }
 /** 時光相機的畫面裡不要有標記和足跡 */
-function hideGuide() { headTo(null); setMark(null); setHints([]); }
+function hideGuide() { headTo(null); hold(true); setMark(null); setHints([]); }
 const chapterOf = id => now.chapters.find(c => c.id === id), inRoom = (id, room) => !!places[id] && (places[id].room || null) === room;
 /** 金色一次只標一個東西，跟目標卡、足跡指的是同一個：人物、觀察點，或該先去的門口、橋頭、站牌。沒有在帶路時，標這張地圖上主線有事要說的人 */
 function pickMark(room) {
@@ -291,13 +288,24 @@ function pickHints(room) {
 /** 帶路的文字；目標不在這張地圖時，hint 是怎麼過去。字沒變就回同一個物件，沒有正在帶路的事就回 null */
 export function cultureGuide() {
   if (!stop) return null;
-  const line = guideLine(stop, pos, state.yaw, nav?.navWay());
+  const line = guideLine(stop, pos, state.yaw, questWay());
   return guide?.line === line ? guide : (guide = { line, hint: stop.hint });
 }
-/** 目標在山下校園地圖上的位置；在別張地圖時是該先去的地方 */
-export function cultureOnMap(placeId) {
-  const at = nextStop({ placeId, room: null, places, routes, interiors: world.interiors });
-  return at && { id: '', name: at.name, x: at.x, z: at.z };
+/** 某個地點在哪張地圖的哪裡 */
+export function culturePlace(placeId) { const p = places[placeId]; return p ? { name: p.name || '', room: p.room || null, x: p.x, z: p.z, y: p.y } : null; }
+/**
+ * 校園地圖上要標的（四張地圖都有）：goal 是目標卡指的那一個，hints 是還沒接的支線從哪裡開始、沒在追蹤的線有誰在等。
+ * 規則跟場景裡的金色與藍色標記一樣；還沒下載的線只有起點和傳聞。活動中、關掉任務時都是空的。
+ */
+export function cultureMarks() {
+  refresh(); const goal = stop && places[aim] ? { ...places[aim], room: places[aim].room || null, title: now.tracked?.goal || '' } : null, room = state.room || null; if (now.paused) return { goal, hints: [] };
+  const known = new Set(now.chapters.map(c => c.id)), about = id => LINES.find(l => l.id === id)?.rumor || '', seen = new Set();
+  const hints = now.offers.flatMap(o => {
+    const p = places[o.placeId], c = chapterOf(o.chapterId), open = c.status === 'open'; if (!p || o.placeId === aim && stop || seen.has(o.chapterId) || !(open || inRoom(o.placeId, room) && !o.items && npcAt(o.placeId))) return [];
+    seen.add(o.chapterId); return [{ id: o.chapterId, room: p.room || null, x: p.x, z: p.z, y: p.y, name: p.name || '', rumor: open && c.side ? about(c.id) : open && !now.accepted ? now.rumor : c.title }];
+  });
+  for (const l of LINES) if (l.start && !known.has(l.id) && !seen.has(l.id)) hints.push({ id: l.id, room: l.start.room || null, x: l.start.x, z: l.start.z, name: l.start.name, rumor: l.rumor });
+  return { goal, hints };
 }
 export const openCaseFile = chapterId => exclusive(async () => { const { chapter } = stepDef(chapterId); if (chapter) await callUi('showCaseFile', chapter); });
 /** 重看百年展。在裡面重新布置的話會回傳新的選擇，照樣存起來 */
@@ -315,7 +323,7 @@ const enter = () => { scene = state.room || null; buildNpcs(scene, people, place
 const everyFrame = safe('每一幀', t => {
   const dt = Math.min(0.1, (t - last) / 1000); last = t;
   if ((state.room || null) !== scene) enter();
-  if (stop) nav?.navTick(dt);
+  if (stop) guideTick(dt);
   if (sets) { sets.buildProps(); sets.tickProps(scene, t / 1000, dt); }
   updateMark(t / 1000);
   // 這兩件事隔一幀輪流做，看不出差別，也不讓每一幀變重
@@ -333,4 +341,4 @@ $('go').addEventListener('click', () => setTimeout(safe('開始', () => refresh(
 
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug'))
   window.__culture = { progress: read, refresh: () => { input.version++; refresh(true); }, places, routes, lines: cultureLines, openLine, offerAt: id => { refresh(); return offerAt(id); }, npcAt, markInfo, hintInfo, prop: id => sets?.propNode(id) || null, building: () => sets?.building() ?? 0, missing: () => sets?.missing(state.room || null) ?? [], guide: cultureGuide, isRunning, record,
-    nav: () => nav?.navDebug() ?? { ready: false, meters: 0, pts: [] } };
+    nav: navDebug };

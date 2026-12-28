@@ -11,9 +11,9 @@ import { police } from '../actors/police-car.js';
 import { player } from '../actors/player.js';
 import { dlg } from '../ui/dialog.js';
 import { updatePromptDisplay } from '../ui/interaction.js';
-import { groundH, indoor, pos } from '../core/gameplay.js';
-import { drawCachedMap } from './items.js';
-import { MAP_BOUNDS } from '../world/layout.js';
+import { groundH, pos } from '../core/gameplay.js';
+import { drawMiniMap } from '../ui/map/mini.js';
+import { ownSpot, questSpot } from './guide/index.js';
 import * as ROOMS from '../core/rooms.js';
 import { enterCar, exitCar } from './police-drive.js';
 
@@ -57,31 +57,20 @@ function placePrompt(){
   sx=Math.max(90,Math.min(innerWidth-90,sx)); sy=Math.max(state.hudBottom||150,Math.min(innerHeight-170,sy));   // hudBottom：直式手機的目標卡變高時，由手帳告訴這裡讓開多少
   promptEl.style.left=sx+'px'; promptEl.style.top=sy+'px';
 }
-/* ---------- 小地圖 ---------- */
-const miniBase=document.createElement('canvas');
-miniBase.width=1040;
-miniBase.height=800;
-const minic=$('minic'), mg=minic.getContext('2d');
-let miniT=0;
-const {x0:MX0,x1:MX1,z0:MZ0,z1:MZ1}=MAP_BOUNDS;
+/* ---------- 小地圖：怎麼畫在 ui/map/mini.js，這裡只把現在的狀態交給它 ---------- */
+const minic=$('minic'), mg=minic.getContext('2d'), miniNorth=document.querySelector('#mini .n');
+const mini={ room:null, x:0, z:0, yaw:0, face:0, quest:null, own:null, area:null, dirty:true };
+let miniT=0, miniName='';
 function drawMini(dt){
   miniT+=dt; if(miniT<0.08) return; miniT=0;
-  const W=minic.width, kx=miniBase.width/(MX1-MX0), kz=miniBase.height/(MZ0-MZ1);
-  mg.clearRect(0,0,W,W); mg.save(); mg.beginPath(); mg.arc(W/2,W/2,W/2,0,7); mg.clip();
-  mg.fillStyle='#f3e6c6'; mg.fillRect(0,0,W,W);
-  const area=ROOMS.current&&ROOMS.current.def&&ROOMS.current.def.miniMap;   // 有自己小地圖的戶外地圖：{ canvas, x1, z1, k }，方向跟山下一樣
-  if(indoor()&&!area){ mg.fillStyle='#4a3520'; mg.font='900 34px "Noto Sans TC",sans-serif'; mg.textAlign='center'; mg.fillText((ROOMS.current&&ROOMS.current.def&&ROOMS.current.def.name)||'室內',W/2,W/2-4); mg.font='700 22px "Noto Sans TC",sans-serif'; mg.fillText((ROOMS.current&&ROOMS.current.def&&ROOMS.current.def.miniSub)||'室內',W/2,W/2+30); mg.restore(); return; }
-  if(!area) drawCachedMap(miniBase);
-  // 地圖是西在左（x 越大越左邊），所以裁切位置用 MX1 - x；箭頭和視角扇形的轉向也要反過來
-  const R=36;
-  if(area){ const m=area(), k=m.k; mg.drawImage(m.canvas,(m.x1-pos.x-R)*k,(m.z1-pos.z-R)*k,2*R*k,2*R*k,0,0,W,W); }
-  else { const cx=(MX1-pos.x)*kx, cy=(MZ0-pos.z)*kz; mg.drawImage(miniBase,cx-R*kx,cy-R*kz,2*R*kx,2*R*kz,0,0,W,W); }
-  mg.translate(W/2,W/2);
-  mg.save(); mg.rotate(-(state.yaw+Math.PI)); const cg=mg.createRadialGradient(0,0,0,0,0,W*0.42); cg.addColorStop(0,'rgba(89,168,255,.45)'); cg.addColorStop(1,'rgba(89,168,255,0)');
-  mg.fillStyle=cg; mg.beginPath(); mg.moveTo(0,0); mg.arc(0,0,W*0.42,-Math.PI/2-0.6,-Math.PI/2+0.6); mg.closePath(); mg.fill(); mg.restore();
-  mg.rotate(-(state.driving?state.carYaw:player.rotation.y));
-  mg.fillStyle='#ff6a57'; mg.strokeStyle='#fff'; mg.lineWidth=5; mg.beginPath(); mg.moveTo(0,-20); mg.lineTo(14,14); mg.lineTo(0,6); mg.lineTo(-14,14); mg.closePath(); mg.stroke(); mg.fill();
-  mg.restore();
+  const def=ROOMS.current?.def;
+  mini.room=state.room||null; mini.x=pos.x; mini.z=pos.z; mini.yaw=state.yaw; mini.face=state.driving?state.carYaw:player.rotation.y;
+  mini.quest=questSpot(); mini.own=ownSpot(); mini.area=def?.miniMap||null;   // 有自己簡圖的戶外地圖：{ canvas, x1, z1, k }，空拍圖還沒來時用
+  if(drawMiniMap(mg,mini)!==null){ mini.dirty=false; if(miniName){ miniName=''; } miniNorth.hidden=mini.room==='dah-hsian'; return; }   // 達賢的實際方位還沒確認，不寫北方
+  // 真正的室內沒有地圖，寫房間名稱就好；名稱沒變就不重畫
+  const name=def?.name||'室內', sub=def?.miniSub||'室內'; mini.dirty=true; if(miniName===name+sub) return; miniName=name+sub; miniNorth.hidden=true;
+  const W=minic.width; mg.save(); mg.clearRect(0,0,W,W); mg.beginPath(); mg.arc(W/2,W/2,W/2,0,7); mg.clip(); mg.fillStyle='#f3e6c6'; mg.fillRect(0,0,W,W);
+  mg.fillStyle='#4a3520'; mg.textAlign='center'; mg.font='900 34px "Noto Sans TC",sans-serif'; mg.fillText(name,W/2,W/2-4,W-24); mg.font='700 22px "Noto Sans TC",sans-serif'; mg.fillText(sub,W/2,W/2+30,W-36); mg.restore();
 }
 /* ---------- 圓形轉場 ---------- */
 const fadeEl=$('fade');

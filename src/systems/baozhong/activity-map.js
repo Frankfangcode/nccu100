@@ -19,8 +19,11 @@ const CSS = `
 #bz-activity-map p{font-size:13px;margin:8px 0}#bz-activity-target{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:32;max-width:65vw;padding:8px 12px;border-radius:10px;background:#f4f4eee8;color:#2a2c4a;text-align:center;font:700 13px 'Noto Sans TC',sans-serif;pointer-events:none}
 @media(max-width:540px){#bz-activity-map .bz-map-content{grid-template-columns:1fr}#bz-activity-map .bz-map-list{max-height:25vh}#bz-activity-map h2{font-size:18px}#bz-activity-map section{padding:10px}}
 `;
-/** 呼叫端在會場啟用時掛載、每幀 update、離場 dispose。位置只讀。 */
-export function mountActivityMap({ layout, content, state, getPosition, fountain = null, exploration, document: doc = globalThis.document } = {}) {
+/**
+ * 呼叫端在會場啟用時掛載、每幀 update、離場 dispose。位置只讀。
+ * guide 是帶路的總機（systems/guide）：選了攤位就交給它鋪足跡，沒給就只顯示直線方向。
+ */
+export function mountActivityMap({ layout, content, state, getPosition, fountain = null, exploration, guide = null, document: doc = globalThis.document } = {}) {
   const entries = activityEntries(layout, content);
   const hud = doc.querySelector('#hud .col.r');
   if (!hud) throw new Error('Activity map requires #hud .col.r');
@@ -36,7 +39,7 @@ export function mountActivityMap({ layout, content, state, getPosition, fountain
   const college = make('select'); college.setAttribute('aria-label', '篩選學院');
   for (const name of ['', ...new Set(entries.map(e => e.college))]) { const o = make('option', name || '全部學院及功能攤位'); o.value = name; college.append(o); }
   filters.append(search, college);
-  const note = make('p', '★ 代表你的收藏。依遊戲實際攤位配置。沿用遊戲北向：校門在上、四維堂在下。點選攤位會標記方向，不會傳送。');
+  const note = make('p', '★ 代表你的收藏。依遊戲實際攤位配置。沿用遊戲北向：校門在上、四維堂在下。點選攤位，地上會有足跡帶你過去，不會傳送。');
   const grid = make('div'); grid.className = 'bz-map-content';
   const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 640 360'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '攤位與玩家位置圖');
   const list = make('div'); list.className = 'bz-map-list'; const status = make('p'); status.setAttribute('role', 'status');
@@ -60,7 +63,10 @@ export function mountActivityMap({ layout, content, state, getPosition, fountain
     }
     status.textContent = `${matches.length}／${entries.length} 個攤位${selected ? `，目標：${selected.id} ${selected.name}` : ''}`; drawMap();
   }
-  function select(id) { if (disposed || (!active && id !== null)) return false; const e = id === null ? null : entries.find(e => e.id === id); if (id !== null && !e) return false; selected = e; renderList(); update(); return true; }
+  function select(id) { if (disposed || (!active && id !== null)) return false; const e = id === null ? null : entries.find(e => e.id === id); if (id !== null && !e) return false; selected = e; follow(); renderList(); update(); return true; }
+  /** 一次只有一條足跡：玩家後來在校園地圖插了旗，這裡的目標就放掉 */
+  let asking = false; const follow = () => { asking = true; guide?.visitBooth(selected && { name: `${selected.id} ${selected.name}`, x: selected.anchor[0], z: selected.anchor[1] }); asking = false; };
+  const unguide = guide?.onGuide(() => { if (!asking && selected && guide.ownPlace()?.kind !== 'booth') { selected = null; targetHUD.hidden = true; } });
   function open() {
     if (disposed || !active || opened || state.busy) return false;
     priorFocus = doc.activeElement; hadBusy = Object.hasOwn(state,'busy'); priorBusy = state.busy; state.busy = true;
@@ -74,10 +80,10 @@ export function mountActivityMap({ layout, content, state, getPosition, fountain
   function update(dt = 1) {
     if (disposed) return;
     targetHUD.hidden = !active || !selected || !!state.room || !!state.busy;
-    if (selected && !state.room) { const d = activityDirection(getPosition(), selected); targetHUD.textContent = d ? `${selected.id} ${selected.name}｜${d.label} · ${Math.round(d.distance)} 公尺（直線）` : ''; }
+    if (selected && !state.room) { const d = activityDirection(getPosition(), selected), way = guide?.ownOnFoot() && d?.distance >= 3 ? guide.ownGuide() : null; targetHUD.textContent = way ? `${selected.id} ${selected.name}｜${way.line}` : d ? `${selected.id} ${selected.name}｜${d.label} · ${Math.round(d.distance)} 公尺（直線）` : ''; }
     elapsed += dt; if (opened && elapsed >= .15) { elapsed = 0; drawMap(); }
   }
-  function setActive(on) { if(disposed)return;active=!!on;button.hidden=!active;if(!active){close();selected=null;targetHUD.hidden=true;} }
+  function setActive(on) { if(disposed)return;active=!!on;button.hidden=!active;if(!active){close();selected=null;follow();targetHUD.hidden=true;} }
   function key(e) {
     if (!active || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (opened && e.code === 'Escape') { close(); e.preventDefault(); e.stopPropagation(); return; }
@@ -99,7 +105,7 @@ export function mountActivityMap({ layout, content, state, getPosition, fountain
   list.addEventListener('click',choose); svg.addEventListener('click',choose); overlay.addEventListener('click',backdrop); clear.addEventListener('click',clearTarget); doc.addEventListener('keydown',key,true);
   const unsubscribe = exploration?.subscribe(() => { if (opened && active) renderList(); });
   return { open, close, select, update, setActive, get target() { return selected; }, dispose() {
-    if (disposed) return; close(); disposed = true; unsubscribe?.(); selected = null;
+    if (disposed) return; close(); disposed = true; unsubscribe?.(); unguide?.(); selected = null; follow();
     button.removeEventListener('click',toggle); closeButton.removeEventListener('click',close); search.removeEventListener('input',renderList); college.removeEventListener('change',renderList);
     list.removeEventListener('click',choose); svg.removeEventListener('click',choose); overlay.removeEventListener('click',backdrop); clear.removeEventListener('click',clearTarget); doc.removeEventListener('keydown',key,true);
     button.remove(); overlay.remove(); targetHUD.remove(); style.remove();

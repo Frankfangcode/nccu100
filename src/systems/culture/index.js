@@ -28,7 +28,9 @@ export const cultureProgress = ask('cultureProgress', null);
 export const cultureLines = ask('cultureLines', []);
 /** 目標卡那一行方向與距離；沒有在帶路就是 null */
 export const cultureGuide = ask('cultureGuide', null);
-export const cultureOnMap = ask('cultureOnMap', null);
+export const culturePlace = ask('culturePlace', null);
+/** 校園地圖上的金色與藍色標記 { goal, hints }；還沒載好或關閉時是 null */
+export const cultureMarks = ask('cultureMarks', null);
 export const focusChapter = ask('focusChapter');
 export const followCulture = ask('followCulture');
 /** 先把某一條線下載好，回傳成功了沒 */

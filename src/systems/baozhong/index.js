@@ -21,6 +21,7 @@ import { mountNpcCostume } from './npc-costumes.js';
 import { createBoothBrowsing } from './booth-browser.js';
 import { resetHeldInput } from '../../core/input.js';
 import { vel } from '../../core/gameplay.js';
+import * as guide from '../guide/index.js';
 import { dlg } from '../../ui/dialog.js';
 import { departmentNpcHome } from './department-npc-placement.js';
 import { toon, OUT, canvasTex } from '../../render/kit.js';
@@ -117,7 +118,7 @@ function openActivityGuide() {
 if (SCENERY) {
   try { activitySign = createActivitySign({ onOpen: openActivityGuide, layout: LAYOUT, content: CONTENT }); }
   catch (error) { activitySignError = { message: error.message, placements: error.placements || [] }; console.error('[bz26 slice] 看板缺少安全站位，地圖按鈕仍可用', error); }
-  try { activityMap = mountActivityMap({ layout: LAYOUT, content: CONTENT, state, getPosition: () => pos, fountain: activitySign?.fountain, exploration }); }
+  try { activityMap = mountActivityMap({ layout: LAYOUT, content: CONTENT, state, getPosition: () => pos, fountain: activitySign?.fountain, exploration, guide }); }
   catch (error) { console.error('[bz26 slice] 地圖未能建立', error); activitySign?.dispose(); activitySign = null; }
   activitySign?.setActive(venue.on); activityMap?.setActive(venue.on);
 }
