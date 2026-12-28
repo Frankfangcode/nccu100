@@ -39,6 +39,7 @@ function heroJuice(dt,sp,run){
 }
 let fovNow=55;
 function cameraFov(dt,sp,run){
+  if(state.viewFov){ if(Math.abs(camera.fov-state.viewFov)>0.001){ camera.fov=state.viewFov; camera.updateProjectionMatrix(); } return; }   // 拍風景時由相機的焦段決定
   const want=state.driving?57+Math.min(10,Math.abs(state.carSpeed)*0.5):(run&&sp>5?60:55);
   fovNow+=(want-fovNow)*(1-Math.exp(-dt*4));
   if(Math.abs(camera.fov-fovNow)>0.02){ camera.fov=fovNow; camera.updateProjectionMatrix(); }

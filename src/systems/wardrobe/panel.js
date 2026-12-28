@@ -58,8 +58,9 @@ export function mountGameWardrobePanel({controller,store,state,canOpen,resetInpu
     // 顏色類的品項直接用色塊，不用拍小圖
     if(item.color){const swatch=make('i','','wardrobe-swatch');if(swatch.style)swatch.style.background=item.color;cell.append(swatch);}
     cell.append(make('span',item.label));grid.append(cell);
-    cells.push({slot,item:item.id,color:item.color,node:cell,image});
-    cell.addEventListener('click',()=>tryOn(slot,item.id,item.label));
+    const badge=item.lock?make('small','','wardrobe-lock'):null;if(badge){badge.hidden=true;cell.append(badge);}
+    cells.push({slot,item:item.id,color:item.color,node:cell,image,badge});
+    cell.addEventListener('click',()=>{const hint=closet().locked?.(slot,item.id,true);if(hint)status.textContent=`「${item.label}」還沒拿到：${hint}`;else tryOn(slot,item.id,item.label);});
    }
   }
  }
@@ -97,7 +98,9 @@ export function mountGameWardrobePanel({controller,store,state,canOpen,resetInpu
   const pictures=thumbs.get(select.value);
   for(const cell of cells){
    cell.node.hidden=category!=='all'&&category!==cell.slot;
-   press(cell.node,'wardrobe-item',draft.slots[cell.slot]===cell.item);
+   const hint=cell.badge?closet().locked?.(cell.slot,cell.item)||'':'';
+   press(cell.node,hint?'wardrobe-item is-locked':'wardrobe-item',draft.slots[cell.slot]===cell.item);
+   if(cell.badge){cell.badge.hidden=!hint;cell.badge.textContent=hint;}
    const src=pictures?.[`${cell.slot}:${cell.item}`];
    if(src){cell.image.src=src;cell.image.hidden=false;}else cell.image.hidden=true;
   }
@@ -118,7 +121,7 @@ export function mountGameWardrobePanel({controller,store,state,canOpen,resetInpu
     const src=preview.thumb(id,frames[cell.slot]);
     if(src){pictures[`${cell.slot}:${cell.item}`]=src;cell.image.src=src;cell.image.hidden=false;}
    }catch(error){console.warn('[wardrobe thumbs]',error);todo.length=0;}
-   finally{try{wear(draft,{persist:false});}catch{}}
+   finally{try{wear(draft,{persist:false});}catch(error){console.warn('[wardrobe restore]',error);}}
    globalThis.requestAnimationFrame(step);
   };
   globalThis.requestAnimationFrame(step);

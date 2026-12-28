@@ -1,0 +1,4 @@
+/** 帽 T、棒球帽、領巾上要貼字的那一小片曲面：node patch.mjs → src/actors/toy/prints.json */
+import fs from 'node:fs'; import { chest, PATCH } from './src/player.js'; import { nCrown } from './src/heads.js'; import { drop } from './src/kit.js';
+const K=1.85,Y0=.034; const patch=(f,cx,cy,w,h,nx,ny,off,head)=>{const pos=[],nor=[],uv=[],idx=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=i/nx,v=j/ny,x=cx+(u-.5)*w,y=cy+(v-.5)*h,[p,n]=drop(f,x,y,off);pos.push(p[0]/K,p[1]/K+(head?.99:Y0),p[2]/K);nor.push(...n);uv.push(u,v)}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,a+1,b,b,a+1,b+1)}const r=a=>a.map(v=>+v.toFixed(4));return{pos:r(pos),nor:r(nor),uv:r(uv),idx}};
+fs.writeFileSync('../../src/actors/toy/prints.json',JSON.stringify({hood:patch(chest,0,1.015,.38,.138,18,6,.013),hoodBag:patch(chest,0,1.01,.272,.1,14,5,.013),emblem:patch(PATCH.gownF,0,.838,.225,.225,12,12,.007),cap:patch(nCrown,0,.42,.4,.15,18,8,.008,true)}));

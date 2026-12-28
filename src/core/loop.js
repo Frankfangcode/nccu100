@@ -164,7 +164,7 @@ function update(dt){
   if(state.viewCam){ const v=state.viewCam; camera.position.set(v[0],v[1],v[2]); camera.lookAt(v[3],v[4],v[5]); }
   updateFoliage(dt,camera,camT);   // 擋住視線的樹冠變透明
   sky.position.copy(camera.position);
-  { const by=indoor()?Math.round(pos.y/2)*2:0; sun.position.set(pos.x+SUN.x*70,by+SUN.y*70,pos.z+SUN.z*70); sun.target.position.set(pos.x,by,pos.z); }   // 山坡上影子的範圍跟著高度走
+  { const by=indoor()?Math.round(pos.y/2)*2:0; const at=state.viewFocus||pos; sun.position.set(at.x+SUN.x*70,by+SUN.y*70,at.z+SUN.z*70); sun.target.position.set(at.x,by,at.z); }   // 望遠鏡頭看遠處時，影子算在看的地方   // 山坡上影子的範圍跟著高度走
   placePrompt();
 }
 // 畫目前所在的場景：戶外是校園，室內是那個房間自己的場景（core/rooms.js）

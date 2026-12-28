@@ -98,7 +98,7 @@ function saveGame() {
     haveBadge: !!state.haveBadge,
     haveLetter: !!state.haveLetter,
     dogTalked: !!state.dogTalked,
-    isEagle: !!state.isEagle,
+    isEagle: !!state.hasEagle,   // 欄位名稱沿用：以前是「變成雄鷹」，現在是「拿到雄鷹裝」；穿不穿存在換衣間
     wenzCaught: wenzCaught(),
     stories: crystals.filter(c => c.got).map(c => c.id),
     flags: [...(state.flags || [])],
@@ -118,7 +118,7 @@ function loadGame(d) {
   state.found = crystals.filter(c => c.got).length;
   $('fragn').textContent = state.found;
   if (state.found === crystals.length) bubble.visible = true;   // 跟收集完最後一個故事時一樣，穿山甲頭上冒泡泡
-  if (d.isEagle) { becomeEagle(); moveWenzToRoof(); if (d.wenzCaught) restoreWenzCaught(); }
+  if (d.isEagle) { state.hasEagle = true; becomeEagle(); moveWenzToRoof(); if (d.wenzCaught) restoreWenzCaught(); }
   // 所有系統（包含動態車輛碰撞）載入後，按開始才驗證位置。
   // 進度已還原，先不把舊座標寫到玩家位置。
 }
@@ -129,7 +129,7 @@ let {saved,unreadable}=readRaw();
 function untouchedTitle() {
   return !state.started && !state.busy && !saveBlocked && !saved && loadedRaw === null &&
     !state.haveMap && !state.haveBadge && !state.haveLetter && !state.dogTalked &&
-    !state.isEagle && !state.found && !state.flags?.size && !crystals.some(c => c.got) &&
+    !state.hasEagle && !state.found && !state.flags?.size && !crystals.some(c => c.got) &&
     !appearanceOwnership.ownerOf('player') && typeof late.restoreFreshWardrobe === 'function';
 }
 

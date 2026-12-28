@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="蓋亞造界">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link id="gameFonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link id="gameFonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
   html,body.loading{margin:0;background:#fff6dc}
   [hidden]{display:none!important}
@@ -56,6 +56,7 @@
   </div>
   <div id="hudSide">
     <div id="hudBar">
+      <button type="button" id="selfieOpen" class="hud-round" aria-label="相機：自拍、拍風景" aria-haspopup="dialog"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 15h9l4-6h10l4 6h9v24H6z"/><circle cx="24" cy="26" r="8"/></svg></span></button>
       <button type="button" id="mapQuick" class="hud-round" aria-label="校園地圖"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5zM18 7v29M30 12v29"/></svg></span></button>
       <button type="button" id="rescueOpen" class="hud-round" aria-label="脫困救援" aria-haspopup="dialog" aria-expanded="false" aria-controls="recoveryDialog"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7"/><path d="M12 12l7 7M29 29l7 7M36 12l-7 7M19 29l-7 7"/></svg></span></button>
       <button type="button" id="hudMenu" class="hud-round" aria-label="開啟冒險手帳" aria-haspopup="dialog" aria-expanded="false" aria-controls="journal"><span class="j-ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 14h30M9 24h30M9 34h30"/></svg></span></button>
@@ -94,7 +95,7 @@
     </div>
     <button id="go" type="button"><span class="ready"></span><small></small></button>
     <div class="note">© 2026 GaiaCraft．依照片手工建模，建築比例與距離為示意</div>
-    <div class="ver">v2.34</div>
+    <div class="ver">v2.35</div>
     <a class="save-policy" href="./save-privacy.html" target="_blank" rel="noopener noreferrer">存檔與隱私權政策</a>
   </div>
 </div>

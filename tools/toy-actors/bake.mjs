@@ -41,6 +41,7 @@ function build(name, pieces, group) {
               else if (p.bone === 'arm') { P = [sg * (piv[0] + x / K), piv[1] + y / K, z / K]; b0 = s > 0 ? B.armR : B.armL; b1 = s > 0 ? B.foreR : B.foreL; w = 1 - sstep(elbow[0], elbow[1], y); }
               else { let yy = y / K + Y0; if (yy < 0.32 && (p.bone === 'leg' || p.bone === 'hips')) yy = 0.32 - (0.32 - yy) * 1.105; P = [sg * x / K, yy, z / K];
                 if (p.bone === 'leg') { b0 = s > 0 ? B.legR : B.legL; b1 = s > 0 ? B.shinR : B.shinL; w = 1 - sstep(0.4, 0.25, y); }
+                else if (p.drape) { const [q, k] = p.drape(x, y); b1 = B[q]; w = 1 - k; }
                 else if (p.bone === 'hips') { const d = [[own.hips(x, y, z), B.body], [own.hipR(x, y, z), B.legR], [own.hipL(x, y, z), B.legL]].sort((a, b) => a[0] - b[0]), k = Math.exp(-(d[1][0] - d[0][0]) / 0.07); b0 = d[0][1]; b1 = d[1][1]; w = 1 / (1 + k); if (y < 0.42) { b0 = x > 0 ? B.legR : B.legL; b1 = x > 0 ? B.shinR : B.shinL; w = 1 - sstep(0.4, 0.25, y); } } }
               O.pos.push(...P); O.nor.push(sg * m.nor[i * 3], m.nor[i * 3 + 1], m.nor[i * 3 + 2]); O.slot.push(SLOTS.indexOf(p.slot)); O.kind.push(Math.max(0, KINDS.indexOf(p.kind || ''))); O.tint.push(tint[i * 3], tint[i * 3 + 1], tint[i * 3 + 2]); O.ao.push(ao[i]); O.b0.push(b0); O.b1.push(b1); O.bw.push(w); } O.idx.push(map.get(i)); } }
     }

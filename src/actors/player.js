@@ -125,6 +125,8 @@ const swimGear=new THREE.Group(); swimGear.visible=false; hc.add(swimGear);
 const SLEEVES=[limbParts.armL.sleeve,limbParts.armR.sleeve];
 /** 換裝：'swim' 泳衣（打赤膊、藍色泳褲、紅泳帽、蛙鏡），其他值換回一般衣服 */
 function setOutfit(kind){
+  // 穿著雄鷹裝去游泳：先脫下來，換回平常衣服時再自動穿上
+  if(kind==='swim'&&state.isEagle){ leaveEagle(); state.eagleWaiting=true; }
   characterRegistry.beginForm('player',player);
   const swim=kind==='swim';
   H.torso.material=toon(swim?HC.skin:HC.shirt);
@@ -136,13 +138,15 @@ function setOutfit(kind){
   state.outfit=swim?'swim':'normal';
   refreshWardrobeForm(player);
   characterRegistry.form('player',player);
+  if(!swim&&state.eagleWaiting) becomeEagle();
 }
 state.outfit='normal';
 
-/* ---------- 雄鷹吉祥物：收集三個校園故事交給校長、答應「想要自由」之後永久換裝 ----------
+/* ---------- 雄鷹裝：收集三個校園故事交給校長、答應「想要自由」之後拿到，換衣間可以穿脫 ----------
+ * state.hasEagle 拿到了沒（存檔、手帳、任務看這個）；state.isEagle 現在是不是穿著（外觀、飛行看這個）。
  * 蓬鬆大白頭、深色眉毛、黃色鳥喙，藍色隊服，咖啡色翅膀和腿，黃色鳥爪。
  * 沿用原本的關節（肩膀、髖部、頭），走路／飛行動畫不用重寫。 */
-state.isEagle=false;
+state.isEagle=false; state.hasEagle=false; state.eagleWaiting=false;
 const EC={blue:'#1f3f8f',blue2:'#16306e',brown:'#6b4a2e',brown2:'#59402a',beak:'#f2b33d',beak2:'#c98c22',claw:'#e8a93a',white:'#f7f5ef',cheek:'#f4a97a'};
 const eagleHead=new THREE.Group(); eagleHead.visible=false; hc.add(eagleHead);
 { const sk=part(new THREE.SphereGeometry(0.35,28,20),EC.white,0,0.01,0,eagleHead); sk.scale.set(1.1,1.02,1.06); outlineU(sk,1.035);
@@ -171,13 +175,17 @@ const eagleWing=s=>{ const sh=s<0?H.shL:H.shR; const grp=new THREE.Group(); grp.
   return grp; };
 const eagleWingL=eagleWing(-1), eagleWingR=eagleWing(1);
 const eagleFeet=[H.hipL,H.hipR].map(hp=>{ const foot=part(new THREE.ConeGeometry(0.1,0.17,4),EC.claw,0,-0.26,0.05,hp); foot.rotation.x=Math.PI/2.3; foot.scale.set(1,1,1.6); foot.visible=false; outlineU(foot,1.08); return foot; });
-/** 永久變成雄鷹（校長的任務獎勵）：藏起人類的頭髮、臉、書包，換上雄鷹頭、翅膀、鳥爪 */
+/** 換上雄鷹裝：藏起人類的頭髮、臉、書包，換上雄鷹頭、翅膀、鳥爪 */
+let human=null;   // 換上之前每個零件的樣子，脫下來時放回去
 function becomeEagle(){
   if(state.isEagle) return;
+  if(state.outfit==='swim'){ state.eagleWaiting=true; return; }   // 穿著泳衣：等換回平常衣服再穿
+  state.eagleWaiting=false;
   characterRegistry.beginForm('player',player);
   deactivateWardrobe(player);
   deactivateArticulatedArms(player);
-  state.isEagle=true; state.outfit='normal';
+  state.isEagle=true;
+  human=[...HAIR,...PACK,skull,face,shorts,H.torso,...SLEEVES,...['armL','armR'].map(k=>limbParts[k].forearm),...['legL','legR'].flatMap(k=>[limbParts[k].leg,limbParts[k].shoe,limbParts[k].sole])].map(m=>[m,m.visible,m.material]);
   HAIR.forEach(m=>{ m.visible=false; });
   skull.visible=false; face.visible=false; PACK.forEach(m=>{ m.visible=false; });
   eagleHead.visible=true; eagleChest.visible=true;
@@ -191,6 +199,16 @@ function becomeEagle(){
   eagleFeet.forEach(m=>{ m.visible=true; });
   characterRegistry.form('player',player);
 }
+/** 脫下雄鷹裝，變回原本的主角 */
+function leaveEagle(){
+  state.eagleWaiting=false; if(!state.isEagle) return;
+  characterRegistry.beginForm('player',player);
+  state.isEagle=false; state.flyHeld=false;
+  human.forEach(([m,visible,material])=>{ m.visible=visible; if(material) m.material=material; });
+  [eagleHead,eagleChest,eagleWingL,eagleWingR,...eagleFeet].forEach(m=>{ m.visible=false; });
+  [H.shL,H.shR,H.hipL,H.hipR,rig].forEach(j=>j.rotation.set(0,0,0));
+  characterRegistry.form('player',player);
+}
 
 registerTrialPlayer(player,rig,H,hc,limbParts,()=>!state.isEagle,{hairTop:HAIR.filter(node=>node!==back),backpack:PACK});
 
@@ -200,6 +218,6 @@ registerPlayerCharacter({model,appearance:{hair:HAIR,body:EARS,top:PACK.slice(0,
 if(NEW_PLAYER_ENABLED&&typeof document!=='undefined') installStdHumanoid({rig,joints:H,active:()=>!state.isEagle&&state.outfit!=='swim',airborne:()=>!state.grounded});
 
 // 公仔風主角（預設）：裝在同樣的關節上，舊網格留著但不畫；網址加 ?oldactors 換回原本的方塊人
-const toyHero=installToyPlayer({player,rig,joints:H,head:hc,appearance:{hair:HAIR,accessory:PACK.slice(2)},look:gone=>heroLook({...heroStyle,...(gone.hair&&state.outfit==='normal'?{bald:true}:{}),...(gone.accessory&&state.outfit==='normal'?{bag:'none'}:{}),...(state.isEagle?{outfit:'eagle',hat:false}:state.outfit==='swim'?{outfit:'swim'}:{})})});
+const toyHero=installToyPlayer({player,rig,joints:H,head:hc,appearance:{hair:HAIR,accessory:PACK.slice(2)},look:gone=>heroLook({...heroStyle,...(gone.hair&&state.outfit==='normal'?{bald:true}:{}),...(gone.accessory&&state.outfit==='normal'?{bag:'none'}:{}),...(state.isEagle||(heroStyle.outfit==='eagle'&&state.outfit!=='swim')?{outfit:'eagle',hat:false}:state.outfit==='swim'?{outfit:'swim'}:{})})});
 
-export { toyHero, heroStyle, hc as headCenter, limbParts, H, HC, animateHero, becomeEagle, outlineU, part, player, rig, setOutfit, shadowBlob };
+export { toyHero, heroStyle, hc as headCenter, limbParts, H, HC, animateHero, becomeEagle, leaveEagle, outlineU, part, player, rig, setOutfit, shadowBlob };

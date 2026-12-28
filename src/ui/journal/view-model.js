@@ -96,7 +96,7 @@ function cultureView(c, lines, flags) {
  */
 export function buildJournal({ state, stories, buildings = [], achievements = [], texts = {}, touch = false, culture = null, track = 'culture', lines = [] }) {
   const flags = state.flags || new Set(), has = name => flags.has(name);
-  const festival = has(FESTIVAL), haveMap = !!state.haveMap, haveLetter = !!state.haveLetter, isEagle = !!state.isEagle;
+  const festival = has(FESTIVAL), haveMap = !!state.haveMap, haveLetter = !!state.haveLetter, isEagle = !!(state.hasEagle || state.isEagle);
   const total = stories.length, found = stories.filter(s => s.got).length;
   const memory = cultureView(culture, lines, flags), mainGoal = currentGoal({ haveMap, isEagle, festival, found, total, touch, calling: memory && !memory.accepted && !memory.paused });
   const goal = memory?.goal && (track !== 'main' || !mainGoal) ? memory.goal : mainGoal;

@@ -16,6 +16,7 @@ import { ToyActor, BODIES, KNEE } from './actor.js';
 import { ToyCreature } from './creature.js';
 import { absorb, absorbable, hideOnly } from './absorb.js';
 import { heroLook, stripLook, toyLook } from './looks.js';
+import { createHeroPrints } from './prints.js';
 
 const inGame = typeof document !== 'undefined' && typeof document.getElementById === 'function' && !!document.getElementById('stage');
 /** 只在遊戲頁面啟用；工作台與單元測試維持原本的模型 */
@@ -96,6 +97,7 @@ class Install {
     const off = k => { const l = this.appearance?.[k]; return !!l?.length && !cloned.has(k) && l.every(o => !o.visible); };
     let look = this.look({ hair: off('hair'), headwear: off('headwear'), accessory: !vest && off('accessory') }); if (vest) look = { ...look, parts: [...look.parts, this.body === 'player' ? 'extra.vestL' : 'extra.vest'], palette: { ...look.palette, VEST: vest } };   // 換裝的背心換成合身的鋪棉款
     if (glass) look = { ...look, parts: [...look.parts, 'glasses.' + glass[0]], palette: { ...look.palette, GLASS: glass[1] } };   // 活動服裝的眼鏡：公仔的眼睛位置比較低，換成對得上的鏡框
+    this.prints?.(look, !!vest);
     const key = sig + JSON.stringify(look); if (!force && key === this.sig) return; this.sig = key;
     this.toy.setLook(look); this.toy.setExtras(lod => absorb(extra, this.anchors, lod));
   }
@@ -159,14 +161,14 @@ export function installToySwimmer({ id, root, hide, cap, trunks, room = null }) 
 /** 主角。look 回傳目前造型：平常的衣服、泳裝、雄鷹 */
 export function installToyPlayer({ player, rig, joints: J, head, look, appearance }) {
   if (!TOY_ENABLED) return null;
-  const I = hero = new Install({ id: 'player', root: player, rig, joints: J, head, body: 'player', appearance, look: look || (() => heroLook()), often: 0.25 });
+  const I = hero = new Install({ id: 'player', root: player, rig, joints: J, head, body: 'player', appearance, look: look || (() => heroLook()), often: 0.25, prints: createHeroPrints(rig, head) });
   let smile = 0, wasLap = false;
   I.pose = dt => {
-    if (!state.grounded && state.vy > 1 && !state.isEagle) smile = 0.9; smile -= dt; I.toy.setFace(smile > 0 ? 'happy' : 'normal');   // 跳起來會笑
+    if (!state.grounded && state.vy > 1 && !state.isEagle) smile = 0.9; smile -= dt; I.toy.setFace(state.selfieFace || (smile > 0 ? 'happy' : 'normal'));   // 跳起來會笑；自拍時由自拍決定表情
     const lap = state.swimming && (I.speed > 0.4 || state.racing); if (lap) crawl(J, head, rig, state.time * 6); else if (wasLap) rig.rotation.y = 0; wasLap = lap;
     const fly = state.isEagle && !state.grounded, air = !state.grounded && !state.swimming;
     if (fly) { const up = state.vy > 0, f = Math.sin(state.time * (up ? 14 : 5)) * (up ? 0.62 : 0.14); J.shL.rotation.set(0.12, 0, -1.5 - f); J.shR.rotation.set(0.12, 0, 1.5 + f); J.hipL.rotation.x = 0.55; J.hipR.rotation.x = 0.42; rig.rotation.x = up ? 0.35 : 0.62; }
-    return { air: air && !fly, swim: !!state.swimming };
+    return { air: air && !fly, swim: !!state.swimming, arms: state.selfieArms || null };
   };
   I.after = () => { if (state.isEagle && !state.grounded) { const up = state.vy > 0, g = Math.cos(state.time * (up ? 14 : 5)) * (up ? 0.5 : 0.1); I.toy.b.foreL.rotation.set(0, 0, 0.12 - g); I.toy.b.foreR.rotation.set(0, 0, -0.12 + g); } };
   return add(I);

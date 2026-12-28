@@ -46,3 +46,6 @@
 #game-wardrobe-panel .wardrobe-grid{max-height:440px;overflow-y:auto;padding:2px 4px 2px 2px}
 }
 #game-wardrobe-panel .wardrobe-swatch{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--paper2,#f2e7d0);display:block}
+#game-wardrobe-panel .wardrobe-item.is-locked{background:#ece4d3}
+#game-wardrobe-panel .wardrobe-item.is-locked img{opacity:.5;filter:grayscale(.7)}
+#game-wardrobe-panel .wardrobe-lock{font-size:12px;font-weight:500;line-height:1.35;color:var(--ink2,#3b4470)}

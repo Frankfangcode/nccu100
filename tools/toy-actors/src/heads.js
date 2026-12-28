@@ -95,3 +95,18 @@ export const HEADS = {
   bald: () => [skull()],
   eagle: eagleHead,
 };
+
+/* ---------- 棒球帽與學士帽 ---------- */
+const capLine = z => 0.2 - 0.17 * sstep(0.2, -0.5, z);
+export const nCrown = (x, y, z) => { let d = ell(x, y - 0.1, z + 0.005, 0.65, 0.565, 0.635); d = smin(d, ov(x, y, z, [0, 0.36, 0.3], [0.44, 0.3, 0.33]), 0.12); return smax(d, capLine(z) - y, 0.025); };
+const nVisor = (x, y, z) => { const c = y - 0.225 + 0.42 * x * x + 0.16 * Math.max(0, z - 0.5), r = Math.hypot(x / 0.47, (z - 0.42) / 0.56); return smax(smax((r - 1) * 0.45, 0.44 - z, 0.03), Math.abs(c) - 0.019, 0.016); };
+const seam = a => { const P = []; for (let i = 0; i <= 26; i++) { const t = i / 26 * 1.34, d = [Math.sin(t) * Math.sin(a), Math.cos(t), Math.sin(t) * Math.cos(a)]; let k = 0.3; for (let j = 0; j < 60; j++) k -= 0.8 * nCrown(d[0] * k, 0.1 + d[1] * k, d[2] * k); if (0.1 + d[1] * k < capLine(d[2] * k) + 0.02) break; P.push([d[0] * k, 0.1 + d[1] * k, d[2] * k]); } return tube(P, 0.0075, { sides: 6 }); };
+HEADS.ncap = () => [...press([skull(), ...hatHair()], 0.32, 0.8), { m: meshify(nCrown, [-0.74, 0.74, 0, 0.76, -0.72, 0.74], 0.026), slot: 'CAP', kind: 'twill', tri: [1400, 380] }, { m: meshify(nVisor, [-0.56, 0.56, 0, 0.34, 0.36, 1.04], 0.017), slot: 'CAP', kind: 'twill', tint: () => [0.9, 0.9, 0.9], tri: [700, 200] }, { m: join([Math.PI / 6 * 1.2, Math.PI / 2, Math.PI * 0.8, -Math.PI / 6 * 1.2, -Math.PI / 2, -Math.PI * 0.8].map(seam)), slot: 'CAP', tint: () => [0.78, 0.78, 0.78], tri: [700, 0] }, { m: meshify((x, y, z) => ov(x, y, z, [0, 0.672, 0], [0.05, 0.026, 0.05]), [-0.08, 0.08, 0.62, 0.72, -0.08, 0.08], 0.012), slot: 'CAP', tint: () => [0.8, 0.8, 0.8], tri: [90, 30] }];
+const TB = 0.61, tilt = z => TB + 0.1 * z;
+HEADS.gcap = () => {
+  const band = (x, y, z) => { let d = ell(x, y - 0.03, z + 0.02 * sstep(0, -0.4, z), 0.652, 0.66, 0.655); d = smax(d, y - tilt(z), 0.02); return smax(d, 0.24 - 0.2 * sstep(0.2, -0.5, z) - y, 0.025); };
+  const board = (x, y, z) => { const c = Math.SQRT1_2, u = (x + z) * c, v = (x - z) * c; return smax(smax(Math.abs(u) - 0.63, Math.abs(v) - 0.63, 0.03), Math.abs(y - tilt(z)) - 0.022, 0.014); };
+  const e = [0.5, tilt(0.36) + 0.03, 0.36], cord = tube(smooth([[0, TB + 0.045, 0], [0.24, TB + 0.05, 0.18], e, [0.545, e[1] - 0.05, 0.395], [0.55, e[1] - 0.2, 0.4]], 26), 0.0115, { sides: 8 });
+  const tas = join(Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283, r = i ? 0.026 : 0; return tube([[0.55 + r * 0.6 * Math.sin(a), e[1] - 0.2, 0.4 + r * 0.6 * Math.cos(a)], [0.55 + r * Math.sin(a), e[1] - 0.29, 0.4 + r * Math.cos(a)], [0.55 + r * 1.25 * Math.sin(a), e[1] - 0.4, 0.4 + r * 1.25 * Math.cos(a)]], 0.0125, { sides: 6 }); })), knot = meshify((x, y, z) => ov(x, y, z, [0.55, e[1] - 0.2, 0.4], [0.03, 0.034, 0.03]), [0.5, 0.6, e[1] - 0.25, e[1] - 0.15, 0.35, 0.45], 0.01);
+  return [...press([skull(), ...hatHair()], 0.32, 0.8), { m: meshify(band, [-0.72, 0.72, 0.02, 0.76, -0.7, 0.7], 0.026), slot: 'CAP', kind: 'twill', tri: [900, 260] }, { m: meshify(board, [-0.95, 0.95, 0.46, 0.78, -0.95, 0.95], 0.02), slot: 'CAP', kind: 'twill', tri: [600, 160] }, { m: meshify((x, y, z) => ov(x, y, z, [0, TB + 0.035, 0], [0.045, 0.026, 0.045]), [-0.07, 0.07, 0.6, 0.72, -0.07, 0.07], 0.012), slot: 'BAG', tri: [90, 30] }, { m: join([cord, tas, knot]), slot: 'BAG', tri: [900, 260] }];
+};

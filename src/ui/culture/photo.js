@@ -72,11 +72,11 @@ function paper(w, h) {
 function cleanUp() { rough?.dispose(); print?.dispose(); if (pbo) renderer.getContext().deleteBuffer(pbo); rough = print = pbo = null; }
 
 /** 畫一次，前後的狀態一樣 */
-function expose(scene, camera, tone, clear = false) {
+function expose(scene, camera, tone, clear = false, weather = false) {
   const names = scene.children.flatMap(o => o.children.filter(c => c.isSprite && c.visible)), glass = renderer.getClearAlpha();   // 頭上的名牌和對話泡泡不要拍進去
   const map = renderer.shadowMap, was = [renderer.getRenderTarget(), renderer.getActiveCubeFace(), renderer.getActiveMipmapLevel()], turn = map.needsUpdate, gloom = skyU.gloom.value;
   try {
-    names.forEach(o => { o.visible = false; }); if (clear) renderer.setClearAlpha(0); skyU.gloom.value = 0; map.needsUpdate = true; renderer.setRenderTarget(rough); renderer.render(scene, camera);
+    names.forEach(o => { o.visible = false; }); if (clear) renderer.setClearAlpha(0); if (!weather) skyU.gloom.value = 0; map.needsUpdate = true; renderer.setRenderTarget(rough); renderer.render(scene, camera);
     grade.uniforms.t.value = rough.texture; grade.uniforms.old.value = tone === 'old' ? 1 : 0; grade.uniforms.cut.value = clear ? 1 : 0; quad.material = grade; renderer.setRenderTarget(print); renderer.render(wall, eye);
   } finally { map.needsUpdate = turn; skyU.gloom.value = gloom; names.forEach(o => { o.visible = true; }); renderer.setClearAlpha(glass); renderer.setRenderTarget(...was); }
 }
@@ -92,7 +92,7 @@ async function collect(w, h) {
   }
   return new ImageData(bytes, w, h);
 }
-const sizeOf = (w, h) => printSize(w, h, LONG);
+const sizeOf = (w, h, long = LONG) => printSize(w, h, long);
 const put = (canvas, image) => { canvas.width = image.width; canvas.height = image.height; canvas.getContext('2d').putImageData(image, 0, 0); return canvas; };
 
 /* ---------- 場景 ---------- */
@@ -173,10 +173,10 @@ export function photo(ref, { label = '', w = 4, h = 3, tone = '', clear = false,
 export async function photoUrl(ref, { w = 480, h = 360, tone = '', clear = false, wanted: ask } = {}) {
   const sheet = currentSheet(); return (await develop(ref, w, h, tone, clear, ask || (() => !sheet || sheet.live))).url;
 }
-/** 直接拍一個已經在記憶體裡的場景。回傳 canvas；拍不出來就丟例外 */
-export async function shoot(scene, camera, { w = 4, h = 3, tone = '' } = {}) {
+/** long 長邊幾個像素；weather 照現在的天氣拍（自拍用）。直接拍一個已經在記憶體裡的場景。回傳 canvas；拍不出來就丟例外 */
+export async function shoot(scene, camera, { w = 4, h = 3, tone = '', long, weather = false } = {}) {
   while (busy) await frame(); busy = true; clearTimeout(idle);
-  try { const [W, H] = sizeOf(w, h); paper(W, H); expose(scene, camera, tone); return put(document.createElement('canvas'), await collect(W, H)); }
+  try { const [W, H] = sizeOf(w, h, long); paper(W, H); expose(scene, camera, tone, false, weather); return put(document.createElement('canvas'), await collect(W, H)); }
   finally { busy = false; if (queue.length) work(); else idle = setTimeout(() => { if (!busy) { closePlace(); cleanUp(); } }, 1500); }
 }
 /** 測試和量測用：現在佔了什麼 */

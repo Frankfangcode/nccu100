@@ -370,7 +370,7 @@ setInterval(refreshWay, 100);   // 跑步 0.25 秒就走 2 公尺，更新太慢
 /** 每秒看兩次，不放進每一幀的更新。會影響畫面的進度都沒變就立刻回來；有變才重算，算出來真的不同才改畫面 */
 function refreshGoal() {
   if (!state.started) return;
-  const culture = cultureProgress(), next = `${state.flags.size} ${state.flags.has('bz26_active')} ${state.found} ${!!state.haveMap} ${!!state.haveLetter} ${!!state.isEagle} ${track}`;
+  const culture = cultureProgress(), next = `${state.flags.size} ${state.flags.has('bz26_active')} ${state.found} ${!!state.haveMap} ${!!state.haveLetter} ${!!state.hasEagle} ${track}`;
   if (next === stamp && culture === seenCulture) return;
   stamp = next; seenCulture = culture;
   // 這次遊玩剛接下的任務線，自動變成追蹤中

@@ -103,7 +103,7 @@ onDismiss(render);
 
 // 沿用遊戲的本機自存。只在完成新進度或五分鐘到期時才比對存檔，離開頁面不開視窗。
 const progress = () => [state.found, state.haveMap, state.haveBadge, state.haveLetter, state.dogTalked,
-  state.isEagle, wenzCaught(), ...state.flags].join('/');
+  state.hasEagle, wenzCaught(), ...state.flags].join('/');
 let earlier = progress(), lastCheck = Date.now(), startedAt, reminded = false, failed = false;
 go.addEventListener('click', () => {
   earlier = progress();
