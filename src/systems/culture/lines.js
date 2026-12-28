@@ -2,7 +2,7 @@
  * 任務線：主線和每一條支線各自一包，用到才下載。
  *
  * 一條線一個資料夾 lines/<代號>/：
- *   meta.json   跟主程式一起下載，所以只放幾個字：代號、排序、名稱、手帳上的傳聞、從哪裡開始、旗標的開頭
+ *   meta.json   跟主程式一起下載，所以只放幾個字：代號、排序、名稱、手帳上的傳聞、從哪裡開始、旗標的開頭；also 是起點以外、走近也要載的地方
  *   index.js    其他全部（台詞、人物、地點、玩法、道具、以前的場景），見 README.md
  *
  * 什麼時候下載：主線一開始就載；支線要玩家走到起點附近、已經開始過，或在手帳按「去看看」。
@@ -37,7 +37,8 @@ export function wantLines({ flags, room, x, z, near = true }, install) {
   if (flags.size !== size) { size = flags.size; for (const f of flags) if (f.startsWith('culture_')) for (const line of LINES) if (f.startsWith(line.prefix)) begun.add(line.id); }
   for (const line of LINES) {
     if (jobs.has(line.id) || performance.now() < (waits.get(line.id)?.until || 0)) continue;
-    const s = line.start, close = near && s && (s.room || null) === room && Math.hypot(s.x - x, s.z - z) < NEAR;
+    // also：起點以外，走近也要載的地方 [房間, x, z]（先遇到支線裡的東西，也能從那裡知道有這件事）
+    const s = line.start, by = (r, a, b) => (r || null) === room && Math.hypot(a - x, b - z) < NEAR, close = near && s && (by(s.room, s.x, s.z) || line.also?.some(p => by(...p)));
     if (line.main || close || begun.has(line.id)) loadLine(line.id, install);
   }
 }

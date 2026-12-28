@@ -47,6 +47,8 @@
   - 每一樣：`id`、`place`、`label`、`lines`，可以加 `activity`（找到時玩一下）、`after`（之後說的話）。
   - 不寫步驟的 `place`：直接帶路到最近的一樣；寫 `"order": true` 就照 `items` 的順序帶，玩家先做後面的也算數。寫了：只帶到那一帶，目標卡說「就在這附近，找找看」，地上不標位置，要自己找。那一帶的 `r` 可以大到 20。
 - `map`：拿百年秘寶地圖，只有主線用。
+- `find` 可以寫 `plus`：前面的步驟已經算了幾個，目標卡和提示的數字接著算（六位同學，第一位在前一步拍，這一步就從 `1／6` 開始）。
+- `achieve`：做完這一步拿到的成就，寫 `src/content/achievements.json` 的代號。
 - `doneIf`：原本遊戲裡做過就直接算數。`{ "flag": "gymWon" }`、`{ "flags": ["a", "b", "c"], "count": 2 }`、`{ "story": "水晶 id" }`（只有接任務之前撿過的才算）。下一步要有 `skipLines` 或 `skipIntro`，不能說「你剛剛做得好」。
 
 沒有人物的地點，可以在 `places` 那一筆寫 `"look": [相機 x,y,z, 看向 x,y,z]`：說話時鏡頭看著那樣東西，講完還回去。步驟（或 find 的某一樣）自己也可以寫 `look`，有沒有人物都照那個拍。步驟再寫 `"outroLook"`，只換結尾那一段的鏡頭。東西放在畫面上半部，下面是對話框；直式手機會自動退後三成多。
@@ -73,6 +75,8 @@ export const props = [{ id: 'life-box', place: 'life-box', face: 0, solid: [0.5,
 - 某一個道具出錯，只少那一個，主控台會有 `[culture] 道具`。
 
 ### 額外的小事 `extras`
+
+寫 `lead: true` 的，說完會帶路去這一章開始的地方。搭配 `meta.json` 的 `also`（起點以外、走近也要下載的地方，`[房間, x, z]`），玩家先遇到支線裡的東西也找得到起點。
 
 不是必要步驟，說完就收起來：`{ "id", "flag", "chapter", "place", "label", "lines", "needs": ["旗標"], "unless": ["旗標"] }`。
 

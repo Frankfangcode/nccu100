@@ -1,0 +1,52 @@
+/* 動物同學的學生證與名冊。字的大小跟著卡片寬度走（cqw），大張小張長得一樣 */
+.sc{display:block;width:100%;aspect-ratio:1.586;padding:0;border:0;background:none;color:#1c1e2e;font-family:var(--sans,"Noto Sans TC",sans-serif);container-type:inline-size;perspective:1400px;cursor:pointer;text-align:left}
+.sc *{box-sizing:border-box}
+.sc-in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.25,.4,1)}
+.sc.flip .sc-in{transform:rotateY(180deg)}
+.sc-face{position:absolute;inset:0;display:block;overflow:hidden;border-radius:3.6cqw;background:linear-gradient(150deg,#fbfbfa,#ebedef 70%,#e2e5e9);border:.5cqw solid #2a2c4a;box-shadow:0 1.2cqw 0 rgba(42,44,74,.28);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sc-back{transform:rotateY(180deg)}
+.sc svg{display:block;width:100%;height:100%}
+.sc small,.sc b,.sc i,.sc span{font-style:normal}
+.sc-hills{position:absolute;left:29%;right:16%;bottom:19%;height:35%}
+.sc-head{position:absolute;left:5cqw;top:2.8cqw;padding-left:1.4cqw;border-left:.35cqw solid #8a8f9c}
+.sc-tiny{display:block;width:19cqw;height:1.8cqw}
+.sc-head b{display:block;margin-top:.3cqw;font-size:3.45cqw;font-weight:700;line-height:1.2;color:#565c6c}
+.sc-photo{display:block;overflow:hidden;background:#dfe2e8}
+.sc-photo img,.sc-photo svg{display:block;width:100%;height:100%;object-fit:cover}
+.sc-front .sc-photo{position:absolute;left:5cqw;top:10cqw;width:20.3cqw;height:26cqw;border-radius:.8cqw}
+.sc-words{position:absolute;left:5cqw;top:36.6cqw;width:44cqw;display:grid;line-height:1.19}
+.sc-words b{font-size:4.9cqw;font-weight:900;letter-spacing:.03em;margin-bottom:.4cqw}
+.sc-words small{white-space:nowrap;font-size:3.45cqw;font-weight:900;color:#545775}
+.sc-words i{font-size:3.45cqw;font-weight:700;margin-bottom:.4cqw}
+.sc-school{position:absolute;right:7.2cqw;top:4cqw;width:19.4cqw;height:35cqw}
+.sc-en{position:absolute;right:3cqw;top:5cqw;width:2.1cqw;height:37cqw}
+.sc-state{position:absolute;left:28.4cqw;top:10.6cqw;padding:.7cqw 1.8cqw;border:.4cqw solid #c23b2e;border-radius:1.2cqw;color:#c23b2e;font-size:3.5cqw;font-weight:900;line-height:1.3;transform:rotate(-5deg)}
+.sc-code{position:absolute;left:49cqw;bottom:7cqw;width:32cqw;height:5.4cqw}
+.sc-game{position:absolute;right:3.6cqw;bottom:1.6cqw;font-size:3.45cqw;font-weight:700;line-height:1.2;color:#686e7e}
+.sc-backtop{position:absolute;left:5.4cqw;top:4cqw;right:5.4cqw;display:flex;align-items:baseline;gap:2cqw;padding-bottom:1.4cqw;border-bottom:.5cqw solid #1f3c8f}
+.sc-backtop b{font-size:5.6cqw;font-weight:900}
+.sc-backtop small{font-size:3.5cqw;font-weight:700;color:#545775}
+.sc-list{position:absolute;left:5.4cqw;right:5.4cqw;top:15.4cqw;display:grid;gap:2.3cqw}
+.sc-row{display:grid;grid-template-columns:16.5cqw 1fr;gap:2cqw;align-items:start;font-size:3.95cqw;line-height:1.36}
+.sc-row b{font-weight:900;color:#1f3c8f}
+.sc-row i{font-weight:700}
+.sc-row i span{display:inline-block}
+.sc-back .sc-code{left:auto;right:5cqw;bottom:2.4cqw;width:26cqw;height:4.4cqw;opacity:.16}
+.sc:focus-visible{outline:3px solid #59a8ff;outline-offset:4px;border-radius:14px}
+
+.rb{background:#fffdf6;border:2px solid var(--j-ink,#2a2c4a);border-radius:14px;overflow:hidden;color:var(--j-ink,#2a2c4a)}
+.rb-head{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:#1f3c8f;color:#fff;font-weight:900;font-size:16px;letter-spacing:.1em}
+.rb-head span{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rb-row{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;min-height:66px;padding:6px 10px;border:0;border-top:1px dashed #cfc7b4;background:none;color:inherit;font-family:inherit;text-align:left}
+.rb-row:nth-child(odd){border-right:1px dashed #cfc7b4}
+button.rb-row{cursor:pointer}
+.rb-row .sc-photo{width:42px;height:54px;border-radius:4px;border:1.5px solid var(--j-ink,#2a2c4a)}
+.rb-words b{display:block;font-size:15px;font-weight:900;line-height:1.35}
+.rb-words small{display:block;font-size:13px;font-weight:700;line-height:1.4;color:var(--j-soft,#545775)}
+.rb-seal{position:absolute;right:8px;top:7px;padding:0 6px;border:2px solid #c23b2e;border-radius:6px;color:#c23b2e;font-size:12px;font-weight:900;font-style:normal;line-height:18px;transform:rotate(-8deg);background:rgba(255,253,246,.9)}
+.rb-row.fresh{background:#fff1c4}
+.rb-row.fresh .rb-seal{animation:rbSeal .45s .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rbSeal{from{transform:rotate(-24deg) scale(2.4);opacity:0}}
+@media (max-width:520px){.rb-list{grid-template-columns:minmax(0,1fr)}.rb-row{min-height:60px}.rb-row:nth-child(odd){border-right:0}}
+@media (prefers-reduced-motion:reduce){.sc-in{transition:none}.rb-row.fresh .rb-seal{animation:none}}

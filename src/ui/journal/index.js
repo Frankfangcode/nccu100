@@ -86,7 +86,9 @@ storyText.setAttribute('aria-live', 'polite'); storyCard.append(storyGrid, story
 const emptyItems = el('p', 'j-note', '還沒有道具。拜訪校園裡的人，會慢慢收集到。');
 const atlasCard = section('百年圖鑑'), atlasGrid = el('div', 'j-atlas'), atlasText = el('div', 'j-atlas-text'); atlasText.setAttribute('aria-live', 'polite'); atlasCard.append(atlasGrid, atlasText);
 const achievementCard = section('成就'), achievementList = el('div', 'j-list'); achievementCard.append(achievementList);
-pages.collection.append(storyCard, atlasCard, slot('items', '道具與徽章'), slot('festival', '包種茶節'), achievementCard);
+// 支線《政大的動物學生大盤點》的學生證：接了任務才出現，翻到這一頁才下載
+const rollCard = section('動物學生證'), rollHost = el('div', 'j-roll'); rollCard.append(rollHost);
+pages.collection.append(storyCard, atlasCard, rollCard, slot('items', '道具與徽章'), slot('festival', '包種茶節'), achievementCard);
 slotCards.items.append(emptyItems);
 pages.wardrobe.append(slot('wardrobe', '我的造型'));
 slotCards.wardrobe.append(el('p', 'j-note', '換上喜歡的配件。造型存在這台裝置，跟遊戲進度分開。'));
@@ -245,6 +247,10 @@ function showCard(card) {
     const a = el('a', 'j-source', `來源：${[s.publisher, s.title].filter(Boolean).join('．')}`); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; atlasText.append(a);
   }
 }
+function renderRoll() {
+  rollCard.hidden = !state.flags.has('culture_rollcall_asked'); if (rollCard.hidden) return;
+  import('../../systems/culture/lines/rollcall/journal.js').then(m => { rollCard.querySelector('h3').textContent = `動物學生證　${m.drawRoll(rollHost, state.flags)}`; }, error => { console.warn('[journal] 動物學生證', error); rollHost.replaceChildren(el('p', 'j-note', '學生證沒有下載成功。檢查網路，再打開一次。')); });
+}
 function renderAtlas(c) {
   atlasCard.hidden = !c; if (!c) return;
   const sum = key => c.atlas.reduce((n, g) => n + g[key], 0); atlasCard.querySelector('h3').textContent = `百年圖鑑　${sum('found')}／${sum('total')}`;
@@ -264,7 +270,7 @@ function renderCollection(j) {
   storyCard.querySelector('h3').textContent = `校園故事　${j.main.found}／${j.main.total}`;
   storyText.replaceChildren(el('p', 'j-note', j.main.found ? '點已收集的故事，可以重看內容。' : '發光的水晶藏著校園故事，走近就能收集。'));
   storyGrid.replaceChildren(...j.stories.map(s => storyStamp(s, () => { storyText.replaceChildren(el('h4', '', s.title), ...s.lines.map(l => el('p', '', l))); })));
-  renderAtlas(j.culture);
+  renderAtlas(j.culture); renderRoll();
   achievementCard.hidden = !j.achievements.length;
   achievementList.replaceChildren(...j.achievements.map(a => { const r = row(`${a.icon} ${a.title}`, a.desc, '已獲得', true); r.classList.remove('done'); return r; }));
 }

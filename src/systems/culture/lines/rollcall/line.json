@@ -1,0 +1,482 @@
+{
+  "chapters": [
+    {
+      "id": "rollcall",
+      "side": true,
+      "size": "small",
+      "kicker": "支線",
+      "title": "政大的動物學生大盤點",
+      "requires": [],
+      "summary": "名冊上有六位同學，一直沒有交照片。你拿著手機，把他們一位一位找回來。",
+      "steps": [
+        {
+          "id": "asked",
+          "flag": "culture_rollcall_asked",
+          "part": "點名",
+          "kind": "talk",
+          "place": "roll-lawn",
+          "goal": "看看誰在點名",
+          "hint": "教育學院前面的草地",
+          "label": "交談",
+          "look": [-168.9, 1.8, -69.2, -167.35, 0.86, -76],
+          "outroLook": [-167.75, 1.05, -72.55, -168.35, 0.62, -75.75],
+          "lines": [
+            "同學？同學，你有在聽嗎？",
+            "（那隻鳥一動也不動。）",
+            "唉。啊，你好！我是註冊組的工讀生，小冊。",
+            "名冊上有六位同學，一直沒有交照片。",
+            "我在這裡點名點了四十分鐘，沒有人喊「有」。",
+            "你有手機吧？可以幫我拍六張證件照嗎？"
+          ],
+          "choices": {
+            "options": [
+              "好，我來拍",
+              "等一下再說"
+            ],
+            "accept": 0,
+            "decline": [
+              "沒關係，那我再點一次名。",
+              "黑冠麻鷺同學？……黑冠麻鷺同學？"
+            ]
+          },
+          "after": [
+            "（那隻鳥慢慢轉過頭，看著你們。）",
+            "哇啊！牠有在聽！",
+            "快，就從牠開始。慢慢來，不要嚇到同學。"
+          ]
+        },
+        {
+          "id": "heron",
+          "flag": "culture_rollcall_heron",
+          "part": "點名",
+          "kind": "activity",
+          "activity": "roll-heron",
+          "place": "roll-lawn",
+          "label": "拍證件照",
+          "goal": "幫黑冠麻鷺拍證件照",
+          "hint": "牠就站在小冊旁邊",
+          "look": [-168.9, 1.8, -69.2, -167.35, 0.86, -76],
+          "intro": [
+            "對準，等牠看鏡頭，再按快門。",
+            "拍壞了沒關係，重拍不用錢。"
+          ],
+          "outro": [
+            "第一張！照片是正的，我好感動。",
+            "其他五位不在這裡。名冊上有寫他們常在哪裡出沒。",
+            "先拍誰都可以。六位到齊，我們就拍大合照！"
+          ]
+        },
+        {
+          "id": "five",
+          "flag": "culture_rollcall_five",
+          "part": "找同學",
+          "kind": "find",
+          "need": 5,
+          "plus": 1,
+          "found": "完成註冊",
+          "label": "拍證件照",
+          "goal": "補拍動物證件照",
+          "hint": "先拍誰都可以，線索在手帳的收藏頁",
+          "items": [
+            {
+              "id": "mongoose",
+              "place": "roll-creek",
+              "activity": "roll-mongoose",
+              "label": "拍證件照",
+              "speaker": "溪邊",
+              "lines": [
+                "（對岸的草動了一下。一條尾巴，兩條尾巴，三條尾巴。）"
+              ]
+            },
+            {
+              "id": "frog",
+              "place": "roll-lake",
+              "activity": "roll-frog",
+              "label": "拍證件照",
+              "speaker": "醉夢湖邊",
+              "lines": [
+                "（呱……　聲音很近，就在水邊的石頭上。）"
+              ]
+            },
+            {
+              "id": "eagle",
+              "place": "roll-lamp",
+              "activity": "roll-eagle",
+              "label": "拍證件照",
+              "speaker": "藝文中心前",
+              "lines": [
+                "（影子從地上滑過去，停在路燈上。）"
+              ]
+            },
+            {
+              "id": "muntjac",
+              "place": "roll-meadow",
+              "activity": "roll-muntjac",
+              "label": "拍證件照",
+              "speaker": "大草坪",
+              "lines": [
+                "（樹林邊有沙沙的聲音。你站著不動，等天色暗下來。）"
+              ]
+            },
+            {
+              "id": "magpie",
+              "place": "roll-path",
+              "activity": "roll-magpie",
+              "label": "拍證件照",
+              "speaker": "湖濱步道",
+              "lines": [
+                "（一隻、兩隻、三隻，藍色的尾巴排成一排。）"
+              ]
+            }
+          ],
+          "after": [
+            "（六張證件照都有了。回教育學院，找小冊交差。）"
+          ],
+          "remind": [
+            "名冊上寫了他們常在哪裡，翻開手帳的收藏頁就看得到。",
+            "溪對岸、湖邊、藝文中心、大草坪，還有達賢。"
+          ]
+        },
+        {
+          "id": "class",
+          "flag": "culture_rollcall_class",
+          "part": "大合照",
+          "kind": "activity",
+          "activity": "roll-class",
+          "place": "roll-class",
+          "label": "拍大合照",
+          "closing": true,
+          "achieve": "rollcall",
+          "goal": "回教育學院，拍大合照",
+          "hint": "大家都在草地上等你",
+          "look": [-169.2, 2.4, -66, -166.6, 0.95, -75.5],
+          "intro": [
+            "有！有！有！六位都到了！",
+            "我第一次點名，全部的人都在。",
+            "拍完大合照，這本名冊就齊了。",
+            "你也要站進去。你是第七位。"
+          ],
+          "outro": [
+            "拍得真好。只有一位看錯邊。",
+            "（黑冠麻鷺還在看草地。）",
+            "對了，我剛剛才發現一件事。",
+            "他們的學籍寫的不是「新生」，是「復學」。"
+          ]
+        }
+      ],
+      "closing": {
+        "stamp": "全員到齊",
+        "facts": [
+          "2023 年夏天，指南溪整治施工的時候，有人在溪邊看到食蟹獴一家三口，工程先停了下來。",
+          "台北樹蛙在 1978 年由台大的梁潤生和王慶讓命名，是第一種由台灣學者自己命名的青蛙。",
+          "臺灣藍鵲的哥哥姊姊會留在巢邊，幫忙找巢材、餵弟弟妹妹。",
+          "山羌的叫聲像狗叫，受驚的時候會露出尾巴底下的白色。",
+          "大冠鷲主要吃蛇。肚子上的白點很像梅花鹿，所以台語也叫牠鹿紋。",
+          "木柵的茶園荒廢以後長回樹林，有些動物也跟著回來了。"
+        ],
+        "fiction": "小冊、名冊、系所、學號、學生證和動物說的話都是遊戲編的。為了好拍，動物也畫得比本尊大。拍照的位置是遊戲安排的，不是觀察紀錄。",
+        "sources": [
+          {
+            "title": "食蟹獴一家三口現身指南溪",
+            "publisher": "1111 人力銀行新聞",
+            "url": "https://www.1111.com.tw/news/jobns/152390"
+          },
+          {
+            "title": "台北樹蛙",
+            "publisher": "台大動物博物館",
+            "url": "https://webpageprodvm.ntu.edu.tw/museumzoology/cl.aspx?n=66303"
+          },
+          {
+            "title": "臺灣藍鵲",
+            "publisher": "臺北市政府",
+            "url": "https://www-ws.gov.taipei/001/Upload/581/relfile/27790/8188221/8dc80088-8c77-4de9-9086-a84ff465005f.pdf"
+          },
+          {
+            "title": "黑冠麻鷺在都會常見",
+            "publisher": "公視新聞網",
+            "url": "https://news.pts.org.tw/article/507373"
+          }
+        ]
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "culture-roll-ce",
+      "name": "小冊",
+      "title": "註冊組工讀生．小冊",
+      "tag": "小冊．工讀生",
+      "place": "roll-lawn",
+      "chapters": [
+        "rollcall"
+      ],
+      "look": {
+        "top": "#F2C14E",
+        "pants": "#43506F",
+        "hair": "#4A3228",
+        "hairStyle": "long",
+        "flyer": true,
+        "bag": "#4E8C7A"
+      },
+      "shout": [
+        "同學？你有在聽嗎？",
+        "黑冠麻鷺，有沒有來？"
+      ],
+      "idle": [
+        [
+          "我再點一次。……好，還是沒有人。",
+          "（那隻鳥眨了一下眼睛。）"
+        ],
+        [
+          "站著不動算有到，還是沒到？",
+          "規定裡面沒有寫。"
+        ]
+      ],
+      "doneIdle": [
+        [
+          "名冊收好了。六位，一位都沒少。"
+        ],
+        [
+          "達賢的鴨子也來問過。",
+          "鴨子早就註冊了，不用再拍。"
+        ]
+      ]
+    },
+    {
+      "id": "culture-roll-ce-class",
+      "name": "小冊",
+      "title": "註冊組工讀生．小冊",
+      "tag": "小冊．大合照",
+      "place": "roll-class",
+      "chapters": [
+        "rollcall"
+      ],
+      "look": {
+        "like": "culture-roll-ce",
+        "top": "#F2C14E",
+        "pants": "#43506F",
+        "hair": "#4A3228",
+        "hairStyle": "long",
+        "flyer": true,
+        "bag": "#4E8C7A"
+      },
+      "shout": [
+        "看這邊！",
+        "不要動，我還在對焦。"
+      ],
+      "idle": [
+        [
+          "大家都到了，就差你。"
+        ]
+      ],
+      "doneIdle": [
+        [
+          "名冊收好了。六位，一位都沒少。"
+        ]
+      ]
+    }
+  ],
+  "places": {
+    "roll-lawn": {
+      "room": null,
+      "x": -166.55,
+      "y": 0,
+      "z": -76,
+      "r": 3.6,
+      "face": -0.5,
+      "name": "教育學院前的草地"
+    },
+    "roll-creek": {
+      "room": null,
+      "x": -168.5,
+      "y": 0,
+      "z": -129.6,
+      "r": 5,
+      "name": "教育學院後面的溪邊",
+      "look": [-168.6, 2.1, -130.2, -170.6, 0.7, -142]
+    },
+    "roll-lake": {
+      "room": "uphill-teaching",
+      "x": -86.4,
+      "y": 18.5,
+      "z": -0.4,
+      "r": 4.5,
+      "name": "百年樓後面的醉夢湖",
+      "look": [-86.6, 20.35, -0.1, -83.2, 18.95, -4.3]
+    },
+    "roll-lamp": {
+      "room": "uphill-teaching",
+      "x": 21,
+      "y": 20.6,
+      "z": -11.5,
+      "r": 6,
+      "name": "藝文中心前的路燈",
+      "look": [18.6, 22.1, -8.6, 24.6, 25.6, -15.9]
+    },
+    "roll-meadow": {
+      "room": "uphill-campus",
+      "x": 13,
+      "y": 12,
+      "z": 41,
+      "r": 5,
+      "name": "大草坪",
+      "look": [14.6, 13.5, 38.6, 9.8, 12.6, 48.4]
+    },
+    "roll-path": {
+      "room": "dah-hsian",
+      "x": 25.5,
+      "y": 0,
+      "z": -58,
+      "r": 5.5,
+      "name": "達賢的湖濱步道",
+      "look": [27, 1.9, -54.6, 30.4, 1.25, -60.6]
+    },
+    "roll-class": {
+      "room": null,
+      "x": -165.8,
+      "y": 0,
+      "z": -71,
+      "r": 3.6,
+      "face": 3.0,
+      "name": "教育學院前的草地"
+    }
+  },
+  "routes": {},
+  "cards": [],
+  "extras": [
+    {
+      "id": "roll-met-creek",
+      "flag": "culture_rollcall_met",
+      "place": "roll-creek",
+      "chapter": "rollcall",
+      "lead": true,
+      "unless": [
+        "culture_rollcall_asked"
+      ],
+      "label": "看一看",
+      "speaker": "溪邊的公告",
+      "lines": [
+        "（對岸有三條尾巴，一下子又躲起來了。）",
+        "（旁邊貼著一張紙：「動物同學請回教育學院補交照片。」）"
+      ]
+    },
+    {
+      "id": "roll-met-lake",
+      "flag": "culture_rollcall_met",
+      "place": "roll-lake",
+      "chapter": "rollcall",
+      "lead": true,
+      "unless": [
+        "culture_rollcall_asked"
+      ],
+      "label": "看一看",
+      "speaker": "湖邊的公告",
+      "lines": [
+        "（石頭上坐著一隻好大的青蛙，看了你一眼。）",
+        "（旁邊貼著一張紙：「動物同學請回教育學院補交照片。」）"
+      ]
+    },
+    {
+      "id": "roll-met-lamp",
+      "flag": "culture_rollcall_met",
+      "place": "roll-lamp",
+      "chapter": "rollcall",
+      "lead": true,
+      "unless": [
+        "culture_rollcall_asked"
+      ],
+      "label": "看一看",
+      "speaker": "路燈下的公告",
+      "lines": [
+        "（一隻老鷹在上面繞圈圈，沒有要上課的意思。）",
+        "（路燈上貼著一張紙：「動物同學請回教育學院補交照片。」）"
+      ]
+    },
+    {
+      "id": "roll-met-meadow",
+      "flag": "culture_rollcall_met",
+      "place": "roll-meadow",
+      "chapter": "rollcall",
+      "lead": true,
+      "unless": [
+        "culture_rollcall_asked"
+      ],
+      "label": "看一看",
+      "speaker": "大草坪的公告",
+      "lines": [
+        "（樹林邊有沙沙的聲音，停下來就沒有了。）",
+        "（草地上插著一張紙：「動物同學請回教育學院補交照片。」）"
+      ]
+    },
+    {
+      "id": "roll-met-path",
+      "flag": "culture_rollcall_met",
+      "place": "roll-path",
+      "chapter": "rollcall",
+      "lead": true,
+      "unless": [
+        "culture_rollcall_asked"
+      ],
+      "label": "看一看",
+      "speaker": "步道邊的公告",
+      "lines": [
+        "（三隻藍色的鳥排成一排，正在互相點名。）",
+        "（欄杆上貼著一張紙：「動物同學請回教育學院補交照片。」）"
+      ]
+    }
+  ],
+  "activities": {
+    "roll-heron": {
+      "type": "roll-photo",
+      "title": "證件照",
+      "who": "heron",
+      "wait": "等牠看鏡頭",
+      "now": "牠在看你！",
+      "bad": "牠剛好轉頭。再一張。"
+    },
+    "roll-mongoose": {
+      "type": "roll-photo",
+      "title": "證件照",
+      "who": "mongoose",
+      "wait": "等一家三口站好",
+      "now": "都站好了！",
+      "bad": "少了一位。牠們說要全家一起拍。"
+    },
+    "roll-frog": {
+      "type": "roll-photo",
+      "title": "證件照",
+      "who": "frog",
+      "wait": "等牠開口叫",
+      "now": "開口了！",
+      "bad": "嘴巴閉著，看不出是廣電系。"
+    },
+    "roll-eagle": {
+      "type": "roll-photo",
+      "title": "證件照",
+      "who": "eagle",
+      "wait": "等牠低頭看你",
+      "now": "牠低頭了！",
+      "bad": "拍到下巴了。再一張。"
+    },
+    "roll-muntjac": {
+      "type": "roll-photo",
+      "title": "證件照",
+      "who": "muntjac",
+      "wait": "等牠抬起頭",
+      "now": "抬頭了！",
+      "bad": "牠在吃草。讓牠吞下去再拍。"
+    },
+    "roll-magpie": {
+      "type": "roll-photo",
+      "title": "證件照",
+      "who": "magpie",
+      "wait": "等三隻都排好",
+      "now": "排好了！",
+      "bad": "隊伍還沒排好。再一張。"
+    },
+    "roll-class": {
+      "type": "roll-class",
+      "title": "大合照"
+    }
+  }
+}

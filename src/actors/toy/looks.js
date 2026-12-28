@@ -31,9 +31,9 @@ const PRESS = { 'bz26-D08': 0.99 + 0.132, 'bz26-D10': 0.99 + 0.194 };
 const COSTUME_HAIR = { 'bz26-D04': 'side1', 'bz26-D24': 'long1', 'bz26-D25': 'long2', 'bz26-D26': 'updo', 'bz26-D27': 'updo', 'bz26-D29': 'updo' };
 const mixHex = (a, b, t) => { const p = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, q = p(b); return '#' + p(a).map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 
-/** @param {string} id 角色編號 @param {object} o 原本的 look @param {{ costume?: boolean, room?: string|null, hat?: boolean, title?: string }} [ctx] */
+/** @param {string} id 角色編號 @param {object} o 原本的 look；look.like 寫另一個編號，就跟那個人長得一樣（同一個人站在兩個地方時用） @param {{ costume?: boolean, room?: string|null, hat?: boolean, title?: string }} [ctx] */
 export function toyLook(id, o = {}, { costume = false, room = null, hat = false, title = '' } = {}) {
-  const h = hash(id), P = PEOPLE[id] || {}, tone = !o.skin || o.skin.toLowerCase() === '#ffe1cc' ? SKIN : o.skin, dark = lum(tone) < 0.5, pick = (list, s) => list[(h >>> s) % list.length];
+  const h = hash(o.like || id), P = PEOPLE[id] || {}, tone = !o.skin || o.skin.toLowerCase() === '#ffe1cc' ? SKIN : o.skin, dark = lum(tone) < 0.5, pick = (list, s) => list[(h >>> s) % list.length];
   const skin = lum(tone) < 0.3 ? mixHex(tone, '#b67c54', 0.26) : tone;   // 膚色很深的人稍微提亮，眼睛和嘴巴才看得清楚
   const she = SHE.test(title), he = !she && HE.test(title), kind = o.hairStyle || '', styles = she ? SHE_HAIR[kind] || SHE_HAIR[''] : he && kind === 'long' ? ['side2'] : HAIR[kind] || HAIR[''];
   let hair = P.hair || COSTUME_HAIR[id] || (dark && o.hairStyle === 'short' ? 'buzz' : pick(styles, 3));

@@ -178,6 +178,7 @@ async function doStep(g, c, s, middle) {
   } else await visit(g, s.place, { at, activity: s.activity, choice: s.choices ? s.choices.accept ?? 0 : undefined });
   if (s.closing && !await openName(g) && !await g.page.evaluate(() => window.__culture.isRunning())) { await openJournalTab(g.page, 'quest'); await tap({ ...g, keys: false }, g.page.getByRole('button', { name: `看「${c.title}」的卷宗` })); }   // 卷宗還在下載：從手帳看
   if (s.closing) await closeCase(g, { look: looker(g, `${at}-卷宗`) });
+  if (s.achieve) { const ok = g.page.locator('#achv.on button'); await ok.waitFor({ timeout: 15000 }); await shot(g, `${at}-成就`); await tap({ ...g, keys: false }, ok); }   // 做完拿到成就的，把那張卡片收起來
   await assertFree(g, at); assert.ok((await saved(g)).includes(flag), `${flag} 沒有記下來`);
 }
 

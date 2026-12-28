@@ -159,6 +159,7 @@ async function runStep(offer, placeId, npc) {
   if (taken) toast(`接下任務：${taken}`);
   // 旗標已經先存好；卷宗沒打開也不影響進度，之後可以從手帳再看
   if (step.closing && !offer.replay) await callUi('showCaseFile', chapter).catch(error => { if (!error.slow) throw error; toast('卷宗還在下載，等一下從手帳看。'); });
+  if (step.achieve && !offer.replay) (await import('../../ui/achievement.js')).achieve(step.achieve);   // 做完這一步拿到的成就
 }
 /** 找東西：找到一樣記一樣，夠了就算這一步完成。item 可以是幾句話，也可以是一個小玩法。沒找成回傳空字串，還沒找齊是 some，找齊了是 all */
 async function runFind(offer, step, title, npc) {
@@ -175,7 +176,7 @@ async function runFind(offer, step, title, npc) {
   const count = step.items.filter(it => it.id === item.id || state.flags.has(it.flag)).length, all = count >= step.need;
   await record(item.flag, all && step.flag); if (all) AU.sfx('chime');
   await say(who, item.after, npc, look);
-  if (all) await say(title, step.after, npc, step.outroLook || look); else toast(`${step.found || '找到了'}　${count}／${step.need}`);
+  if (all) await say(title, step.after, npc, step.outroLook || look); else toast(`${step.found || '找到了'}　${count + (step.plus || 0)}／${step.need + (step.plus || 0)}`);
   return all ? 'all' : 'some';
 }
 async function finish(offer, step) {
@@ -189,7 +190,9 @@ async function runExtra({ id, placeId }) {
   const extra = extraDefs.find(e => e.id === id);
   await say(extra.speaker || places[placeId]?.name || '校園', extra.lines, null, places[placeId]?.look);
   AU.sfx('gem');
+  if (extra.lead) input.focus = extra.chapter;   // lead：看到這件小事，就帶路去這條線開始的地方
   await record(extra.flag);
+  if (extra.lead) toast(`跟著箭頭走，去${places[now.tracked?.placeId]?.name || '看看'}`);
 }
 
 /** 沒有事要做時說什麼：步驟在別的地方就提醒一聲，不然就閒聊 */

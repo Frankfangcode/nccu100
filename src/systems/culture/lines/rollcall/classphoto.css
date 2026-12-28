@@ -1,0 +1,10 @@
+/* 大合照：樣子跟證件照同一套（idphoto.css），多了倒數和有白邊的相片 */
+.clp-count{position:absolute;left:50%;top:50%;font-size:min(34vh,190px);font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:8px #2A2C4A;paint-order:stroke;transform:translate(-50%,-50%)}
+.clp-count.pop{animation:clpPop .8s ease-out both}
+@keyframes clpPop{0%{transform:translate(-50%,-50%) scale(1.7);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}
+.idp[data-phase=count] :is(.idp-frame,.idp-tip){visibility:visible}
+.idp-shutter:disabled{opacity:.4}
+.idp[data-phase=count] .idp-touch{background:none}
+.clp-print{margin:0;width:min(100%,760px,calc((100dvh - 220px)*1.32));transform:rotate(-1.4deg);box-shadow:0 10px 34px rgba(0,0,0,.4);animation:idpIn .5s cubic-bezier(.2,1.2,.4,1) both}
+.clp-print img{display:block;width:100%;border-radius:4px}
+.idp.clp .cu-foot .cu-btn{min-width:min(180px,42vw)}

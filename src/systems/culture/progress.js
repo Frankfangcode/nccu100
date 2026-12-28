@@ -128,7 +128,7 @@ export function deriveCulture({ flags, haveMap = false, haveLetter = false, isEa
       const where = s.kind === 'map' ? mapStep(s, c, mapFromNpc) : { place: s.place, goal: (skipped && text(s.skipGoal)) || s.goal, hint: (skipped && text(s.skipHint)) || s.hint };
       const step = { id: s.id, kind: s.kind, flag: s.flag, part: text(s.part), done, skipped, current: false, ...where, fallback: s.kind === 'map' ? '' : s.fallback };
       // area：東西藏在這一帶，要自己找，帶路只帶到附近；沒寫 place 就直接帶到最近的一樣，寫了 order 就照順序帶（先做後面的也算數）
-      return items ? { ...step, items, count, need: s.need, area: !!s.place, order: s.order === true, place: s.place || items.find(it => !it.got)?.place || items[0].place, goal: `${step.goal}　${count}／${s.need}` } : step;
+      return items ? { ...step, items, count, need: s.need, area: !!s.place, order: s.order === true, place: s.place || items.find(it => !it.got)?.place || items[0].place, goal: `${step.goal}　${count + (s.plus || 0)}／${s.need + (s.plus || 0)}` } : step;   // plus：前面的步驟已經算了幾個，數字接著算
     });
     if (steps.every(s => s.done)) doneIds.add(c.id);
     return { id: c.id, line: text(c.line), side: c.side, kicker: c.kicker, title: c.title, summary: c.summary, requires: c.requires, status: 'locked', steps, current: null };

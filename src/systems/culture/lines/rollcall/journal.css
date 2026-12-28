@@ -1,0 +1,6 @@
+/* 手帳收藏頁：上面一張大的學生證，下面是名冊 */
+.jr-big{display:grid;justify-items:center;gap:6px;margin:8px 0 14px}
+.jr-big .sc{width:min(100%,430px)}
+.jr-class{margin:14px 0 0;display:grid;justify-items:center;gap:10px}
+.jr-class img{width:min(100%,480px);border:2px solid var(--j-ink,#2a2c4a);border-radius:6px}
+.jr-class .j-btn{display:inline-grid;place-items:center;text-decoration:none}

@@ -1,0 +1,68 @@
+/* 手機的相機：中間是證件照的框，外面暗一點，後面是真的 3D 校園 */
+/* 拍照的時候只留 3D 和手機（跟時光相機同一條規則，camera.css 沒下載時也要有）。3D 中斷時的「重新載入」要看得到 */
+body.cu-camera>:not(#stage):not(#culture-sheet):not(script):not([role="alert"]){visibility:hidden!important}
+.cu-root.see.idp .cu-card{position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);color:#fff}
+.idp .cu-head{position:relative;z-index:4;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px 16px;pointer-events:none}
+.idp .cu-close{pointer-events:auto;color:var(--j-ink,#2A2C4A)}
+.idp .cu-hint,.idp .cu-said{display:none}
+.idp .cu-main{position:relative;overflow:visible;padding:0;margin:0;min-width:0}
+.idp .cu-foot{position:relative;z-index:4;justify-content:center;align-items:center;min-height:104px;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:rgba(20,22,42,.99)}
+.idp .cu-foot .cu-btn{flex:0 1 auto;min-width:min(240px,56vw)}
+.idp-who{display:flex;align-items:center;gap:10px;padding:5px 14px 6px;border-radius:999px;background:rgba(20,22,42,.82)}
+.idp .idp-who small{font-size:12px;font-weight:700;color:#FFD779;letter-spacing:.08em}
+.idp-who b{font-size:17px;font-weight:900}
+.idp-touch{position:fixed;inset:0;touch-action:none;cursor:grab}
+.idp-frame{position:fixed;z-index:1;pointer-events:none;border-radius:16px;box-shadow:0 0 0 200vmax rgba(20,22,42,.52)}
+.idp-corners{position:absolute;inset:0;border:3px solid rgba(255,255,255,.9);border-radius:16px;transition:border-color .15s,box-shadow .15s}
+.framed .idp-corners{border-color:#FFD779}
+.good .idp-corners{border-color:#7BE08A;box-shadow:0 0 0 4px rgba(123,224,138,.45)}
+/* 照相館那種對位線：一個橢圓、一條肩線 */
+.idp-guide{position:absolute;left:50%;top:14%;width:52%;height:52%;transform:translateX(-50%);border:2px dashed rgba(255,255,255,.55);border-radius:50%}
+.idp-guide::after{content:"";position:absolute;left:-28%;right:-28%;top:118%;height:44%;border:2px dashed rgba(255,255,255,.55);border-bottom:0;border-radius:50% 50% 0 0}
+.framed .idp-guide{opacity:0}
+.idp-guide{transition:opacity .2s}
+.idp-tip{position:absolute;z-index:2;left:50%;bottom:12px;transform:translateX(-50%);padding:5px 16px 6px;border-radius:999px;background:rgba(20,22,42,.86);font-size:16px;font-weight:900;line-height:1.4;white-space:nowrap}
+.good .idp-tip{background:#1C7A3A}
+.idp-tip.nope{animation:idpNope .32s}
+@keyframes idpNope{25%{transform:translateX(calc(-50% - 9px))}75%{transform:translateX(calc(-50% + 9px))}}
+.idp-zoomrow{position:absolute;z-index:3;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:min(300px,72vw);font-size:20px;font-weight:900}
+.idp-zoom{flex:1;min-width:0;height:44px;margin:0;accent-color:#FFD779;cursor:pointer}
+.idp-pad{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;width:min(100%,440px)}
+.idp-pad .idp-help{justify-self:start;min-width:0!important;padding:8px 14px;font-size:15px}
+.idp-help.call{animation:idpCall 1.1s infinite}
+@keyframes idpCall{50%{box-shadow:0 0 0 6px rgba(255,215,121,.5)}}
+.idp-shutter{width:74px;height:74px;padding:0;border:5px solid #fff;border-radius:50%;background:radial-gradient(circle,#fff 0 24px,transparent 25px);cursor:pointer}
+.idp-shutter:active{transform:scale(.93)}
+.good .idp-shutter{border-color:#7BE08A;background:radial-gradient(circle,#7BE08A 0 24px,transparent 25px)}
+.idp-count{justify-self:end;display:grid;justify-items:center;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12)}
+.idp-count small{font-size:12px;font-weight:700;color:#CFD3EA}
+.idp-count b{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+.idp-flash{position:absolute;inset:0;border-radius:14px;background:#fff;animation:idpFlash .42s ease-out both}
+@keyframes idpFlash{to{opacity:0}}
+
+/* 拍完之後：暗背景上的一張照片、一張卡、一本名冊 */
+.idp:not([data-phase=aim]) :is(.idp-frame,.idp-tip,.idp-zoomrow){visibility:hidden}
+.idp:not([data-phase=aim]) .idp-touch{cursor:default;background:rgba(20,22,42,.76)}
+.idp[data-phase=story] .idp-touch{background:none}
+.idp-desk{position:absolute;inset:0;z-index:2;display:grid;align-content:center;justify-items:center;gap:14px;padding:4px 16px;overflow-y:auto}
+.idp-line{margin:0;font-size:18px;font-weight:900;letter-spacing:.04em}
+.idp-card{width:min(100%,560px,calc((100dvh - 250px)*1.586));animation:idpIn .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes idpIn{from{transform:translateY(40px) rotate(-5deg) scale(.86);opacity:0}}
+.idp-desk .rb{width:min(100%,600px);animation:idpIn .4s cubic-bezier(.2,1.2,.4,1) both}
+.idp-print{margin:0;padding:10px 10px 0;width:min(64vw,250px,calc((100dvh - 330px)*.78));background:#fff;border-radius:6px;transform:rotate(-3deg);box-shadow:0 8px 24px rgba(0,0,0,.35);color:#2A2C4A;animation:idpIn .4s cubic-bezier(.2,1.2,.4,1) both}
+.idp-print img{display:block;width:100%;border-radius:3px}
+.idp-print figcaption{padding:10px 2px 12px;text-align:center;font-size:15px;font-weight:900;line-height:1.5}
+/* 說故事：跟遊戲的對話框同一個樣子 */
+.idp-talk{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);width:min(calc(100% - 28px),720px);min-height:112px;padding:26px 24px 20px;background:var(--j-paper,#ECE6D8);border:3px solid var(--j-ink,#2A2C4A);border-radius:18px;color:var(--j-ink,#2A2C4A);cursor:pointer}
+.idp-talk b{position:absolute;left:18px;top:-17px;padding:3px 16px 4px;border:2px solid var(--j-ink,#2A2C4A);border-radius:999px;background:var(--j-blue,#1F3C8F);color:#fff;font-size:15px;font-weight:900}
+.idp-talk p{margin:0;font-size:19px;font-weight:700;line-height:1.6;text-wrap:balance}
+.idp-rest{visibility:hidden}
+.idp-talk i{position:absolute;right:18px;bottom:8px;font-size:13px;font-style:normal;color:var(--j-blue,#1F3C8F);animation:idpBob .9s infinite}
+@keyframes idpBob{50%{transform:translateY(3px)}}
+.idp .cu-foot .idp-skip{min-width:0}
+@media (max-width:520px){.idp-desk{gap:10px;padding:4px 12px}.idp-talk p{font-size:18px}}
+@media (orientation:landscape) and (max-height:520px){
+  .idp .cu-foot{min-height:78px;padding:4px 16px 8px}.idp-shutter{width:60px;height:60px;background:radial-gradient(circle,#fff 0 18px,transparent 19px)}.good .idp-shutter{background:radial-gradient(circle,#7BE08A 0 18px,transparent 19px)}
+  .idp-card{width:min(100%,calc((100dvh - 156px)*1.586))}.idp-line{display:none}.idp-talk{min-height:84px;padding:20px 20px 12px}
+}
+@media (prefers-reduced-motion:reduce){.idp *{animation:none!important}}

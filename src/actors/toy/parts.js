@@ -19,6 +19,12 @@ export function loadToyParts(url) { return loading ||= unpack(url).then(r => (li
 /** 載入近看版。失敗時丟出錯誤，呼叫的人繼續用遠看版。 */
 export function loadToyDetail(url) { return detail ||= Promise.all([loading, unpack(url)]).then(([, r]) => (lib.near = r)); }
 export const toyLib = () => lib;
+/** 另外加的零件檔（校園動物）：用到才下載，跟人物的兩個檔案分開。lod 0 近看、1 遠看。同一個檔案只抓一次，失敗了下次再試 */
+const more = [new Map(), new Map()], fetched = new Map();
+export function addToyParts(url, lod) {
+  if (!fetched.has(url)) fetched.set(url, Promise.all([loading, unpack(url)]).then(([, r]) => { for (const [name, e] of Object.entries(r.parts)) more[lod].set(name, { e, bytes: r.bytes }); }).catch(error => { fetched.delete(url); throw error; }));
+  return fetched.get(url);
+}
 
 /** 還原「跟前一個的差」與位元組分層 */
 function read(src, at, count, size, stride) {
@@ -31,7 +37,7 @@ function read(src, at, count, size, stride) {
 }
 /** 取一個零件的某個精細度（0 近看、1 遠看）。沒有就回傳 null。 */
 export function toyPart(name, lod) {
-  const from = lod ? lib : lib.near, e = from?.parts[name];
+  const own = more[lod ? 1 : 0].get(name), from = own || (lod ? lib : lib.near), e = own ? own.e : from?.parts[name];
   if (!e || !e.i) return null;
   const key = name + '/' + lod; let r = decoded.get(key);
   if (r) return r;
