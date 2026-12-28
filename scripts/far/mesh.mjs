@@ -2,6 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import { encode } from '../../src/world/far/format.js';
 import { toSource } from '../../src/world/far/placement.js';
+import { INK } from './seam.js';
 
 /* 減面用的工具跟公仔角色同一套，裝在 tools/toy-actors，遊戲本身不需要 */
 const TOOL = fileURLToPath(new URL('../../tools/toy-actors/', import.meta.url)), LIB = path.join(TOOL, 'node_modules/meshoptimizer/index.js');
@@ -12,7 +13,7 @@ export async function simplifier() {
 export const raw = (s, T) => { const b = Buffer.from(s, 'base64'); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 
 /** 幾千種顏色收成 n 種（中位切割，再微調幾輪）。結果只看輸入，每次都一樣 */
-export function makePalette(col, weight, n) {
+export function makePalette(col, weight, n, pins = []) {
   const seen = new Map(); for (let i = 0; i < weight.length; i++) { const k = col[i * 3] << 16 | col[i * 3 + 1] << 8 | col[i * 3 + 2]; seen.set(k, (seen.get(k) || 0) + weight[i]); }
   const list = [...seen].sort((a, b) => a[0] - b[0]).map(([k, w]) => [k >> 16, k >> 8 & 255, k & 255, Math.sqrt(w) + 0.05]); let boxes = [list];
   const spread = b => { let best = [0, 0]; for (const c of [0, 1, 2]) { let lo = 255, hi = 0; for (const p of b) { lo = Math.min(lo, p[c]); hi = Math.max(hi, p[c]); } const s = (hi - lo) * [0.9, 1.1, 0.8][c]; if (s > best[0]) best = [s, c]; } return best; };
@@ -20,6 +21,7 @@ export function makePalette(col, weight, n) {
   let pal = boxes.map(b => { const w = b.reduce((q, p) => q + p[3], 0); return [0, 1, 2].map(c => b.reduce((q, p) => q + p[c] * p[3], 0) / w); });
   const close = p => { let b = 0, d = 1e9; for (let i = 0; i < pal.length; i++) { const q = pal[i], e = (q[0] - p[0]) ** 2 * 0.8 + (q[1] - p[1]) ** 2 * 1.2 + (q[2] - p[2]) ** 2 * 0.6; if (e < d) { d = e; b = i; } } return b; };
   for (let r = 0; r < 4; r++) { const sum = pal.map(() => [0, 0, 0, 0]); for (const p of list) { const s = sum[close(p)]; for (let c = 0; c < 3; c++) s[c] += p[c] * p[3]; s[3] += p[3]; } pal = pal.map((q, i) => (sum[i][3] ? sum[i].slice(0, 3).map(v => v / sum[i][3]) : q)); }
+  for (const p of pins) if (seen.has(p[0] << 16 | p[1] << 8 | p[2])) pal.push(p);   // 緊貼玩家腳邊的顏色一點都不能差，直接放進來
   // 照明暗排，相鄰編號的顏色接近，差值小、壓縮好
   pal.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2] || a[0] - b[0]); const memo = new Map();
   return { hex: pal.map(p => '#' + p.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')), of: (r, g, b) => { const k = r << 16 | g << 8 | b; if (!memo.has(k)) memo.set(k, close([r, g, b])); return memo.get(k); } };
@@ -49,7 +51,7 @@ export function assemble(S, baked, eyes) {
   const files = {}, G = { downhill: 'teaching', teaching: 'downhill', dorm: 'teaching' };   // 每個看的人補的地形，放在他最先看到的那張地圖的檔案裡
   for (const [map, src] of Object.entries(baked.sources)) {
     const P = raw(src.pos, Float32Array), w = new Float32Array(src.n); for (let i = 0; i < src.n; i++) w[i] = Math.hypot(...cross(P, i)) / 2;
-    const palette = makePalette(raw(src.col, Uint8Array), w, 200), points = src.viewers.map(v => eyes[v].map(e => toSource(v, map, e)));
+    const palette = makePalette(raw(src.col, Uint8Array), w, 200, Object.values(INK).map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)))), points = src.viewers.map(v => eyes[v].map(e => toSource(v, map, e)));
     const near = bits => (x, y, z) => { let d = 1e9; for (let k = 0; k < points.length; k++) if (bits >> k & 1) for (const p of points[k]) d = Math.min(d, (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2); return Math.sqrt(d); };
     files[map] = { map, palette: palette.hex, leaf: baked.leaf, solids: solids(S, src, src.viewers, palette, near), lands: [], crowns: [] };
   }

@@ -9,6 +9,8 @@ import { heightAt as teachH, along, validateWalk } from '../src/world/buildings/
 import { ANCHORS } from '../src/world/buildings/uphill-campus/layout.js';
 import { heightAt as dormH } from '../src/world/buildings/uphill-campus/terrain.js';
 import { contents, stale } from './far/stamp.mjs';
+import { LANES, SWITCH, bed, crownOk, draw, halfAt, near as beside, replaced } from './far/seam.js';
+import { ROADS as DORM_ROADS } from '../src/world/buildings/uphill-campus/roads.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), MAPS = ['downhill', 'teaching', 'dorm'], near = (a, b, d, why) => assert.ok(Math.hypot(...a.map((v, i) => v - b[i])) <= d, `${why}：${a.map(v => v.toFixed(1))} 對 ${b.map(v => v.toFixed(1))}`);
 
@@ -59,6 +61,26 @@ test('走得到的範圍：橋上、河濱、教學區的路都算，宿舍樓�
   assert.ok(downhillWalk(88, -205) && downhillWalk(0, -60) && downhillWalk(190, -200)); assert.ok(!downhillWalk(88, -216) && !downhillWalk(60, -230)); assert.ok(!allowed('teaching', 0, 0) && allowed('teaching', 0, 160) && !allowed('dorm', 100, -90));
   for (const b of DORM_BLOCKS) for (let x = b.box[0] - 4; x <= b.box[1] + 4; x += 2) for (let z = b.box[2] - 4; z <= b.box[3] + 4; z += 2) { const [tx, , tz] = toViewer('teaching', 'dorm', [x, 0, z]); assert.ok(!validateWalk({ x: tx, z: tz }), `${b.id} 壓到教學區 (${tx}, ${tz})`); }
   assert.equal(dormBlock(80, -30).id, '自強十舍');
+});
+
+/* ---------- 地圖邊界外的接合路段 ---------- */
+const drawn = viewer => { const t = []; draw(viewer, { tri: (a, b, c, col) => t.push([a, b, c, col]), quad: (a, b, c, d, col) => t.push([a, b, c, col], [a, c, d, col]) }, () => '#6fae5c'); return t; };
+test('圍欄外的路從宿舍區自己的路面接出去，另一頭落在教學區的環山一道上', () => {
+  const z0 = FRAME.dorm.z0, cross = l => { const i = l.findIndex((p, k) => k && (l[k - 1].z < z0) !== (p.z < z0)), a = l[i - 1], b = l[i], t = (z0 - a.z) / (b.z - a.z); return [a.x + (b.x - a.x) * t, Math.atan2(b.x - a.x, b.z - a.z), (a.h ?? a.y) + ((b.h ?? b.y) - (a.h ?? a.y)) * t]; };
+  for (const [id, lane, half] of [['ring', '環山道', 3], ['north2', '河谷岔路', 2.4], ['north', '河岸岔路', 2.4], ['ne', '十舍北側', 3]]) {
+    const mine = LANES.dorm.find(l => l.id === lane), a = cross(DORM_ROADS.find(r => r.id === id).line), b = cross(mine.line); near([a[0]], [b[0]], 0.1, lane + ' 的位置'); near([a[2] + 0.03], [b[2]], 0.05, lane + ' 的高度'); assert.ok(Math.abs(Math.sin(a[1] - b[1])) < 0.06, lane + ' 的方向'); assert.equal(mine.hw0, half);
+  }
+  const end = LANES.dorm[0].line.at(-1), t = along(ROADS.find(r => r.id === '環山一道'), 1.5).find(p => p.s >= SWITCH), v = toViewer('dorm', 'teaching', [t.x, t.y, t.z]); near([end.x, end.y, end.z], [v[0], v[1] + 0.09, v[2]], 0.03, '接點'); near([end.tx, end.tz], [t.tx, t.tz], 0.02, '接點方向');
+  assert.ok(replaced('道路', 30, -104) && replaced('路旁擋土牆', 40, -106) && !replaced('道路', 80, -146) && !replaced('藝文中心', 40, -120), '只拿掉重複的那一截');
+});
+test('接合路段：不伸進走得到的範圍、坡度走得上去、路面不會被草坡蓋住、路上不種樹', () => {
+  for (const viewer of ['dorm', 'teaching']) {
+    for (const [a, b, c] of drawn(viewer)) for (const p of [a, b, c]) assert.ok(allowed(viewer, p[0], p[2]) || (viewer === 'dorm' ? p[2] <= FRAME.dorm.z0 + 1e-6 : Math.min(FRAME.teaching.x1 - p[0], p[2] - FRAME.teaching.z0) < 3.6), `${viewer} (${p.map(n => n.toFixed(1))})`);
+    for (const l of LANES[viewer]) l.line.forEach((p, i) => {
+      const q = l.line[i - 1]; if (q) assert.ok(Math.abs(p.y - q.y) / (p.s - q.s) < 0.16, `${l.id} 太陡`);
+      for (const o of [-1, 0, 1]) { const x = p.x - p.tz * o * halfAt(l, p.s), z = p.z + p.tx * o * halfAt(l, p.s); for (const h of [-20, 30]) if (allowed(viewer, x, z)) assert.ok(bed(viewer, x, z, h) < beside(l.line, x, z).y - 0.05, `${l.id} 的路面被地形蓋住`); assert.ok(!crownOk(viewer, x, z, 2)); }
+    });
+  }
 });
 
 /* ---------- 真的檔案 ---------- */

@@ -13,6 +13,7 @@ import { heightAt as dormH } from '/src/world/buildings/uphill-campus/terrain.js
 import { slopeAt } from '/src/world/environment/mountains.js';
 import { DORM_BLOCKS, FRAME, PLACE, southBank, toSource } from '/src/world/far/placement.js';
 import { JINGMEI, RIV, onLine } from '/src/world/layout.js';
+import { bed as roadside, tight } from './seam.js';
 
 const clamp01 = t => Math.min(1, Math.max(0, t));
 export const ease = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -63,6 +64,7 @@ export function teachingGround(x, z) {
   const [r, bed] = riverCut(x, z); if (r < 1) h = mix(Math.min(h, bed), h, r);
   if (x < TB.x0 + 4 || z > 285) h -= ditch(gx, gz);
   if (d <= 0) h = teachH(x, z) - 1.2 - ease(0, 12, Math.min(x - TB.x0, TB.x1 - x, z - TB.z0, TB.z1 - z)) * 6;   // 自己地圖裡面：藏在真正的地面底下
+  else h = roadside('teaching', x, z, h);   // 邊界外接著走的路
   return h;
 }
 /** 教學區外的景美溪：北邊接到山下的河道，西南邊往外流 */
@@ -92,6 +94,7 @@ export function dormGround(x, z) {
   if (dT > 0 && x > DB.x1) h = Math.max(h, mix(own - 0.6, h, ease(20, 130, dM)));
   { const [r, bed] = riverCut(tx, tz); if (r < 1) h = mix(Math.min(h, bed + PLACE.dorm.teaching.at[1]), h, r); if (gz > -60) h -= ditch(gx, gz); }
   h = mix(own - 0.3, h, ease(0, 26, dM));
+  if (dM > 0) h = roadside('dorm', x, z, h);   // 圍欄外的接合路段
   if (dM <= 0) h = own - 1 - 5 * ease(0, 12, Math.min(x - DB.x0, DB.x1 - x, z - DB.z0, DB.z1 - z));
   return h;
 }
@@ -149,6 +152,7 @@ export function terrainMesh({ x0, z0, size, n = 256, f, tol, keep, color }) {
   return { pos, nor, col, idx: out };
 }
 
+export { tight };
 /** 教學區的路、平臺、步道底下要壓低一點：遠看的地形比較粗，不壓低會從鋪面裡冒出來 */
 export function sink(tx, tz) {
   const x = -tx, z = -tz; let d = 1e9;

@@ -207,7 +207,8 @@ const openPaving = (x, z) => inPoly(x, z, FRONT) || PAVED.some(({ rect: [x0, z0,
 const inPoly = (x, z, poly) => poly.reduce((yes, [ax, az], i) => { const [bx, bz] = poly[(i + 1) % poly.length]; return (az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az) ? !yes : yes; }, false);
 /** 圖內里程區間扣掉路口斷開的部分。 */
 function openRuns(road, side, from = 0, to = road.length) {
-  const span = insideSpan(road), cuts = CUTS[road.id][side].slice().sort((a, b) => a[0] - b[0]);
+  // 往圖外多算四公尺（之後會裁在圍欄上）：斜著出圖時，外側的路緣和白線要跟中線一樣畫到圍欄邊。
+  const span = insideSpan(road, -4), cuts = CUTS[road.id][side].slice().sort((a, b) => a[0] - b[0]);
   if (!span) return [];
   let s = Math.max(from, span[0]);
   const end = Math.min(to, span[1]), runs = [];

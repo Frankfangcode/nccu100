@@ -18,7 +18,7 @@ export function drop(scene, test) { const gone = scene.children.filter(o => test
 /** 三個點都在範圍裡的三角形不畫。回傳新的幾何，頂點共用原本那一份 */
 export function cutGeometry(geo, matrix, inside) {
   const p = geo.attributes.position, ix = geo.index, n = ix ? ix.count : p.count, keep = [], hit = new Uint8Array(p.count);
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(matrix); hit[i] = inside(v.x, v.z, v.y) ? 1 : 0; }
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(matrix); hit[i] = inside(v.x, v.z, v.y, i) ? 1 : 0; }
   for (let i = 0; i < n; i += 3) { const a = ix ? ix.getX(i) : i, b = ix ? ix.getX(i + 1) : i + 1, c = ix ? ix.getX(i + 2) : i + 2; if (!(hit[a] && hit[b] && hit[c])) keep.push(a, b, c); }
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(keep); g.boundingSphere = geo.boundingSphere; return g;
 }
@@ -57,7 +57,9 @@ export const SWAP = {
   dorm(scene, place) {
     const lawn = (x, z, m = 0) => { const [gx, , gz] = toSource('dorm', 'downhill', [x, 0, z]); return gx > -300 - m && gx < 340 + m && gz > -330 - m && gz < 190 + m; };
     // 圖外的坡地、樹和山丘：北邊、東北邊換成教學區的地形，其他方向照舊
-    const slope = scene.getObjectByName('圖外山坡'); if (slope) { slope.updateMatrixWorld(true); slope.geometry = cutGeometry(slope.geometry, slope.matrixWorld, (x, z) => north(x, z) && !eastern(x, z)); }
+    const slope = scene.getObjectByName('圖外山坡'); if (slope) {   // 往北出圖的柏油（比較偏藍的頂點）整條拿掉，接到教學區的那一段和圍欄外的草地都在遠看版裡
+      const c = slope.geometry.attributes.color, paved = i => !!c && c.getZ(i) > c.getY(i); slope.updateMatrixWorld(true);
+      slope.geometry = cutGeometry(slope.geometry, slope.matrixWorld, (x, z, y, i) => (north(x, z) && !eastern(x, z)) || (z < -94.9 && x < 125) || (z < -88 && paved(i))); }
     scene.traverse(o => { if (o.isInstancedMesh && /^圖外樹林/.test(o.name)) { o.updateMatrixWorld(true); cutInstances(o, (x, z) => north(x, z - 16)); } });
     for (const o of scene.children.slice()) if (o.isMesh && !o.isInstancedMesh && /^遠山/.test(o.name)) { o.updateMatrixWorld(true); o.geometry = cutGeometry(o.geometry, o.matrixWorld, (x, z) => x > 118 && z < 8); } else if (o.isMesh && !o.name && o.geometry.type === 'SphereGeometry' && o.scale.x > 40 && o.position.x > 118 && o.position.z < 8) scene.remove(o);
     const view = scene.getObjectByName('台北市區遠景'), woods = view?.getObjectByName('山谷樹林'); woods?.removeFromParent(); woods?.geometry.dispose();

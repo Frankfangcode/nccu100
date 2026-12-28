@@ -19,7 +19,8 @@ import { heightAt as teachH, along } from '/src/world/buildings/uphill-teaching/
 import { ROADS } from '/src/world/buildings/uphill-teaching/layout.js';
 import { heightAt as dormH } from '/src/world/buildings/uphill-campus/terrain.js';
 import { FRAME, PLACE, allowed, dormBlock, toSource, toViewer } from '/src/world/far/placement.js';
-import { OUTER_RIVERS, PAINT, dormGround, downhillGround, ease, outerRiverY, sink, teachingGround, terrainMesh, wet } from './ground.js';
+import { OUTER_RIVERS, PAINT, dormGround, downhillGround, ease, outerRiverY, sink, teachingGround, terrainMesh, tight, wet } from './ground.js';
+import { GROVES, crownOk, draw as seam, loneTree, replaced } from './seam.js';
 import { slopeAt } from '/src/world/environment/mountains.js';
 import { crownMesh } from '/src/world/far/format.js';
 
@@ -190,6 +191,10 @@ function scatter(viewer) {
   }
   return out;
 }
+/** 樹冠最大可以多大：整顆都要留在遠看版可以出現的地方，不能只看樹心。放不下就回傳 0 */
+function fit(viewer, x, z, r) {
+  if (!FRAME[viewer]) return r; let m = r; for (let i = 0; i < 16; i++) { const c = Math.cos(i * Math.PI / 8), s = Math.sin(i * Math.PI / 8); while (m > 0 && !allowed(viewer, x + c * (m + 0.2), z + s * (m + 0.2))) m -= 0.1; } return m < 1.5 ? 0 : m;
+}
 /** 樹冠底：坡上取四周最低的地方，才不會半邊懸空 */
 const seat = (f, x, z, r) => Math.min(f(x, z), f(x + r, z), f(x - r, z), f(x, z + r), f(x, z - r)) - 0.15;
 const GROUND = { downhill: downhillGround, teaching: teachingGround, dorm: dormGround };
@@ -294,10 +299,12 @@ function rule(viewer, src, V) {
   if (id === 'teaching') {
     const river = names.findIndex(n => n.startsWith('溪流')); void river;
     return i => { if (!lineOk(i)) return false; const [x, y, z] = mid(P, i); if (viewer === 'downhill') { if (tag[i] === river || V[i * 9 + 1] < 0.02 && V[i * 9 + 4] < 0.02 && V[i * 9 + 7] < 0.02) return false; const [mx, , mz] = toSource('teaching', 'dorm', [x, y, z]); if (dormBlock(mx, mz, -2) || Math.hypot(x + 99.2, z - 134.8) < 2.3) return false; }
-      if (viewer === 'dorm' && x > 40 && y < -20) return false; return clear(viewer, V, i); };
+      if (viewer === 'dorm' && x > 40 && y < -20) return false; if (viewer === 'dorm') { const v = mid(V, i); if (replaced(names[tag[i]], v[0], v[2])) return false; }   // 圍欄外重複的那一截路，由 seam.js 的接合路段代替
+      return clear(viewer, V, i); };
   }
-  // 宿舍：只要樓和樓邊的東西。平臺的地面、擋土牆由 ground.js 的地形代替
-  return i => { if (!lineOk(i)) return false; const [x, y, z] = mid(P, i), b = dormBlock(x, z, 1.5); if (!b) return false; const g = dormH(x, z); const top = Math.max(P[i * 9 + 1], P[i * 9 + 4], P[i * 9 + 7]); if (top < 11.5 || (top < g + 0.5 && top - Math.min(P[i * 9 + 1], P[i * 9 + 4], P[i * 9 + 7]) < 0.4)) return false; return clear(viewer, V, i); };
+  // 宿舍：只要樓和樓邊的東西。平臺的地面、道路、擋土牆由 ground.js 的地形代替，留著會變成被方框切斷的碎片
+  const base = names.map(n => /山坡與草地|環山道路|道路標線|灰盒\/擋土牆|階梯與休息平台/.test(n));
+  return i => { if (!lineOk(i) || base[tag[i]]) return false; const [x, y, z] = mid(P, i), b = dormBlock(x, z, 1.5); if (!b) return false; const g = dormH(x, z); const top = Math.max(P[i * 9 + 1], P[i * 9 + 4], P[i * 9 + 7]); if (top < 11.5 || (top < g + 0.5 && top - Math.min(P[i * 9 + 1], P[i * 9 + 4], P[i * 9 + 7]) < 0.4)) return false; return clear(viewer, V, i); };
 }
 const place = (viewer, source, P, lift) => { const { at, turn } = PLACE[viewer][source], k = turn ? -1 : 1, V = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) { V[i] = P[i] * k + at[0]; V[i + 1] = P[i + 1] + at[1] + (lift ? lift[i / 3] : 0); V[i + 2] = P[i + 2] * k + at[2]; } return V; };
 
@@ -312,9 +319,9 @@ export function grounds() {
     f: (x, z) => { const [tx, , tz] = toSource('downhill', 'teaching', [x, 0, z]); return downhillGround(x, z) - (tx > -134 && tx < 218 && tz > -148 && tz < 150 ? sink(tx, tz) : 0); },
     tol: (x, z) => 0.22 + 0.0052 * Math.max(0, dist(x, z, 88, -215) - 20), keep: (a, b, c) => Math.max(a[1], b[1], c[1]) > -0.05 && !outsideSouth(a, b, c) });
   const T = terrainMesh({ x0: -469, z0: -470, size: 1024, n: 512, color: PAINT.teaching, f: teachingGround,
-    tol: (x, z) => { const d = Math.max(0, Math.hypot(Math.max(-134 - x, 0, x - 220), Math.max(-148 - z, 0, z - 150)) - 6); return Math.min(wet(x, z) ? Math.min(0.95, 0.24 + 0.007 * d) : 9, (x < -225 ? 1.8 : 0.26) + 0.014 * d); }, keep: (a, b, c) => ![a, b, c].every(p => p[0] > -124 && p[0] < 210 && p[2] > -138 && p[2] < 140) });
+    tol: (x, z) => { const d = Math.max(0, Math.hypot(Math.max(-134 - x, 0, x - 220), Math.max(-148 - z, 0, z - 150)) - 6); return Math.min(tight('teaching', x, z) ? 0.12 : 9, wet(x, z) ? Math.min(0.95, 0.24 + 0.007 * d) : 9, (x < -225 ? 1.8 : 0.26) + 0.014 * d); }, keep: (a, b, c) => ![a, b, c].every(p => p[0] > -124 && p[0] < 210 && p[2] > -138 && p[2] < 140) });
   const M = terrainMesh({ x0: -400, z0: -980, size: 1024, n: 512, color: PAINT.dorm, f: (x, z) => { const [tx, , tz] = toSource('dorm', 'teaching', [x, 0, z]); return dormGround(x, z) - (tx > -134 && tx < 218 && tz > -148 && tz < 150 ? sink(tx, tz) : 0); },
-    tol: (x, z) => { const [tx, , tz] = toSource('dorm', 'teaching', [x, 0, z]); return Math.min(wet(tx, tz) ? 0.95 : 9, 0.32 + 0.014 * Math.max(0, Math.hypot(Math.max(-120 - x, 0, x - 120), Math.max(-95 - z, 0, z - 100)) - 6)); }, keep: (a, b, c) => [a, b, c].some(p => p[2] < -90 || p[0] > 116) && ![a, b, c].every(p => p[0] < 122 && p[2] > -97) });
+    tol: (x, z) => { const [tx, , tz] = toSource('dorm', 'teaching', [x, 0, z]); return Math.min(tight('dorm', x, z) ? 0.12 : 9, wet(tx, tz) ? 0.95 : 9, 0.32 + 0.014 * Math.max(0, Math.hypot(Math.max(-120 - x, 0, x - 120), Math.max(-95 - z, 0, z - 100)) - 6)); }, keep: (a, b, c) => [a, b, c].some(p => p[2] < -90 || p[0] > 116) && ![a, b, c].every(p => p[0] < 122 && p[2] > -97) });
   for (const [k, g] of Object.entries({ D, T, M })) log('地形', k, g.idx.length / 3, '個三角形'); return { downhill: D, teaching: T, dorm: M };
 }
 /** 山下往南的地形只鋪到真的跟原本遠山不一樣的地方 */
@@ -326,8 +333,10 @@ export async function bake({ draft = false, only = null } = {}) {
   // 補的零件
   const join = Object.assign(sketch('teaching', 'downhill', bridgeJoin), { viewers: ['teaching'] }), riv = Object.assign(sketch('teaching', 'downhill', k => outerRivers(k)), { viewers: ['teaching', 'dorm'] });
   S.downhill = joined(S.downhill, join, riv); S.teaching = joined(S.teaching, Object.assign(sketch('downhill', 'teaching', roadJoin), { viewers: ['downhill'] }));
+  const tuft = v => (x, y, z) => '#' + PAINT[v](x, y, z, 0.1).getHexString();   // 路邊草坡的顏色跟旁邊的地形一樣
+  S.teaching = joined(S.teaching, Object.assign(sketch('dorm', 'teaching', k => seam('dorm', k, tuft('dorm'), (x, z) => { const [tx, , tz] = toSource('dorm', 'teaching', [x, 0, z]); return dormGround(x, z) - sink(tx, tz); })), { viewers: ['dorm'] })); S.dorm = joined(S.dorm, Object.assign(sketch('teaching', 'dorm', k => seam('teaching', k, tuft('teaching'))), { viewers: ['teaching'] }));
   // 宿舍各群往上抬
-  const lift = new Float32Array(S.dorm.n * 3); for (let i = 0; i < S.dorm.n; i++) { const [x, , z] = mid(S.dorm.pos, i), b = dormBlock(x, z, 1.5); if (b) lift.fill(b.lift, i * 3, i * 3 + 3); }
+  const lift = new Float32Array(S.dorm.n * 3); for (let i = 0; i < S.dorm.n; i++) { const [x, , z] = mid(S.dorm.pos, i), b = i >= S.dorm.extra[0][0] ? null : dormBlock(x, z, 1.5); if (b) lift.fill(b.lift, i * 3, i * 3 + 3); }
   for (let i = 0; i < lift.length; i++) S.dorm.pos[i * 3 + 1] += lift[i];
   const keep = Object.fromEntries(SOURCES.map(s => [s, new Uint8Array(S[s].n)])), C = Object.fromEntries(SOURCES.map(s => [s, crownsOf(s)])), CK = Object.fromEntries(SOURCES.map(s => [s, new Uint8Array(C[s].length)]));
   for (const c of C.dorm) { const b = dormBlock(c[0], c[2], 4); c[7] = b ? b.lift : -99; if (b) c[1] += b.lift; }
@@ -342,16 +351,19 @@ export async function bake({ draft = false, only = null } = {}) {
         const v = toViewer(viewer, s, c), f = GROUND[viewer]; if (!allowed(viewer, v[0], v[2]) || c[7] === -99 || c[4] < 1.2) return;
         if (s === 'downhill' && (c[0] > 62 && c[2] < -192 && viewer === 'teaching' || viewer === 'dorm' && c[2] < -190 || Math.abs(c[0] - 88) < 9 && c[2] < -186)) return;
         if (s === 'teaching') { const [mx, , mz] = toSource('teaching', 'dorm', c); if (viewer === 'downhill' && dormBlock(mx, mz, 3)) return; }
+        if (!crownOk(viewer, v[0], v[2], c[3]) || (viewer === 'dorm' && s === 'teaching' && c[6] && loneTree(v[0], v[2]))) return;   // 接合路段上不種樹
         if (viewer === 'dorm' && Math.hypot(Math.max(-120 - v[0], 0, v[0] - 120), Math.max(-95 - v[2], 0, v[2] - 100)) < 6 || viewer === 'dorm' && v[0] < 26 && v[2] > -132) return;   // 圍籬邊留一點空；北邊西段留給台北市景
         const h = f(v[0], v[2]), base = s === 'dorm' ? v[1] : s === 'downhill' ? h + c[1] : c[6] ? v[1] : seat(f, v[0], v[2], c[3] * 0.8); if (viewer === 'downhill' && h < -0.4) return; crowns.push({ source: s, i, need: c[6] ? 14 : 26, view: [v[0], base, v[2], c[3], c[6] || s !== 'teaching' ? c[4] : Math.max(h - base + c[3] * 1.3, Math.min(h - base + c[3] * 1.9, v[1] + c[4] - base)), c[5], c[6]] });
       });
     }
-    scatter(viewer).forEach(v => crowns.push({ source: VIEWERS[viewer][0], i: -1, need: 26, view: v }));
+    scatter(viewer).forEach(v => { if (crownOk(viewer, v[0], v[2], v[3])) crowns.push({ source: VIEWERS[viewer][0], i: -1, need: 26, view: v }); });
+    for (const [x, z, r, c, road] of GROVES[viewer]) { const h = GROUND[viewer](x, z); crowns.push({ source: VIEWERS[viewer][0], i: -1, need: 8, view: road ? [x, h + 2.4, z, r, r * 1.8, c, 2.7] : [x, h - 0.4, z, r, r * 1.9, c, 0] }); }
+    for (let i = crowns.length - 1; i >= 0; i--) { const c = crowns[i], v = c.view; c.max = fit(viewer, v[0], v[2], v[3] * 1.65); if (c.max) v[3] = Math.min(v[3], c.max); else crowns.splice(i, 1); }
     const r = judge(viewer, parts, crowns, g, draft); parts.forEach((p, j) => { const bit = 1 << (viewerBit(p.source, viewer)); for (const i of r.parts[j]) keep[p.source][i] |= bit; });
     // 樹太密的地方抽掉，旁邊的長大一點補上
     const spots = eyesOf(viewer, draft).ground, reach = v => { let d = 1e9; for (const e of spots) d = Math.min(d, (e[0] - v[0]) ** 2 + (e[2] - v[2]) ** 2); return Math.sqrt(d); };
     for (const i of r.crowns) crowns[i].far = reach(crowns[i].view);
-    const order = r.crowns.sort((a, b) => r.best[b] - r.best[a] || a - b), done = []; for (const i of order) { const c = crowns[i], v = c.view, q = done.find(d => Math.hypot(d.view[0] - v[0], d.view[2] - v[2]) < (v[6] ? 1.5 : (d.view[3] + v[3]) * (viewer === 'dorm' ? 0.76 + 0.5 * ease(40, 170, c.far) : 0.68 + 0.42 * ease(70, 190, c.far))) && !d.view[6] === !v[6]); if (q) { q.view[3] = Math.min(q.r0 * (q.far < CLOSE[viewer] ? 1.1 : 1.3 + 0.3 * ease(60, 180, q.far)), q.view[3] * 1.08); continue; } c.r0 = v[3]; done.push(c); }
+    const order = r.crowns.sort((a, b) => r.best[b] - r.best[a] || a - b), done = []; for (const i of order) { const c = crowns[i], v = c.view, q = done.find(d => Math.hypot(d.view[0] - v[0], d.view[2] - v[2]) < (v[6] ? 1.5 : (d.view[3] + v[3]) * (viewer === 'dorm' ? 0.76 + 0.5 * ease(40, 170, c.far) : 0.68 + 0.42 * ease(70, 190, c.far))) && !d.view[6] === !v[6]); if (q) { q.view[3] = Math.min(q.max, q.r0 * (q.far < CLOSE[viewer] ? 1.1 : 1.3 + 0.3 * ease(60, 180, q.far)), q.view[3] * 1.08); continue; } c.r0 = v[3]; done.push(c); }
     // 玩家走得很近的樹：長成一顆圓冠加一段樹幹，跟教學區裡的樹一樣
     for (const c of done) if (c.far < CLOSE[viewer] && !c.view[6]) { const v = c.view, g = GROUND[viewer](v[0], v[2]), up = v[3] * 0.5; v[1] = g + up; v[4] = v[3] * 1.85; v[6] = up + 0.5; }
     out.crowns = { ...out.crowns, [viewer]: done.map(c => [c.source, ...c.view.map(x => +x.toFixed(3)), c.far < CLOSE[viewer] ? 1 : 0]) };
