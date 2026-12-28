@@ -129,17 +129,16 @@ function buildRoute(route) {
     p.s = s; if (p.v !== undefined) at[p.v] = s;
   });
   const knots = route.knots.map(([v, h, off = 0]) => [at[v] + off, h]).sort((a, b) => a[0] - b[0]);
-  const height = profile(knots, route.smooth), line = [];
+  const round = route.smooth ?? 3, height = profile(knots, round), line = [];
   raw.forEach((p, i) => {
     if (i) {
       const q = raw[i - 1], gap = p.s - q.s;
       // 平路只留折點；有坡度的地方補點，路面才貼著磨圓的坡。
       const sloped = [0, 0.25, 0.5, 0.75, 1].some(t => Math.abs(height(q.s + gap * t) - height(q.s)) > 1e-6);
-      const n = sloped ? Math.ceil(gap / 2.8) : 1;
-      for (let k = 1; k < n; k++) {
-        const t = k / n;
-        line.push({ x: q.x + (p.x - q.x) * t, z: q.z + (p.z - q.z) * t, s: q.s + gap * t });
-      }
+      const n = sloped ? Math.ceil(gap / 2.8) : 1, cuts = Array.from({ length: n - 1 }, (_, k) => (k + 1) / n);
+      // 坡度開始與結束的位置也補一點，平路和坡段在那裡分開。
+      if (sloped) for (const [k] of knots) for (const e of [k - round, k + round]) { const t = (e - q.s) / gap; if (t > 0.02 && t < 0.98 && cuts.every(c => Math.abs(c - t) * gap > 0.3)) cuts.push(t); }
+      for (const t of cuts.sort((a, b) => a - b)) line.push({ x: q.x + (p.x - q.x) * t, z: q.z + (p.z - q.z) * t, s: q.s + gap * t });
     }
     line.push({ x: p.x, z: p.z, s: p.s });
   });
@@ -240,7 +239,7 @@ export function projectRoad(road, x, z) {
  */
 const CORNERS = [
   ['ring', 'south', [-82.5, 58.5], 4], ['ring', 'south', [-68.2, 60.4], 4],
-  ['west', 'loop', [-79.5, 11.5], 3.5], ['hairpin', 'loop', [-84.5, 27], 3], ['hairpin', 'south', [-91, 30.5], 3], ['hairpin', 'west', [-90.5, 7.6], 3], ['hairpin', 'south', [-104.4, 20.6], 3],
+  ['west', 'loop', [-79.5, 11.5], 3.5], ['loop', 'south', [-87, 29.2], 7], ['hairpin', 'west', [-90.5, 7.6], 3], ['hairpin', 'south', [-104.4, 20.6], 3],
   ['west', 'loop', [-11.5, 7.5], 2.5], ['west', 'loop', [0.8, 2.8], 2.5],
   ['upper', 'zq', [50, -61], 4], ['upper', 'zq', [50.2, -48.6], 2.2],
   ['zq', 'zqc', [68, -7.8], 2.5], ['zq', 'zqc', [78, -7.8], 2.5],
@@ -350,7 +349,6 @@ export function joinsAt(road, s, otherId) {
   const other = roadById(otherId);
   return projectRoad(other, p.x, p.z).d < other.half;
 }
-export const isCut = (id, side, s) => CUTS[id][side].some(([a, b]) => s > a + 1e-6 && s < b - 1e-6);
 
 /** 圖內的路段（起訖里程），標線與路燈只放在這裡。 */
 export function insideSpan(road, margin = 0) {

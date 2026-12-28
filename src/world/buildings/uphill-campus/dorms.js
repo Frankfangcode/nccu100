@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { scene } from '../../../core/engine.js';
 import { colliders, obbC } from '../../../core/collision.js';
-import { BOX, GRAD, basic, block, canvasTex, mk, toon } from '../../../render/kit.js';
+import { GRAD, basic, block, canvasTex, mk, toon } from '../../../render/kit.js';
 import { heightAt } from './terrain.js';
 import { beds, car, mergeStatic, openBox } from './shanju.js';
 import { ASPHALT } from './road-model.js';

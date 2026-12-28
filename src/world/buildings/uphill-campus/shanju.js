@@ -14,8 +14,7 @@ import { scene } from '../../../core/engine.js';
 import { colliders, boxC } from '../../../core/collision.js';
 import { BOX, GRAD, basic, block, canvasTex, mk, toon } from '../../../render/kit.js';
 import { mergeBufferGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LAYOUT, SHANJU } from './layout.js';
-import { heightAt } from './terrain.js';
+import { SHANJU } from './layout.js';
 import { ASPHALT, LOT } from './road-model.js';
 
 const S = SHANJU, Y0 = S.base, YU = S.base + S.ground, TOP = YU + S.floors * S.floorH;
@@ -358,7 +357,7 @@ export function car(x, z, color, suv, cover) {
 // 朱蕉葉片的錐底朝下藏在葉叢裡看不到，不封底省一半三角形。
 // 圓錐尖端每邊各有一個壓扁的三角形，畫面上看不到，也一起拿掉。
 const LEAF = leafCone(), BUSH = new THREE.IcosahedronGeometry(1, 0);
-const CULM = new THREE.CylinderGeometry(0.06, 0.08, 1, 5);
+const CULM = new THREE.CylinderGeometry(0.06, 0.08, 1, 5, 1, true);
 function leafCone() {
   const g = new THREE.ConeGeometry(0.22, 1, 4, 1, true).toNonIndexed(), p = g.attributes.position, keep = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (let i = 0; i < p.count; i += 3) {

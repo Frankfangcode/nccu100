@@ -9,13 +9,13 @@
  * - 大草坪是開闊的亮綠草丘，只有路邊幾棵小樹和邊緣的樹林。
  *
  * 每棵樹由幾團圓潤的葉叢拼成，全部葉叢共用一個形狀，全區切成 5 乘 4 塊合批；近看用 48 面帶描邊，
- * 遠看換成 27 面圓頂（THREE.LOD）。樹幹整區合成一個網格。
+ * 遠看換成 30 面圓頂（ChunkLOD）。樹幹整區合成一個網格。
  */
 import * as THREE from 'three';
 import { mergeBufferGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANCHORS, BUS_SHELTER, LAYOUT, LOBBY, R, SPAWN, STAIRS, STOP, ZQ10 } from './layout.js';
 import { heightAt, landscapeAt, pointInPoly, projectToPath } from './terrain.js';
-import { WALKS, insideSpan, pointOn, roadById, roadGap } from './roads.js';
+import { WALKS, filletAt, insideSpan, pointOn, roadById, roadGap } from './roads.js';
 import { BANK, NORTH_ZONE, RING_S, northField } from './slopes.js';
 import { GROVES } from './groves.js';
 import { COURTYARD_TREES } from './courtyard.js';
@@ -34,7 +34,7 @@ export const SPECIES = {
   // 林子裡的樹：兩團就夠，樹冠彼此相連。
   forest: { name: '闊葉林', trunk: [3, 0.24], bark: '#6b5342', reach: 2.9, clear: 2.1, top: 6.1, keep: [0], colors: [GREENS],
     lumps: [[0, 4.1, 0, 2.7, 2.05, 0], [1.4, 3.35, 0.9, 1.7, 1.3, 0]] },
-  koelreuteria: { name: '台灣欒樹', trunk: [3.6, 0.2], bark: '#5f4a3b', reach: 2.9, clear: 2.7, top: 6.5, fork: 0.5, keep: [0, 2, 3, 4, 5],
+  koelreuteria: { name: '台灣欒樹', trunk: [3.6, 0.2], bark: '#5f4a3b', reach: 2.9, clear: 2.7, top: 6.5, fork: 0.5, keep: [0, 3, 4, 5],
     colors: [['#5b9a3e', '#6ea53f', '#4b8a3c'], ['#e0603c', '#e87a4a', '#d4503c', '#ee8f58']],
     lumps: [[0, 4.1, 0, 2.3, 1.3, 0], [1.45, 3.75, 0.5, 1.45, 1, 0], [-1.4, 3.85, -0.5, 1.5, 1.05, 0],
       [0.25, 5.35, 0.1, 1.85, 1.15, 1], [1.5, 4.7, -0.55, 1.15, 0.8, 1], [-1.25, 4.85, 0.65, 1.25, 0.85, 1], [-0.1, 4.6, 1.6, 1.05, 0.75, 1]] },
@@ -65,7 +65,7 @@ const BUILDINGS = LAYOUT.buildings.filter(b => b.pts.every(([x, z]) => x >= R.x0
 /** 樹幹能不能立在這裡：不在路上、步道、樓梯、停車場、建築、門口，樹冠也不插進牆裡。reach 是樹冠半徑。 */
 export function plantable(x, z, reach, gap = 1.6) {
   if (x < R.x0 + 0.8 || x > R.x1 - 0.8 || z < R.z0 + 0.8 || z > R.z1 - 0.8) return false;
-  if (roadGap(x, z) < gap) return false;
+  if (roadGap(x, z) < gap || [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => filletAt(x + a * gap * 0.7, z + b * gap * 0.7) !== null)) return false;
   if (WALKS.some(w => projectToPath(x, z, w.line.map(p => [p.x, p.z])).distance < (w.width / 2 + 0.9) ** 2)) return false;
   if (STAIRS.some(s => projectToPath(x, z, s.path).distance < (s.width / 2 + 1.5) ** 2)) return false;
   if (KEEP_OUT.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)) return false;
@@ -230,9 +230,11 @@ function clump(sides, rings, top, closed) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return g;
 }
-/** 近看 48 面（含底面；描邊用不到底面，給 false），遠看 27 面（底面朝下看不到，不畫）。 */
+/** 近看 48 面（含底面；描邊用不到底面，給 false），遠看 30 面（底面朝下看不到，不畫）。 */
 export const crownGeometry = (closed = true) => clump(8, [[-0.46, 0.84, 0.6], [0.1, 1.02, 0.86], [0.66, 0.74, 1.06]], [0.04, 0.98, -0.03], closed);
-export const farCrownGeometry = () => clump(9, [[-0.5, 0.95, 0.66], [0.5, 0.84, 1]], [0.04, 0.97, -0.02], false);
+export const farCrownGeometry = () => clump(6, [[-0.5, 0.78, 0.62], [-0.06, 1.05, 0.84], [0.56, 0.76, 1.04]], [0.04, 1, -0.02], false);
+/** 圖外樹林離玩家至少幾十公尺，用再省一點的 27 面。 */
+export const outerCrownGeometry = () => clump(9, [[-0.5, 0.95, 0.66], [0.5, 0.84, 1]], [0.04, 0.97, -0.02], false);
 
 /** 全部葉叢：{ x, y, z, rx, ry, yaw, color, tree 樹的序號或 -1 }。 */
 export function crownLumps() {
@@ -250,10 +252,21 @@ export function crownLumps() {
   return list;
 }
 
-/** 樹冠合批的區塊：東西 5 塊、南北 4 塊（每塊約 48 公尺見方），圖界外緣的葉叢併進最邊一塊。 */
+/** 樹冠合批的區塊：東西 5 塊、南北 4 塊（每塊約 48 公尺見方），同一棵樹的葉叢都在樹幹那一塊。 */
 const CHUNKS = [5, 4];
 const slot = (v, from, to, n) => Math.max(0, Math.min(n - 1, Math.floor((v - from) / (to - from) * n)));
-const chunkOf = l => `${slot(l.x, R.x0, R.x1, CHUNKS[0])},${slot(l.z, R.z0, R.z1, CHUNKS[1])}`;
+/** 只有幾棵樹的區塊併到旁邊，不為它多兩次繪製。 */
+const SMALL = { '3,1': '3,2', '3,3': '4,3' };
+const chunkOf = p => { const key = `${slot(p.x, R.x0, R.x1, CHUNKS[0])},${slot(p.z, R.z0, R.z1, CHUNKS[1])}`; return SMALL[key] ?? key; };
+const EYE = new THREE.Vector3();
+/** 遠近切換：看鏡頭離區塊範圍多遠，不看中心，走在區塊邊上時兩邊的樹都是近看的樣子。 */
+class ChunkLOD extends THREE.LOD {
+  update(camera) {
+    const [near, far] = this.levels, d = this.box.distanceToPoint(EYE.setFromMatrixPosition(camera.matrixWorld));
+    // 多留 1 公尺再切回去，站在邊界上不會來回閃。
+    near.object.visible = d < this.reach + (near.object.visible ? 1 : 0); far.object.visible = !near.object.visible;
+  }
+}
 /** 樹幹：下粗上細的五角柱（林子裡的用三角柱），欒樹與山櫻花上段分成幾根斜枝；全部併成一個網格。 */
 function trunkGeometry() {
   const parts = [], base = new THREE.CylinderGeometry(0.62, 1, 1, 5, 1, true).toNonIndexed(), slim = new THREE.CylinderGeometry(0.66, 1.05, 1, 3, 1, true).toNonIndexed(),
@@ -272,14 +285,14 @@ function trunkGeometry() {
 }
 
 /**
- * 樹冠與樹幹的場景群組。每個區塊是一個 LOD：近的一層是 48 面葉叢加描邊，遠的一層是 27 面圓頂。
+ * 樹冠與樹幹的場景群組。每個區塊是一個 LOD：近的一層是 48 面葉叢加描邊，遠的一層是 30 面圓頂。
  * 材質在 map.js 接上卡通光階；userData.fade 是各棵樹的淡出值位置，擋住視線時由 foliage-fade.js 呼叫。
  */
-export function createTrees({ far = 35 } = {}) {
+export function createTrees({ reach = 5 } = {}) {
   const root = new THREE.Group(); root.name = '宿舍區樹木';
   const lumps = crownLumps(), chunks = new Map(), hi = crownGeometry(), shell = crownGeometry(false), lo = farCrownGeometry();
   const leaf = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true }), ink = new THREE.MeshBasicMaterial({ color: '#2a2c4a', side: THREE.BackSide });
-  lumps.forEach(l => { const key = chunkOf(l); (chunks.get(key) ?? chunks.set(key, []).get(key)).push(l); });
+  lumps.forEach(l => { const key = chunkOf(l.tree < 0 ? l : planting().trees[l.tree]); (chunks.get(key) ?? chunks.set(key, []).get(key)).push(l); });
   const fades = new Map(), o = new THREE.Object3D(), c = new THREE.Color();
   for (const [key, list] of chunks) {
     const box = new THREE.Box3(), v = new THREE.Vector3();
@@ -299,12 +312,12 @@ export function createTrees({ far = 35 } = {}) {
       // 範圍已算好，看不到的區塊整批不畫（three r149 的實例網格預設不裁切）。
       m.frustumCulled = true; m.name = name; m.userData.noOcc = true; return m;
     };
-    const lod = new THREE.LOD(); lod.name = `樹冠區塊 ${key}`; lod.position.copy(center); lod.userData.noOcc = true;
+    const lod = new ChunkLOD(); lod.box = box; lod.reach = reach; lod.name = `樹冠區塊 ${key}`; lod.position.copy(center); lod.userData.noOcc = true;
     const close = new THREE.Group(); close.name = '樹冠（近）'; close.add(batch(hi, leaf, list, 0, '樹冠'));
     // 描邊只套每棵樹的主要葉叢，被大團蓋住的小團省掉。
     const drawn = list.filter(l => l.tree >= 0 && l.far);
     if (drawn.length) close.add(batch(shell, ink, drawn, 0.055, '樹冠描邊'));
-    lod.addLevel(close, 0); lod.addLevel(batch(lo, leaf, list.filter(l => l.far), 0.22, '樹冠（遠）'), far); close.visible = false;
+    lod.addLevel(close, 0); lod.addLevel(batch(lo, leaf, list.filter(l => l.far), 0.22, '樹冠（遠）'), 1); close.visible = false;
     root.add(lod);
   }
   const trunk = new THREE.Mesh(trunkGeometry(), new THREE.MeshToonMaterial({ vertexColors: true })); trunk.name = '樹幹'; trunk.userData.noOcc = true; root.add(trunk);

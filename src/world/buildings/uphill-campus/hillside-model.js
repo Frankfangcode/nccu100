@@ -6,7 +6,7 @@ import { heightAt, landscapeAt, stairHeight } from './terrain.js';
 import { pointOn, roadById } from './roads.js';
 import { roadsideProps } from './road-model.js';
 import { GROVE_SHAPES, inGrove } from './groves.js';
-import { BANK, LAWN, NORTH_TOP, RING_S, SHOULDER, lawnField, northField } from './slopes.js';
+import { BANK, LAWN, NORTH_TOP, RING_S, SHOULDER, bankHeight, lawnField, northField } from './slopes.js';
 
 /** 草地、大草坪、坡腳青苔、林下。 */
 export const GRASS = '#76b34c', LAWN_GREEN = '#82c74a', MOSS = '#74805a', LITTER = '#5c9044';
@@ -42,13 +42,17 @@ function grassGeometry() {
       && [0, 1, 2].every(a => [0, 1, 2].every(b => south(i + a, j + b)))) {
       size = 2; ['1,0', '0,1', '1,1'].forEach(k => { const [a, b] = k.split(','); merged.add(`${i + +a},${j + +b}`); });
     }
-    const corners = [[i, j], [i + size, j], [i + size, j + size], [i, j + size]].map(([a, b]) => [x0 + a * step, z0 + b * step, a, b]);
+    const spots = [[i, j], [i + size, j], [i + size, j + size], [i, j + size]], corners = spots.map(([a, b]) => [x0 + a * step, z0 + b * step]);
     if (!corners.some(([x, z]) => inHill(x, z))) continue;
     if (corners.every(([x, z]) => underRoad(x, z) || underStair(x, z))) continue;
-    const v = corners.map(([, , a, b]) => hillVertex(a, b)), n = corners.map(([, , a, b]) => normal(a, b));
-    positions.push(...v[0], ...v[2], ...v[1], ...v[0], ...v[3], ...v[2]);
-    normals.push(...n[0], ...n[2], ...n[1], ...n[0], ...n[3], ...n[2]);
-    for (const k of [0, 2, 1, 0, 3, 2]) { const c = tint(v[k]); colors.push(c.r, c.g, c.b); }
+    const put = (...faces) => { for (const [a, b] of faces) { const v = hillVertex(a, b), c = tint(v); positions.push(...v); normals.push(...normal(a, b)); colors.push(c.r, c.g, c.b); } };
+    // 大格邊上的中點若不在直線上，旁邊的小格會用到它：這時從中心鋪成扇形，兩邊接得起來，不露細縫。
+    const ringOf = size === 1 ? spots : spots.flatMap((p, k) => {
+      const q = spots[(k + 1) % 4], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      return Math.abs(hillNode(...m) - (hillNode(...p) + hillNode(...q)) / 2) > 0.004 ? [p, m] : [p];
+    });
+    if (ringOf.length === 4) put(spots[0], spots[2], spots[1], spots[0], spots[3], spots[2]);
+    else ringOf.forEach((p, k) => put([i + 1, j + 1], ringOf[(k + 1) % ringOf.length], p));
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -63,7 +67,7 @@ function underStair(x, z) {
 }
 
 function underRoad(x, z) {
-  if (Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) < HAIRPIN.r - 0.5) return true;
+  if (Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) < HAIRPIN.r - 1.8) return true;
   return HILL_ROADS.some(r => projectLine(x, z, r.pts).d < ROAD_HALF - 0.5);
 }
 
@@ -99,13 +103,23 @@ function ringStrip(s0, s1, step, offsets, height, hex) {
   return colored(pos, nor, col);
 }
 
-/** 交界線兩側各 0.4 公尺的草帶，低於地面 1.5 公分，只在小缺口處看得到；outer 是右手邊外側的高度（預設同高）。 */
-function seamStrip(line, outer = null) {
+/**
+ * 交界線右手邊 half、左手邊 left 公尺的草帶，低於地面 1.5 公分，只在小缺口處看得到；outer 是右手邊外側的高度（預設同高）。
+ * 階梯、路口穿過交界線的地方地面比較低，那一段不鋪，草帶不會懸在階梯上面。
+ */
+function seamStrip(line, { outer = null, half = 0.4, left = half } = {}) {
   const pos = [], nor = [], col = [], c = new THREE.Color(GRASS);
   for (let i = 1; i < line.length; i++) {
-    const [ax, az, ah] = line[i - 1], [bx, bz, bh] = line[i], l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l * 0.4, nz = (bx - ax) / l * 0.4;
-    const A = [ax + nx, (outer ?? ah) - 0.015, az + nz], B = [ax - nx, ah - 0.015, az - nz], C = [bx - nx, bh - 0.015, bz - nz], D = [bx + nx, (outer ?? bh) - 0.015, bz + nz];
-    for (const p of [A, C, B, A, D, C]) { pos.push(...p); nor.push(0, 1, 0); col.push(c.r, c.g, c.b); }
+    const [ax, az, ah] = line[i - 1], [bx, bz, bh] = line[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, nx = -uz * half, nz = ux * half, k0 = left / half;
+    const n = Math.ceil(l / 0.5), covered = k => { const s = (k + 0.5) / n, h = ah + (bh - ah) * s; return outer !== null || [-0.5, 0.5].every(o => heightAt(ax + ux * l * s - uz * o, az + uz * l * s + ux * o) > h - 0.75); };
+    for (let k = 0; k < n; k++) {
+      if (!covered(k)) continue;
+      let e = k + 1; while (e < n && covered(e)) e++;
+      const [p, q] = [k / n, e / n].map(t => [ax + (bx - ax) * t, ah + (bh - ah) * t - 0.015, az + (bz - az) * t]), far = outer === null ? null : outer - 0.015;
+      const A = [p[0] + nx, far ?? p[1], p[2] + nz], B = [p[0] - nx * k0, p[1], p[2] - nz * k0], C = [q[0] - nx * k0, q[1], q[2] - nz * k0], D = [q[0] + nx, far ?? q[1], q[2] + nz];
+      for (const v of [A, C, B, A, D, C]) { pos.push(...v); nor.push(0, 1, 0); col.push(c.r, c.g, c.b); }
+      k = e;
+    }
   }
   return colored(pos, nor, col);
 }
@@ -135,14 +149,17 @@ export function hillsideGeometry() {
   const lawn = new THREE.Color(LAWN_GREEN), grass = new THREE.Color(GRASS), litter = new THREE.Color(LITTER), mixed = new THREE.Color();
   // 大草坪越靠丘頂越亮；北坡在樹下，用落葉較多的深一階草色。
   const lawnTint = ([x, , z]) => inGrove(x, z) ? litter : mixed.copy(grass).lerp(lawn, Math.max(0, Math.min(1, 1.5 - 1.2 * Math.hypot((x - LAWN.x) / LAWN.rx, (z - LAWN.z) / LAWN.rz))));
-  const bank = ringStrip(BANK.from, BANK.to, 2.5, [-(BANK.face + BANK.reach), -(BANK.face + 2.4), -(BANK.face + 0.1)],
-    (p, o) => bankAt(p.x - p.uz * o, p.z + p.ux * o) ?? p.h - 0.4, LITTER);
+  // 牆頂平台往後鋪到 BANK.reach，最後兩公分垂直收進山坡裡。
+  const top = (p, o) => p.h + bankHeight(p.s) - BANK.drop * (-o - BANK.face);
+  const bank = ringStrip(BANK.from, BANK.to, 1.6, [-(BANK.face + BANK.reach + 0.02), -(BANK.face + BANK.reach), -(BANK.face + 2.4), -(BANK.face + 0.1)],
+    (p, o) => o < -(BANK.face + BANK.reach + 0.01) ? p.h - 0.4 : top(p, o), LITTER);
   const shoulder = ringStrip(RING_S.level2, RING_S.end, 5, [-(SHOULDER + 0.4), -ROAD_HALF + 0.1], p => p.h - 0.01, GRASS);
   // 平台以 0.25 公尺小格建模，和斜的交界線之間有鋸齒小缺口；沿交界線鋪一條同色草帶蓋住。
-  const seams = [...PAD.map(line => line.map(([x, z]) => [x, z, 12])), [[-4.5, 51.3, 12], [-4.5, R.z1, 12]], NORTH_TOP].map(line => seamStrip(line));
+  const seams = [...PAD.map(line => line.map(([x, z]) => [x, z, 12])), [[-4.5, 51.3, 12], [-4.5, R.z1, 12]]].map(line => seamStrip(line));
+  seams.push(seamStrip(NORTH_TOP, { left: 0.05 }));
   // 坡腳牆南端矮到不長牆的那一段，和環山二道東段牆收掉之後：斜斜的草邊接起高低兩側。
   const low = FOOT.findIndex(p => p[2] < 1);
-  seams.push(seamStrip(FOOT.slice(low), 0));
+  seams.push(seamStrip(FOOT.slice(low), { outer: 0 }));
   seams.push(ringStrip(RING_S.end - 30, RING_S.end, 3, [-(SHOULDER + 0.5), -(SHOULDER + 0.1), -ROAD_HALF], (p, o) => o < -ROAD_HALF - 0.1 ? 14.99 : p.h, GRASS));
   return { grass: [grassGeometry(), fieldGeometry(lawnField, lawnTint), shoulder, fieldGeometry(northField, () => litter), bank, ...seams, underwood()] };
 }
@@ -225,9 +242,10 @@ export function stairBoxes(ids = Object.keys(HILL_SIDE)) {
         // 跨過轉角的那一階被切成碎片，碎片落在轉角平台範圍內，由平台蓋住。
         const atJoint = (s0 <= 1e-9 && i > 1) || (s1 >= l - 1e-9 && i < stair.path.length - 1);
         if (s1 - s0 < 0.4 && atJoint) return;
+        // 好漢坡頂落在柏油路面上的部分由路面蓋住，只留到路邊再多 0.3 公尺。
+        const onRoad = s => hillRoadAt(a[0] + ux * s, a[1] + uz * s) !== null;
+        if (onRoad(s1)) { let e = s1; while (e > s0 && onRoad(e)) e -= 0.1; if (e <= s0 && onRoad(s0)) return; s1 = Math.min(s1, e + 0.4); }
         const m = (s0 + s1) / 2, x = a[0] + ux * m, z = a[1] + uz * m;
-        // 好漢坡頂落在柏油路面上的部分由路面蓋住。
-        if (hillRoadAt(x, z) !== null) return;
         const sideGround = [1, -1].map(k => heightAt(x - uz * k * (stair.width / 2 + 0.4), z + ux * k * (stair.width / 2 + 0.4)));
         const bottom = Math.min(h - 0.3, ...sideGround) - 0.3;
         boxes.push({ x, z, y: (h + bottom) / 2, length: s1 - s0 + 0.02, width: stair.width, height: h - bottom, rot });

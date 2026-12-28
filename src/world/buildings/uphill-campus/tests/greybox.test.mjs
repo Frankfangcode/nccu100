@@ -7,6 +7,8 @@ import { resolve, setActiveColliders, setRoomClamp, colliders } from '../../../.
 import { R, STAIRS, RAMPS, LAYOUT, FLOOR_H, LEVELS, ANCHORS, BUILDING_FLOORS, LOBBY, SHANJU, ZQ10, footprintOf } from '../layout.js';
 import { heightAt, platformLevel, wallSegments, rampHeight, projectToPath, landscapeAt } from '../terrain.js';
 import {isInsideLobby} from '../lobby.js';
+import { inGrove } from '../groves.js';
+import { pointOn, projectRoad, roadById } from '../roads.js';
 
 function distance(p, c) {
   const dx = p.x - c.cx, dz = p.z - c.cz;
@@ -104,7 +106,8 @@ test('平台挖槽後，射線地表高度符合平台、階梯與坡道查詢',
     const bank = [[0,0],[0.5,0],[-0.5,0],[0,0.5],[0,-0.5]].some(([dx,dz]) => ['bank', 'grass-slope'].includes(landscapeAt(x + dx, z + dz)?.kind));
     // 2026-10-28 山坡（hillside.js）以 2 公尺網格建模，查詢用同一份網格雙線性內插；格內對角切成三角形最多差約 0.15 公尺。
     const hill = landscapeAt(x, z)?.kind === 'hillside';
-    const tolerance = stair ? 0.31 : hill ? 0.15 : bank ? 0.1 : ramp ? 0.06 : 0.01;
+    // 樹林底下的深色草地比平台高 1.2 公分，遠看才不會和平台閃爍。
+    const tolerance = stair ? 0.31 : hill ? 0.15 : bank ? 0.1 : ramp ? 0.06 : inGrove(x, z) ? 0.013 : 0.01;
     assert(Math.abs((hits[0].point.y - (hits[0].object.userData.surfaceOffset ?? 0)) - heightAt(x, z)) <= tolerance,
       `地表不合：${x},${z}，模型 ${hits[0].point.y}，高度 ${heightAt(x, z)}`);
     samples++;
@@ -156,6 +159,8 @@ test('道路只鋪在圖內，頂面貼合地形且不產生垂直路面', async
     for (const v of vertices) assert(v.x >= R.x0 && v.x <= R.x1 && v.z >= R.z0 && v.z <= R.z1);
     assert(Math.abs(vertices[0].y - vertices[1].y) < 1e-5 && Math.abs(vertices[0].y - vertices[2].y) < 1e-5);
     const center = vertices.reduce((sum, v) => sum.add(v), new THREE.Vector3()).divideScalar(3);
+    // 坡道口：平路整條鋪過去，上面疊著坡道的柏油，平路只能在坡道面底下。
+    if (RAMPS.some(r => project(center.x, center.z, r.path) <= r.width / 2)) { assert(center.y <= heightAt(center.x, center.z) + 0.031, `平路蓋過坡道：${center.toArray()}`); continue; }
     assert(Math.abs(center.y - heightAt(center.x, center.z) - 0.03) < 0.051, `道路懸空：${center.toArray()}`);
   }
   // 這段核可道路從五六舍之間（x = -47）往西緩降，坡段由「坡道斜面」鋪；距中線 2.5 m 仍有路面，3.6 m 已在路外。
@@ -600,7 +605,6 @@ test('中庭紅磚車道連到西側廣場，新增設施逐個能繞行且擋�
 });
 
 // 2026-10-21 照片補件：9027 坡頂以東的道路西側護欄、9022／9027 九舍 D 區西端圓弧樓梯間。
-const ROAD_NE = [[-0.6, -34.9], [4.9, -43.9]];
 function walkLine(a, b, boxes) {
   setActiveColliders(boxes); setRoomClamp(() => {});
   let pushed = 0;
@@ -617,22 +621,19 @@ function walkLine(a, b, boxes) {
 test('照片 9027：坡頂以東道路西側的紐澤西護欄延續到九舍 D 區西端，路中線仍可通行', async () => {
   const { rampProps } = await import('../ramp-details.js');
   const { greyboxColliders } = await import('../greybox.js');
-  const [a, b] = ROAD_NE, dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
-  const beyond = rampProps().filter(p => p.kind === 'jersey').filter(p => {
-    const t = ((p.x - a[0]) * dx + (p.z - a[1]) * dz) / length ** 2;
-    return t > 0.05 && t <= 1;
-  });
+  // 2026-12-28：這段路改成圓弧（roads.js 的 upper），護欄跟著路走，改量離平順中線的距離。
+  const road = roadById('upper'), reach = 11;
+  const beyond = rampProps().filter(p => p.kind === 'jersey').map(p => ({ ...p, on: projectRoad(road, p.x, p.z) })).filter(p => p.on.s > 0.5 && p.on.s <= reach);
   assert.ok(beyond.length >= 4, `坡頂以東只有 ${beyond.length} 塊護欄`);
   for (const p of beyond) {
-    const side = ((p.x - a[0]) * -dz + (p.z - a[1]) * dx) / length;
     // 與坡道段相同，護欄在道路左側（西側），離中線 2.7 公尺。
-    assert.ok(side < 0 && Math.abs(Math.abs(side) - 2.7) < 0.05, `護欄偏離西側路緣：${p.x},${p.z}`);
+    assert.ok(p.on.side < 0 && Math.abs(p.on.d - 2.7) < 0.05, `護欄偏離西側路緣：${p.x},${p.z}，離中線 ${p.on.d}`);
     assert.ok(Math.abs(p.base - heightAt(p.x, p.z)) < 0.15);
   }
   const boxes = greyboxColliders().map(c => ({ ...c, obb: true, cs: Math.cos(c.th), sn: Math.sin(c.th) }));
-  assert.ok(walkLine(a, b, boxes) < 1e-6, '路中線被擋住');
+  for (let s = 1; s <= road.length; s++) { const a = pointOn(road, s - 1), b = pointOn(road, s); assert.ok(walkLine([a.x, a.z], [b.x, b.z], boxes) < 1e-6, `路中線里程 ${s} 被擋住`); }
   // 從路面往西直走會被新護欄擋下。
-  const mid = beyond[Math.floor(beyond.length / 2)], nx = -dz / length, nz = dx / length;
+  const mid = beyond[Math.floor(beyond.length / 2)], dir = pointOn(road, mid.on.s), nx = -dir.uz, nz = dir.ux;
   const from = [mid.x - nx * 1.5, mid.z - nz * 1.5], to = [mid.x + nx * 1.5, mid.z + nz * 1.5];
   setActiveColliders(boxes); setRoomClamp(() => {});
   try {

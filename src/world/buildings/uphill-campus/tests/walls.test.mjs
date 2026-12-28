@@ -28,10 +28,10 @@ test('A4-1 全圖由明確分區覆蓋，平台查詢遵守原分區與補區優
   assert.equal(terrain.regionAt(100, 80), null);
   assert.equal(terrain.platformLevel(115, 80), 'L3');
   // 此補區位在 L3 西側，核可輪廓仍指定為 L1，不能再用最近分區猜高度。
-  assert.equal(terrain.regionAt(-5, -55), null);
-  assert.equal(terrain.platformLevel(-5, -55), 'L1');
-  // 2026-12-28 起這裡由 slopes.js 的北坡接手：原本 15 公尺的直牆改成樹林陡坡，高度介於環山一道和九舍之間。
-  assert.ok(terrain.heightAt(-5, -55) > 10 && terrain.heightAt(-5, -55) <= 15);
+  // 2026-12-28：這一帶由 slopes.js 的北坡接手，原本 15 公尺的直牆改成樹林陡坡，高度介於環山一道和九舍之間。
+  assert.equal(terrain.regionAt(-16, -44), null);
+  assert.equal(terrain.platformLevel(-16, -44), 'L1');
+  assert.ok(terrain.heightAt(-16, -44) > 5 && terrain.heightAt(-16, -44) < 15);
   assert.equal(terrain.heightAt(-5, -72), 0, '環山一道路邊仍在第一層');
   assert.ok(Number.isFinite(terrain.heightAt(150, 150)));
 });
@@ -56,10 +56,12 @@ test('A4-2 牆段中點兩側高度符合 low／high，L1／L2 分區牆保留�
     assert.ok(actualHigh - actualLow > 0.5, JSON.stringify({ a, b, actualLow, actualHigh }));
     assert.ok(Math.abs(low - actualLow) <= 0.01 && Math.abs(high - actualHigh) <= 0.01,
       JSON.stringify({ a, b, low, high, actualLow, actualHigh }));
-    if (source === 'region' && high - low >= 12) {
+    // 2026-12-28：九舍北側 15 公尺的直牆改成樹林陡坡，全區最高的分區牆剩坡腳擋土牆（3.2 公尺）和第二、三層之間（3 公尺）。
+    if (source === 'region' && high - low >= 2.9) {
       tall++;
-      assert.ok(actualHigh - actualLow >= 3.4);
+      assert.ok(actualHigh - actualLow >= 2.89);
     }
+    assert.ok(high - low < 5, `不該再有高牆：${JSON.stringify({ a, b, low, high })}`);
   }
   assert.ok(tall > 0);
 });

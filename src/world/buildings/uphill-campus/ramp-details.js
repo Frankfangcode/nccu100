@@ -1,7 +1,7 @@
 /** 依 2026-10-20 的 9033、9034、9028 照片建立坡道東側步道與草坡。 */
 import * as THREE from 'three';
 import { LAYOUT, RAMPS, STAIRS } from './layout.js';
-import { roadById } from './roads.js';
+import { pointOn, roadById } from './roads.js';
 import { CURB, heightAt, landscapeAt, pointInPoly, projectToPath, rampHeight, stairHeight } from './terrain.js';
 import { PLAZA } from './layout.js';
 import { hillProps } from './hillside-model.js';
@@ -24,19 +24,19 @@ export function rampProps() {
   const parts=[], ramp=RAMPS[0],jiu=STAIRS.find(s=>s.id==='jiu-plaza');
   const add=(name,kind,x,z,w,h,d,th,base,color,shape='box')=>parts.push({name,kind,x,z,w,h,d,th,base,color,shape});
   // 照片 9027：坡頂以東到九舍 D 區西端的平路，西側護欄照坡道段的間距延續一段。
-  const next=roadById('upper').line.find(p=>p.s>7);
-  const path=[...ramp.path,[next.x,next.z]];
-  for(let i=1;i<path.length;i++) {
-    const a=path[i-1],b=path[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  for(let i=1;i<ramp.path.length;i++) {
+    const a=ramp.path[i-1],b=ramp.path[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
-    for(let s=i===ramp.path.length?2:1;s<length;s+=2) {
-      // 路口圓弧收完才開始放護欄。
-      if(i===1 && s<4) continue;
-      const x=a[0]+ux*s+uz*2.7,z=a[1]+uz*s-ux*2.7;
-      // 好漢坡支線接入道路處保留整個入口。
-      if(STAIRS.some(stair=>projectToPath(x,z,stair.path).distance<(stair.width/2+1.1)**2)) continue;
-      add('紐澤西護欄','jersey',x,z,0.6,0.8,1.2,Math.atan2(ux,uz),heightAt(a[0]+ux*s,a[1]+uz*s),'#c9c5ba','jersey');
-    }
+    // 路口圓弧收完才開始放護欄。
+    for(let s=i===1?4:2;s<length;s+=2) jersey(a[0]+ux*s,a[1]+uz*s,ux,uz);
+  }
+  const next=roadById('upper');
+  for(let s=1;s<9;s+=2) { const p=pointOn(next,s); jersey(p.x,p.z,p.ux,p.uz); }
+  function jersey(cx,cz,ux,uz) {
+    const x=cx+uz*2.7,z=cz-ux*2.7;
+    // 好漢坡支線接入道路處保留整個入口。
+    if(STAIRS.some(stair=>projectToPath(x,z,stair.path).distance<(stair.width/2+1.1)**2)) return;
+    add('紐澤西護欄','jersey',x,z,0.6,0.8,1.2,Math.atan2(ux,uz),heightAt(cx,cz),'#c9c5ba','jersey');
   }
   const [a,b]=jiu.path,length=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length,th=-Math.atan2(uz,ux);
   // 照片 9034：側牆是沿踏階斜度的整面磁磚牆，一段梯段加一段頂端平台，不逐格疊方塊。

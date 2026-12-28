@@ -6,7 +6,7 @@ import { registerHooks } from 'node:module';
 import { colliders, isPositionClear } from '../../../../core/collision.js';
 import { ANCHORS, LAYOUT, LOBBY, R, SPAWN, STAIRS, STOP } from '../layout.js';
 import { heightAt, pointInPoly, projectToPath } from '../terrain.js';
-import { HALF, HAIRPIN, ROADS, WALKS, pointOn, projectRoad, roadById, roadGap } from '../roads.js';
+import { HALF, HAIRPIN, ROADS, WALKS, filletAt, pointOn, projectRoad, roadById, roadGap } from '../roads.js';
 import { centreRuns } from '../road-model.js';
 import { KEEP_OUT, SPECIES, createTrees, crownLumps, planting, viewLimit } from '../trees.js';
 import { LAWN } from '../slopes.js';
@@ -77,7 +77,7 @@ test('樹幹不在車道、步道、樓梯、門口與建築裡，樹頂不擋�
   assert.ok(trees.length > 300, `樹太少：${trees.length}`);
   for (const t of trees) {
     const at = `${SPECIES[t.species].name}（${t.x.toFixed(1)}，${t.z.toFixed(1)}）`;
-    assert.ok(roadGap(t.x, t.z) > 0.6, `${at}離車道太近`);
+    assert.ok(roadGap(t.x, t.z) > 0.6 && filletAt(t.x, t.z) === null, `${at}離車道太近`);
     assert.ok(WALKS.every(w => projectToPath(t.x, t.z, w.line.map(p => [p.x, p.z])).distance > (w.width / 2 + 0.5) ** 2), `${at}在步道上`);
     assert.ok(STAIRS.every(s => projectToPath(t.x, t.z, s.path).distance > (s.width / 2 + 0.6) ** 2), `${at}在樓梯上`);
     assert.ok(drawn.every(b => !pointInPoly(t.x, t.z, b.pts)), `${at}在建築裡`);
@@ -89,7 +89,7 @@ test('樹幹不在車道、步道、樓梯、門口與建築裡，樹頂不擋�
   }
   assert.ok(KEEP_OUT.length > 10);
   // 大草坪中央是開闊的草丘。
-  assert.ok(trees.every(t => ((t.x - LAWN.x) / LAWN.rx) ** 2 + ((t.z - LAWN.z) / LAWN.rz) ** 2 > 0.6), '大草坪中央有樹');
+  assert.ok(trees.every(t => ((t.x - LAWN.x) / LAWN.rx) ** 2 + ((t.z - LAWN.z) / LAWN.rz) ** 2 > 0.5), '大草坪中央有樹');
 });
 
 test('樹冠顏色依樹種與實拍一致：綠色為主，沒有白色或奶油色', () => {

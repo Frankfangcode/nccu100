@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { R, RAMPS } from './layout.js';
 import { PAVED } from './dorms-model.js';
 import { hillRoadAt } from './hillside.js';
-import { CUTS, FILLETS, GUTTER, HAIRPIN, HALF, ROADS, WALKS, filletArc, filletHeight, insideSpan, pointOn, projectRoad, roadById, roadsNear } from './roads.js';
+import { CUTS, FILLETS, GUTTER, HAIRPIN, HALF, ROADS, WALKS, filletArc, filletAt, filletHeight, insideSpan, pointOn, projectRoad, roadById, roadsNear } from './roads.js';
+import { NORTH_TOP } from './slopes.js';
 
 /** 路面離地 3 公分、路緣 4 公分、標線 5 公分：遠看也不會和地面閃爍。 */
 export const LIFT = { road: 0.03, gutter: 0.04, mark: 0.05 };
@@ -92,12 +93,22 @@ function plain(pos) {
 }
 
 /* ---------- 路面 ---------- */
-/** 髮夾彎圓形路面露在外面的兩段圓弧（起訖角），其餘由接角連到三條路。 */
+/** 髮夾彎圓形路面露在外面的圓弧（起訖角）：只有外側，內側由 loop 與 south 之間的大圓弧收邊。 */
 const HAIR_ARCS = (() => {
-  const angle = id => FILLETS.filter(f => f.a === 'hairpin' && f.b === id).map(f => (f.pa.angle + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b);
-  const [loop] = angle('loop'), [west] = angle('west'), [s0, s1] = angle('south');
-  return [[loop, s0], [s1, west]];
+  const angle = id => FILLETS.filter(f => f.a === 'hairpin' && f.b === id).map(f => (f.pa.angle + Math.PI * 2) % (Math.PI * 2))[0];
+  return [[angle('south'), angle('west')]];
 })();
+
+/** 接角多邊形若以髮夾彎圓心當頂點，改沿圓形路面的外緣繞，坡段不會斜斜蓋過平的圓形路面。 */
+function aroundHairpin(poly) {
+  const { x, z, r } = HAIRPIN, i = poly.findIndex(p => Math.hypot(p[0] - x, p[1] - z) < 0.01);
+  if (i < 0) return poly;
+  const angle = p => Math.atan2(p[1] - z, p[0] - x), a = angle(poly[(i + poly.length - 1) % poly.length]);
+  const turn = Math.atan2(Math.sin(angle(poly[(i + 1) % poly.length]) - a), Math.cos(angle(poly[(i + 1) % poly.length]) - a)), n = Math.max(1, Math.ceil(Math.abs(turn) / 0.23));
+  // 多退 5 公分，圓形路面的邊和接角之間不露縫。
+  const arc = Array.from({ length: n + 1 }, (_, k) => [x + Math.cos(a + turn * k / n) * (r - 0.05), z + Math.sin(a + turn * k / n) * (r - 0.05)]);
+  return [...poly.slice(0, i), ...arc, ...poly.slice(i + 1)].filter((p, k, list) => { const q = list[(k + 1) % list.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.03; });
+}
 
 /**
  * 柏油路面：平的路段（flat）與坡段（slope）分開，兩者接點同高。
@@ -115,12 +126,26 @@ export function roadSurfaces() {
     }
   }
   for (const f of FILLETS) {
-    const pts = f.poly.map(([x, z]) => [x, filletHeight(f, x, z) + LIFT.road, z]);
+    const pts = aroundHairpin(f.poly).map(([x, z]) => [x, filletHeight(f, x, z) + LIFT.road, z]);
     const level = pts.every(p => Math.abs(p[1] - pts[0][1]) < 1e-9);
     const faces = THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[2])), []);
-    for (const [a, b, c] of faces) put(level ? flat : slope, pts[a], pts[b], pts[c]);
+    // 兩條坡度不同的路之間高度是彎的：切細兩層，每個頂點都取地面查詢的高度，站的地方就是看到的路面。
+    const mid = (p, q) => { const x = (p[0] + q[0]) / 2, z = (p[2] + q[2]) / 2; return [x, filletHeight(f, x, z) + LIFT.road, z]; };
+    const split = (a, b, c, depth) => {
+      if (!depth) return put(level ? flat : slope, a, b, c);
+      const p = mid(a, b), q = mid(b, c), r = mid(c, a);
+      for (const t of [[a, p, r], [p, b, q], [r, q, c], [p, q, r]]) split(...t, depth - 1);
+    };
+    for (const [a, b, c] of faces) split(pts[a], pts[b], pts[c], level ? 0 : 2);
   }
-  const { x, z, r, h } = HAIRPIN, n = 28, rim = k => { const a = k / n * Math.PI * 2; return [x + Math.cos(a) * r, h + LIFT.road, z + Math.sin(a) * r]; };
+  // 髮夾彎的圓：外側是完整的弧，內側縮到大圓弧以內，不從路邊鼓出來。
+  const { x, z, r, h } = HAIRPIN, n = 28, inner = [roadById('loop'), roadById('south')];
+  const rim = k => {
+    const a = k / n * Math.PI * 2, at = d => [x + Math.cos(a) * d, z + Math.sin(a) * d];
+    let d = r;
+    if (a > 0.1 && a < 2.2) while (d > 3 && filletAt(...at(d)) === null && inner.every(o => projectRoad(o, ...at(d)).d > o.half)) d -= 0.1;
+    const [px, pz] = at(d); return [px, h + LIFT.road, pz];
+  };
   for (let k = 0; k < n; k++) put(slope, [x, h + LIFT.road, z], rim(k), rim(k + 1));
   // 國際大樓旁那條路的盡頭收成半圓。
   const ne = roadById('ne'), e = ne.line[0], a0 = Math.atan2(ne.line[1].z - e.z, ne.line[1].x - e.x) + Math.PI / 2;
@@ -406,6 +431,13 @@ function fenceLine() {
     for (let k = i === 1 ? 0 : 1; k <= n; k++) side.push({ x: a.x + (b.x - a.x) * k / n + nx * 1.25, z: a.z + (b.z - a.z) * k / n + nz * 1.25, h: 0 });
   }
   runs.push(side);
+  // 北坡坡頂（九舍、十舍北側路外）整條圍起來，走到坡邊不會一路滑到環山一道。
+  const top = NORTH_TOP.filter(p => p[1] > R.z0 - 5), rim = [];
+  for (let i = 1; i < top.length; i++) {
+    const [ax, az, ah] = top[i - 1], [bx, bz, bh] = top[i], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 3.6)), ox = -(bz - az) / l * 0.45, oz = (bx - ax) / l * 0.45;
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) rim.push({ x: ax + (bx - ax) * k / n + ox, z: Math.max(R.z0 + 0.2, az + (bz - az) * k / n + oz), h: ah + (bh - ah) * k / n });
+  }
+  runs.push(rim);
   return runs;
 }
 

@@ -9,7 +9,7 @@
  */
 import * as THREE from 'three';
 import { scene } from '../../../core/engine.js';
-import { BOX, GRAD, basic, block, canvasTex, flat, mk, plane, toon, vText, hText } from '../../../render/kit.js';
+import { GRAD, basic, block, canvasTex, flat, mk, plane, toon, vText, hText } from '../../../render/kit.js';
 import { boxC, obbC } from '../../../core/collision.js';
 import { BUS_SHELTER, LOBBY, R, SIZE, STOP } from './layout.js';
 import { heightAt } from './terrain.js';

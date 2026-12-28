@@ -45,13 +45,15 @@ export const NORTH_ZONE = [...NORTH_FOOT, ...NORTH_TOP.slice().reverse()].map(([
 export const northField = new MeshField();
 {
   // 坡面剖面：牆頂先緩（種樹的平台），中段陡，坡頂收平；每條肋線之間再補兩條。
-  const T = [0, 0.1, 0.3, 0.5, 0.7, 0.88, 1], P = [0, 0.03, 0.28, 0.56, 0.82, 0.97, 1], rows = [];
+  const T = [0, 0.1, 0.3, 0.5, 0.7, 0.804, 1], P = [0, 0.03, 0.28, 0.56, 0.82, 0.92, 1], WEST = [0, 0.042, 0.148, 0.366, 0.727, 0.915, 1], rows = [];
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   for (let i = 0; i < NORTH_RIBS.length; i++) {
     const n = i === NORTH_RIBS.length - 1 ? 1 : 3;
     for (let k = 0; k < n; k++) {
       const next = NORTH_RIBS[Math.min(i + 1, NORTH_RIBS.length - 1)], [f, t] = [0, 1].map(e => mix(NORTH_RIBS[i][e], next[e], k / n));
-      rows.push(T.map((u, j) => [f[0] + (t[0] - f[0]) * u, f[2] + (t[2] - f[2]) * P[j], f[1] + (t[1] - f[1]) * u]));
+      // 西端第一條肋線接五六舍山坡（hillside.js 的網格），剖面先照那邊的形狀，再慢慢變成自己的，接縫兩邊同高。
+      const blend = i ? 1 : k / n;
+      rows.push(T.map((u, j) => [f[0] + (t[0] - f[0]) * u, f[2] + (t[2] - f[2]) * (WEST[j] + (P[j] - WEST[j]) * blend), f[1] + (t[1] - f[1]) * u]));
     }
   }
   northField.strip(rows);
@@ -86,7 +88,7 @@ const LAWN_EDGE = HALF;
   lawnField.tri([c[0], c[2], c[1]], rows[0][0], rows[0].at(-1));
 }
 /** 環山二道東段（含北側路肩）加大草坪的範圍。 */
-export const SHOULDER = 3.6;
+export const SHOULDER = 3.55;
 export const LAWN_ZONE = (() => {
   const north = [];
   for (let s = RING_S.end; s > RING_S.level2; s -= 2) north.push(off(s, -SHOULDER).slice(0, 2));

@@ -1,7 +1,7 @@
 // 依三層分區查詢地面高度，保持純函式，供後續階梯、坡道與場景共用。
 import { REGIONS, FILL_REGIONS, LEVELS, STAIRS, RAMPS, R, LAYOUT, PLAZA, ZQ10 } from './layout.js';
 import { hillsideAt, hillRoadAt, bindStairHeight, HILL_SEAMS, HILL_SIDE, inHill, jointAt } from './hillside.js';
-import { EAST_SEAM, NORTH_FOOT } from './slopes.js';
+import { EAST_SEAM, NORTH_FOOT, northField } from './slopes.js';
 
 /** 投影到最近的折線段，等距時保留較小的沿線距離。 */
 export function projectToPath(x, z, path) {
@@ -348,6 +348,9 @@ export function wallSegments() {
       const roadOpening = LAYOUT.roads.some(road => [510739837,1313447898,1313447899].includes(road.osm)
         && projectToPath(...middle, road.pts).distance <= (0.9 + length / count / 2) ** 2);
       if (blocked || roadOpening) { run = null; continue; }
+      // 分區界線從北坡底下穿過時兩側都是連續陡坡，坡度大不算斷差，不長牆。
+      const nx = -(b[1] - a[1]) / length * 0.3, nz = (b[0] - a[0]) / length * 0.3;
+      if (source === 'region' && [-1, 1].every(k => northField.at(middle[0] + nx * k, middle[1] + nz * k) !== null)) { run = null; continue; }
       const heights = wallHeights(start, end);
       if (heights.high - heights.low <= 0.5) { run = null; continue; }
       const merged = run && wallHeights(run.a, end);

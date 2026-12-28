@@ -11,15 +11,13 @@
  * 區內高度以「離控制線距離的反比加權」平滑內插，再存成 1 公尺網格供查詢與建模共用。
  */
 import { FOOT_LINE, STAIRS } from './layout.js';
-import { HAIRPIN, HALF, filletAt, pointOn, roadById, roadsNear } from './roads.js';
+import { GUTTER, HAIRPIN, HALF, filletAt, pointOn, roadById, roadsNear } from './roads.js';
 import { BANK, RING_S, SHOULDER, bankHeight, lawnField, northField } from './slopes.js';
 
 const GRID = 2;
 const ROAD_HALF = HALF;
-// 照片 9131、9132：坡腳垂直水泥牆約是牆邊轎車高度的兩倍。
-export const FOOT_H = 3.2;
 
-/** 坡腳擋土牆頂線（同時是新的第一層邊界），南端逐漸降到環山二道路面。 */
+/** 坡腳擋土牆頂線（同時是新的第一層邊界），南端逐漸降到環山二道路面。照片 9131、9132：牆高約是牆邊轎車的兩倍。 */
 export const FOOT = FOOT_LINE;
 
 /**
@@ -169,8 +167,17 @@ let stairHeightFn = null;
 /** terrain.js 注入階梯高度查詢，避免兩檔互相 import。 */
 export function bindStairHeight(fn) { stairHeightFn = fn; grid = null; jointCache = null; }
 
+/** 在好漢坡踏板底下時回傳踏面往下 0.35 公尺，否則 null。 */
+function underTread(x, z) {
+  if (stairHeightFn) for (const s of stairLines()) { const p = projectLine(x, z, s.path); if (p.d <= s.width / 2) return stairHeightFn(s, p.s) - 0.35; }
+  return null;
+}
+
 /** 控制線加權內插（未經網格化），只在建網格時呼叫。 */
 function sculpt(x, z) {
+  // 好漢坡踏板底下的網格點先壓低（下端穿過坡腳線、上端接到路邊都是），草地不會從階梯中間刺出來。
+  const under = underTread(x, z);
+  if (under !== null) return under;
   // 路面與路邊 1.5 公尺的網格點壓在路面下，2 公尺網格的草地不會從路邊冒出鋸齒。
   const road = hillRoadAt(x, z, 1.5);
   if (road !== null) return road - 0.15;
@@ -196,7 +203,6 @@ function sculpt(x, z) {
   add(HAIRPIN.h, Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) - HAIRPIN.r);
   if (stairHeightFn) for (const s of stairLines()) {
     const p = projectLine(x, z, s.path), h = stairHeightFn(s, p.s), edge = p.d - s.width / 2;
-    if (edge <= 0) return h - 0.35;
     add(h, edge);
     // 靠山側緊貼石砌擋土牆：牆頂比踏面高，往外三公尺內接回山坡。
     const segmentSide = s.hill[Math.min(p.i, s.hill.length) - 1];
@@ -239,7 +245,8 @@ export function hillsideAt(x, z) {
     const edge = x < -2 && z > -12 && z < 72 ? hillRoadAt(x, z) : null;
     return edge === null || edge >= 2 ? null : { kind: 'hillside', h: edge, road: true };
   }
-  const road = hillRoadAt(x, z);
+  // 路緣（路面外 0.3 公尺）和路面同高，走過路邊不會陷一下。
+  const road = hillRoadAt(x, z, GUTTER);
   if (road !== null) return { kind: 'hillside', h: road, road: true };
   // 坡腳擋土牆頂 0.6 公尺內取精確牆高，整道牆高度一致才能合併成長牆。
   const foot = projectLine(x, z, FOOT);
@@ -281,7 +288,7 @@ export function hillVertex(i, j) {
     if (!best || d < best.d) best = { d, px, pz };
   });
   // 吸附點往內縮 1 公分，取山坡這一側的高度。
-  const inward = projectLine(best.px, best.pz, FOOT).d < 0.05 ? lineHeight(FOOT, projectLine(best.px, best.pz, FOOT)) : sculpt(best.px, best.pz);
+  const inward = underTread(best.px, best.pz) ?? (projectLine(best.px, best.pz, FOOT).d < 0.05 ? lineHeight(FOOT, projectLine(best.px, best.pz, FOOT)) : sculpt(best.px, best.pz));
   return [best.px, inward, best.pz];
 }
 

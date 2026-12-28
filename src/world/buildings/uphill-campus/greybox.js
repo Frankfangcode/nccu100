@@ -64,9 +64,9 @@ const paintMaterial = new THREE.MeshToonMaterial({ vertexColors: true, polygonOf
  * userData.layer 是合批後的網格名稱：地圖與遠景工具用名字找得到，屋頂掃描與鏡頭遮擋略過（noOcc）。
  */
 function addRoads(group, surfaces) {
-  addMerged(group, '道路', [surfaces.flat], roadMaterial).userData.layer = '環山道路';
+  Object.assign(addMerged(group, '道路', [surfaces.flat], roadMaterial).userData, { layer: '環山道路', surface: true, surfaceOffset: 0.03 });
   const { marks, gutters } = roadMarks();
-  addMerged(group, '路緣與人行道', [gutters, walkGeometry()], groundMaterial).userData.layer = '環山道路';
+  Object.assign(addMerged(group, '路緣與人行道', [gutters, walkGeometry()], groundMaterial).userData, { layer: '環山道路', surface: true, surfaceOffset: 0.04 });
   const lines = addMerged(group, '道路標線', [marks], paintMaterial);
   // 「慢」字的貼圖由 map.js 進場時畫上，Node 測試只看幾何。
   const words = new THREE.Mesh(slowWords(), new THREE.MeshBasicMaterial({ color: '#f4f4ee', transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));

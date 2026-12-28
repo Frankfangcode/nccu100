@@ -11,7 +11,7 @@ import { R } from './layout.js';
 import { heightAt } from './terrain.js';
 import { ROADS } from './roads.js';
 import { ASPHALT, LIFT } from './road-model.js';
-import { farCrownGeometry } from './trees.js';
+import { outerCrownGeometry } from './trees.js';
 import { valleyDrop } from './taipei-view.js';
 
 const smooth = t => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
@@ -114,7 +114,7 @@ export function createOutskirts() {
   const paint = (g, hex) => { const c = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) c.toArray(a, i); g.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); return g; };
   const land = mergeBufferGeometries([paint(groundGeometry(), '#5c9a48'), paint(roadGeometry(), ASPHALT)]);
   const ground = new THREE.Mesh(land, new THREE.MeshToonMaterial({ vertexColors: true })); ground.name = '圖外山坡'; ground.userData.noOcc = true; root.add(ground);
-  const shape = farCrownGeometry(), leaf = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true }), blocks = new Map();
+  const shape = outerCrownGeometry(), leaf = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true }), blocks = new Map();
   for (const c of outerCrowns()) { const key = c[0] > 60 || c[2] < R.z0 ? '東' : '西南'; (blocks.get(key) ?? blocks.set(key, []).get(key)).push(c); }
   const o = new THREE.Object3D(), color = new THREE.Color();
   for (const [key, list] of blocks) {
