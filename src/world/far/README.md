@@ -31,6 +31,7 @@ npm run far
 
 ## 注意
 
-- 新東西如果會動、會開關，或是路人，請給名字並加進 `scripts/far/page.js` 的 `SKIP`，不然會被印在遠看版裡。
+- 新東西如果會動、會開關，或是路人，請給名字並加進 `scripts/far/page.js` 的 `SKIP`（沒有名字的加進 `ROAMING`），不然會被印在遠看版裡，每次烘焙的結果也會不一樣。
+- 地圖邊界外、兩張圖的同一條路要接起來的那幾段在 `scripts/far/seam.js`。改了宿舍區北邊或好漢坡附近的路線，重跑後請到圍欄邊看一眼。
 - 原本的假背景還留著（`uphill-teaching/scenery.js` 的 `backdrop()`、`terrain/fengyu-corridor.js` 後段、`environment/maokong-gondola.js` 的宿舍），下載好之前和下載失敗時用。要改名字的話，`swap.js` 也要一起改。
 - 網址加 `?far=0` 可以關掉，比較改之前的樣子。

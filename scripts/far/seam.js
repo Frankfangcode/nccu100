@@ -95,8 +95,9 @@ export function bed(viewer, x, z, h) {
     if (beyond(l, x, z, 26)) continue; const q = near(l.line, x, z), hw = halfAt(l, q.s); if (q.d > 26) continue; const e = q.d - hw - 1.3, y = q.y - 0.12;
     if (e <= -1) floor = Math.min(floor, y - 0.42);
     if (e <= 0) { const k = ease(-1, 0, e); h = q.over ? Math.min(h, mix(y - 0.42, y, k)) : mix(y - 0.42, y, k); continue; }
-    const w = l.wall && q.o > 0 ? wallAt(l, q.s) : null, near0 = w ? 14 * (1 - ease(0.3, 5, FRAME.dorm.z0 - z)) * ease(w.o, w.o + 1.6, q.d) : 0;   // 緊貼圍欄的地面要跟圖內接上，不能挖
-    const top = w ? 0.05 + w.h * ease(w.o - 1.6, w.o + 1.1, q.d) + Math.max(0, q.d - w.o - 1.1) * 1.1 + near0 : e * 0.75 + near0, k = 1 - ease(16, 26, q.d);
+    const w = l.wall && q.o > 0 ? wallAt(l, q.s) : null, near0 = w ? 14 * (1 - ease(0.3, 5, FRAME.dorm.z0 - z)) : 0;   // 牆頂後面那條草坡由 draw 直接鋪（格子兩公尺一格，跨過牆會在牆前冒出尖角），底下的地形晚一點再升起來   // 緊貼圍欄的地面要跟圖內接上，不能挖
+    const away = ease(BACK + 18, BACK + 30, q.s);   // 離圍欄遠了就看不出來，國際大樓的地坪也在那裡，不動
+    const top = w ? 0.05 + (w.h + Math.max(0, q.d - w.o - 1.1) * 1.1 + near0) * ease(w.o + mix(1.7, -1.6, away), w.o + mix(3.9, 1.1, away), q.d) : e * 0.75 + near0, k = 1 - ease(16, 26, q.d);
     h = mix(h, Math.max(y - e * 0.6, Math.min(y + top, h)), k);
   }
   return Math.min(h, floor);
@@ -158,6 +159,10 @@ export function draw(viewer, k, grass, ground = null) {
       if (l.style === 'one') for (const o of [-0.12, 0.12]) band(o - 0.05, o + 0.05, o - 0.05, o + 0.05, '#eeb544', LINE);
       if (l.style === 'main' && Math.floor(a.s / 1.25) % 4 < 2 && !open(i, 0)) band(-0.07, 0.07, -0.07, 0.07, hex(INK.yellow, '#eeb544', blend), LINE);
     }
+    if (l.wall && ground) {   // 牆頂後面的草坡：從牆頂接到山坡
+      const high = (x, z) => (z > edge - 0.6 ? dormH(x, Math.max(z, edge + 0.05)) - 0.02 : ground(x, z) + 0.05), row = p => { const w = wallAt(l, p.s), v = o => at(p, o), a = v(w.o + 0.55), c = v(w.o + 4.6), d = v(w.o + 6.2), top = p.y + w.h - 0.04, far = Math.max(top - 1.2, high(c[0], c[2])), m = v(w.o + 2.6); a[1] = top; m[1] = mix(top, far, 0.5); c[1] = far; d[1] = Math.min(far, high(d[0], d[2])) - 0.6; return [a, m, c, d]; };
+      for (let i = 0; i + 1 < L.length && L[i].s < BACK + 27; i++) { const a = row(L[i]), b = row(L[i + 1]); for (let j = 0; j < 3; j++) flat(a[j], b[j], b[j + 1], a[j + 1], grass(...a[j])); }
+    }
     if (l.wall) for (let i = 0; i + 1 < L.length; i++) {   // 靠山側的擋土牆：正面、牆頂、壓頂
       const a = L[i], b = L[i + 1], A = wallAt(l, a.s), B = wallAt(l, b.s), c = hex(INK.wall, i % 3 ? '#b8b2a2' : '#ada797', t(a.s)), p = at(a, A.o, -0.7), q = at(b, B.o, -0.7), p1 = at(a, A.o + 0.12, A.h), q1 = at(b, B.o + 0.12, B.h), p2 = at(a, A.o + 0.62, A.h), q2 = at(b, B.o + 0.62, B.h);
       face(c, q, p, p1, q1); flat(p1, q1, q2, p2, hex(c, '#e4decf', 0.35)); face(c, p2, q2, at(b, B.o + 0.62, -0.7), at(a, A.o + 0.62, -0.7));
@@ -165,7 +170,7 @@ export function draw(viewer, k, grass, ground = null) {
   }
   for (const c of corners) round(c);
   if (edge !== null && ground) {   // 圍欄外第一條草地：貼著圖內的地面邊緣，三公尺外接到烘焙的地形，路底下壓低
-    const y = (x, z, h) => { for (const l of lanes) { const q = near(l.line, x, z), w = halfAt(l, q.s) + 0.35; if (q.d < w + 0.9) h = Math.min(h, q.y - mix(0.02, 0.14, 1 - ease(w, w + 0.9, q.d))); if (l.wall && q.o > 0) { const m = wallAt(l, q.s); if (q.d < m.o + 1.4) h = Math.min(h, q.y - 0.1 + m.h * ease(m.o - 1.2, m.o + 1.4, q.d)); } } return h; }, busy = x => lanes.some(l => near(l.line, x, edge).d < 8);
+    const y = (x, z, h) => { for (const l of lanes) { const q = near(l.line, x, z), w = halfAt(l, q.s) + 0.35; if (q.d < w + 0.9) h = Math.min(h, q.y - mix(0.02, 0.14, 1 - ease(w, w + 0.9, q.d))); if (l.wall && q.o > 0) { const m = wallAt(l, q.s); if (q.d < m.o + 1.2) h = Math.min(h, q.y - 0.1); } } return h; }, busy = x => lanes.some(l => near(l.line, x, edge).d < 8);
     const row = x => [[edge, dormH(x, edge + 0.05) - 0.02], [edge - 1.4, mix(dormH(x, edge + 0.05), ground(x, edge - 3.2), 0.45)], [edge - 3.2, ground(x, edge - 3.2) + 0.07], [edge - 4.6, ground(x, edge - 4.6) - 0.5]].map(([z, h]) => [x, y(x, z, h), z]);
     for (let x = FRAME.dorm.x0 - 2; x < FRAME.dorm.x1 + 2;) { const n = x + (busy(x) ? 0.8 : 2.5), a = row(x), b = row(n); for (let i = 0; i < 3; i++) flat(a[i], b[i], b[i + 1], a[i + 1], grass((x + n) / 2, a[i][1], a[i][2])); x = n; }
   }

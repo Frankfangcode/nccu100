@@ -20,6 +20,8 @@ import { ROADS } from '/src/world/buildings/uphill-teaching/layout.js';
 import { heightAt as dormH } from '/src/world/buildings/uphill-campus/terrain.js';
 import { FRAME, PLACE, allowed, dormBlock, toSource, toViewer } from '/src/world/far/placement.js';
 import { OUTER_RIVERS, PAINT, dormGround, downhillGround, ease, outerRiverY, sink, teachingGround, terrainMesh, tight, wet } from './ground.js';
+import { driveCar } from '/src/actors/campus-bus.js';
+import { pang } from '/src/actors/pangolin.js';
 import { GROVES, crownOk, draw as seam, loneTree, replaced } from './seam.js';
 import { slopeAt } from '/src/world/environment/mountains.js';
 import { crownMesh } from '/src/world/far/format.js';
@@ -63,6 +65,8 @@ const SKIP = {
   teaching: /^(山坡|遠山|遠景建物|植栽|山下平地|渡賢橋|路面標字|風雩走廊掛牌|字：)|culture/,
   dorm: /台北|遠山|圖外|圍籬|山谷|跨年|煙火|宿舍區樹木|culture/,
 };
+/** 會自己跑來跑去的：沒有名字，照物件認。印進去的話，遠看會多一台停著不動的公車，而且每次烘焙位置都不一樣 */
+const ROAMING = [driveCar, pang];
 const WATER = { 景美溪與指南溪: '#74bccd' };
 
 function flatten(id) {
@@ -99,7 +103,7 @@ function flatten(id) {
     if (SKIP[id].test(where) || leaves.has(p) || o.renderOrder === -1 && mat.isShaderMaterial) return; const water = Object.keys(WATER).find(k => where.includes(k)), line = mat === OUT;
     if (!line && !water && (mat.side === THREE.BackSide || mat.isShaderMaterial || (mat.transparent && (mat.opacity < 0.6 || mat.map)))) return;   // 透明底的貼圖是招牌的字，遠看只剩一團，不要
     if (o.isInstancedMesh && (TRUNKS.has(mat.color?.getHexString()) || p.count === 5 || g.attributes.aFade)) return;   // 樹幹、草、會淡出的樹冠
-    for (let q = o; q && q !== top; q = q.parent) if (q.children.some(c => c.isSprite)) return;                          // 頭上有名牌的是路人
+    for (let q = o; q && q !== top; q = q.parent) if (ROAMING.includes(q) || q.children.some(c => c.isSprite)) return;                          // 頭上有名牌的是路人
     if (water && !mat.isShaderMaterial && mat.color?.getHexString() === '7f9a55' && id === 'downhill') return;
     if (!names.includes(where)) names.push(where); cur = names.indexOf(where); fl = line ? FLAG.line : FLAG.plain;
     const uv = g.attributes.uv, vc = mat.vertexColors && g.attributes.color, ix = g.index, count = ix ? ix.count : p.count, im = uv ? picture(mat.map) : null, N = o.isInstancedMesh ? o.count : 1, tint = line ? { r: 0.012, g: 0.013, b: 0.04 } : water ? new THREE.Color(WATER[water]) : mat.color || { r: 1, g: 1, b: 1 }; if (!g.boundingSphere) g.computeBoundingSphere();
