@@ -19,6 +19,7 @@ import { rooms } from './rooms.js';
 import { camera, renderer, scene } from './engine.js';
 import { colliders, resolve } from './collision.js';
 import { roofStats } from './roof.js';
+import { cameraColliderStats, getCameraCollider } from '../systems/camera-colliders.js';
 import { bakeStats } from '../world/bake/index.js';
 import { becomeEagle } from '../actors/player.js';
 import { canvasTexStats } from '../render/kit.js';
@@ -29,7 +30,7 @@ if (on) {
   window.__game = {
     perf: performanceMonitor, miniMapCacheStats: getMiniMapCacheStats,
     state, world, pos, spots, heightAt: groundH, zoneOf, scene, camera, renderer, colliders, resolve,
-    rooms, enterRoom, exitRoom, bakeStats, becomeEagle, canvasTexStats, mobileShadowStats, roof: roofStats,
+    rooms, enterRoom, exitRoom, bakeStats, becomeEagle, canvasTexStats, mobileShadowStats, roof: roofStats, camCol: cameraColliderStats, camColLayer: getCameraCollider,
     teleport(x, z) { pos.set(x, groundH(x, z), z); },
     view(...v) { state.viewCam = v.length === 6 ? v : null; },
   };

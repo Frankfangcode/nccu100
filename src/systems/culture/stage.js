@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { state } from '../../core/state.js';
+import { rayCameraCollider } from '../camera-colliders.js';
 import { camera } from '../../core/engine.js';
 import { colliders, isPositionClear } from '../../core/collision.js';
 import { groundH, pos, vel } from '../../core/gameplay.js';
@@ -28,8 +29,8 @@ function open(n, look, cam) {
   const list = state.room ? rooms[state.room].colliders : colliders, rule = { colliders: list, validate: () => true };
   a.set(...look); b.set(...cam); const far = a.distanceTo(b), steps = Math.ceil(far / 0.3); a.y += 0.35;
   for (let i = 2; i <= steps; i++) { const k = i / steps; probe.x = a.x + (b.x - a.x) * k; probe.y = a.y + (b.y - a.y) * k; probe.z = a.z + (b.z - a.z) * k; if (!isPositionClear(probe, 0.2, rule)) return false; }
-  ray.set(a, b.clone().sub(a).normalize()); ray.far = far;
-  if (state.OCC?.length && ray.intersectObjects(state.OCC, false).length) return false;
+  const dir = b.clone().sub(a).normalize();
+  if (rayCameraCollider(a.x, a.y, a.z, dir.x, dir.y, dir.z, far, state.OCC, ray) < far) return false;
   return NPCS.every(o => {
     if (o === n || !o.g.visible || (o.room || null) !== (state.room || null)) return true;
     const p = o.g.position, dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)));
