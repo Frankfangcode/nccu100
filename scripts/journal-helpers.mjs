@@ -13,4 +13,6 @@ export async function jumpToJournalTab(page, tab) {
 export async function closeJournal(page) {
   if (await page.locator('#journal').isVisible()) await page.keyboard.press('Escape');
   await page.locator('#journal').waitFor({ state: 'hidden' });
+  // 按 Esc 時瀏覽器要到下一格畫面才送出 close，遊戲那時才解鎖；軟體繪圖一格可能超過半秒。一直沒解鎖就會逾時失敗
+  await page.waitForFunction(() => !window.__game?.state.bzBoothBrowsing, null, { timeout: 15000 });
 }
