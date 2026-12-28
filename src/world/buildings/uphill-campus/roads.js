@@ -205,7 +205,7 @@ export function roadsNear(x, z) {
 
 /** 離最近車道邊緣的距離（路面內為負）；9 公尺外回傳 Infinity。 */
 export function roadGap(x, z) {
-  let gap = Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) - HAIRPIN.r;
+  let gap = Math.max(Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) - HAIRPIN.r, ISLE.r - Math.hypot(x - ISLE.x, z - ISLE.z));
   if (gap > 9) gap = Infinity;
   for (const p of roadsNear(x, z)) gap = Math.min(gap, p.d - p.road.half);
   return gap;
@@ -272,6 +272,10 @@ function solveCorner([idA, idB, from, r]) {
   return { a: a.id, b: b.id, x, z, r, a0, sweep, pa, pb, h: (pa.h + pb.h) / 2, residual: Math.abs(pa.d - a.half - r) + Math.abs(pb.d - b.half - r) };
 }
 export const FILLETS = CORNERS.map(solveCorner);
+/** 髮夾彎內側的草地：loop 和 south 之間的大圓弧，圓形路面到這裡為止，不往草地鼓出去。 */
+const ISLE = FILLETS.find(f => f.a === 'loop' && f.b === 'south');
+/** 是不是在髮夾彎的圓形路面上（margin 往外多算幾公尺）。 */
+export const onHairpin = (x, z, margin = 0) => Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) <= HAIRPIN.r + margin && Math.hypot(x - ISLE.x, z - ISLE.z) >= ISLE.r - margin;
 
 /** 圓弧上離圓心 radius 的點，由 a 路切點走到 b 路切點。 */
 export function filletArc(f, radius = f.r) {

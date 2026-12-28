@@ -11,7 +11,7 @@
  * 區內高度以「離控制線距離的反比加權」平滑內插，再存成 1 公尺網格供查詢與建模共用。
  */
 import { FOOT_LINE, STAIRS } from './layout.js';
-import { GUTTER, HAIRPIN, HALF, filletAt, pointOn, roadById, roadsNear } from './roads.js';
+import { GUTTER, HAIRPIN, HALF, filletAt, onHairpin, pointOn, roadById, roadsNear } from './roads.js';
 import { BANK, RING_S, SHOULDER, bankHeight, lawnField, northField } from './slopes.js';
 
 const GRID = 2;
@@ -117,7 +117,7 @@ export function inHill(x, z) {
 
 /** 路面高度：在山坡道路、路口接角或髮夾彎路面範圍內回傳該處路面，否則 null。 */
 export function hillRoadAt(x, z, margin = 0) {
-  if (Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) <= HAIRPIN.r + margin) return HAIRPIN.h;
+  if (onHairpin(x, z, margin)) return HAIRPIN.h;
   // 路口兩段路面會重疊，畫面看到的是較高那段，查詢也取重疊處最高的路面；路線兩端是平切的，不算端點外的半圓。
   let top = null;
   for (const p of roadsNear(x, z)) {

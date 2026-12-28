@@ -344,9 +344,9 @@ float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }`)
   material.customProgramCacheKey = () => (ink ? 'uphill-crown-ink' : 'uphill-crown');
 }
 function plantTrees() {
-  const root = createTrees(), { leaf, ink, trunk } = root.userData;
-  leaf.gradientMap = GRAD; trunk.gradientMap = GRAD;
-  fadeShader(leaf, false); fadeShader(ink, true);
+  const root = createTrees(), { leaf, far, ink, trunk } = root.userData;
+  for (const m of [leaf, far, trunk]) m.gradientMap = GRAD;
+  fadeShader(leaf, false); fadeShader(far, false); fadeShader(ink, true);
   scene.add(root); fading = fadeList(root);
 }
 /** 進出宿舍區時登記、撤下會擋鏡頭的樹（index.js 的 onEnter、onExit 呼叫），山下時不用每一幀多檢查這幾百棵。 */

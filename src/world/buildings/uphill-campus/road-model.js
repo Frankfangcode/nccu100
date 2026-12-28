@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { R, RAMPS } from './layout.js';
 import { PAVED } from './dorms-model.js';
 import { hillRoadAt } from './hillside.js';
-import { CUTS, FILLETS, GUTTER, HAIRPIN, HALF, ROADS, WALKS, filletArc, filletAt, filletHeight, insideSpan, pointOn, projectRoad, roadById, roadsNear } from './roads.js';
+import { CUTS, FILLETS, GUTTER, HAIRPIN, HALF, ROADS, WALKS, filletArc, filletHeight, insideSpan, onHairpin, pointOn, projectRoad, roadById, roadsNear } from './roads.js';
 import { NORTH_TOP } from './slopes.js';
 
 /** 路面離地 3 公分、路緣 4 公分、標線 5 公分：遠看也不會和地面閃爍。 */
@@ -100,8 +100,9 @@ const HAIR_ARCS = (() => {
 })();
 
 /** 接角多邊形若以髮夾彎圓心當頂點，改沿圓形路面的外緣繞，坡段不會斜斜蓋過平的圓形路面。 */
-function aroundHairpin(poly) {
-  const { x, z, r } = HAIRPIN, i = poly.findIndex(p => Math.hypot(p[0] - x, p[1] - z) < 0.01);
+function aroundHairpin(list) {
+  // 髮夾彎接角的頭尾兩點都是圓心，先併成一點。
+  const { x, z, r } = HAIRPIN, poly = list.filter((p, k) => { const q = list[(k + 1) % list.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.01; }), i = poly.findIndex(p => Math.hypot(p[0] - x, p[1] - z) < 0.01);
   if (i < 0) return poly;
   const angle = p => Math.atan2(p[1] - z, p[0] - x), a = angle(poly[(i + poly.length - 1) % poly.length]);
   const turn = Math.atan2(Math.sin(angle(poly[(i + 1) % poly.length]) - a), Math.cos(angle(poly[(i + 1) % poly.length]) - a)), n = Math.max(1, Math.ceil(Math.abs(turn) / 0.23));
@@ -126,7 +127,8 @@ export function roadSurfaces() {
     }
   }
   for (const f of FILLETS) {
-    const pts = aroundHairpin(f.poly).map(([x, z]) => [x, filletHeight(f, x, z) + LIFT.road, z]);
+    // 髮夾彎內側的大圓弧在圓形路面以內，直接連到圓心。
+    const pts = (f.a === 'loop' ? f.poly : aroundHairpin(f.poly)).map(([x, z]) => [x, filletHeight(f, x, z) + LIFT.road, z]);
     const level = pts.every(p => Math.abs(p[1] - pts[0][1]) < 1e-9);
     const faces = THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[2])), []);
     // 兩條坡度不同的路之間高度是彎的：切細兩層，每個頂點都取地面查詢的高度，站的地方就是看到的路面。
@@ -139,11 +141,11 @@ export function roadSurfaces() {
     for (const [a, b, c] of faces) split(pts[a], pts[b], pts[c], level ? 0 : 2);
   }
   // 髮夾彎的圓：外側是完整的弧，內側縮到大圓弧以內，不從路邊鼓出來。
-  const { x, z, r, h } = HAIRPIN, n = 28, inner = [roadById('loop'), roadById('south')];
+  const { x, z, r, h } = HAIRPIN, n = 28;
   const rim = k => {
     const a = k / n * Math.PI * 2, at = d => [x + Math.cos(a) * d, z + Math.sin(a) * d];
     let d = r;
-    if (a > 0.1 && a < 2.2) while (d > 3 && filletAt(...at(d)) === null && inner.every(o => projectRoad(o, ...at(d)).d > o.half)) d -= 0.1;
+    while (d > 3 && !onHairpin(...at(d))) d -= 0.1;
     const [px, pz] = at(d); return [px, h + LIFT.road, pz];
   };
   for (let k = 0; k < n; k++) put(slope, [x, h + LIFT.road, z], rim(k), rim(k + 1));
@@ -300,11 +302,12 @@ export function roadMarks() {
   }
   for (const f of FILLETS) {
     if (openPaving(f.x, f.z)) continue;
-    arcBand(gutter, f, f.r - GUTTER, f.r, GUTTER_COLOR, LIFT.gutter);
+    // 路緣往路面多蓋 6 公分，圓弧折線和柏油之間不露草縫。
+    arcBand(gutter, f, f.r - GUTTER, f.r + 0.06, GUTTER_COLOR, LIFT.gutter);
     arcBand(paint, f, f.r + 0.34, f.r + 0.46, WHITE, LIFT.mark);
     if (f.a === 'ring' && f.b.startsWith('statue')) arcBand(paint, f, f.r + 0.11, f.r + 0.23, RED, LIFT.mark);
   }
-  hairBand(gutter, HAIRPIN.r, HAIRPIN.r + GUTTER, GUTTER_COLOR, LIFT.gutter);
+  hairBand(gutter, HAIRPIN.r - 0.06, HAIRPIN.r + GUTTER, GUTTER_COLOR, LIFT.gutter);
   hairBand(paint, HAIRPIN.r - 0.46, HAIRPIN.r - 0.34, WHITE, LIFT.mark);
   for (const [id, base, offset] of SLOW_BANDS) {
     const road = roadById(id), s = sOf(road, base, offset);

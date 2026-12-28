@@ -8,6 +8,7 @@ import { R, STAIRS, RAMPS, LAYOUT, FLOOR_H, LEVELS, ANCHORS, BUILDING_FLOORS, LO
 import { heightAt, platformLevel, wallSegments, rampHeight, projectToPath, landscapeAt } from '../terrain.js';
 import {isInsideLobby} from '../lobby.js';
 import { inGrove } from '../groves.js';
+import { bankNodes } from '../wall-model.js';
 import { pointOn, projectRoad, roadById } from '../roads.js';
 
 function distance(p, c) {
@@ -88,12 +89,14 @@ test('平台挖槽後，射線地表高度符合平台、階梯與坡道查詢',
   const { createGreybox } = await import('../greybox.js');
   const model = createGreybox(); model.updateMatrixWorld(true);
   const surfaces = model.children.filter(m => m.userData.surface);
-  const ray = new THREE.Raycaster(), walls = wallSegments();
+  const ray = new THREE.Raycaster(), walls = wallSegments(), bankLine = bankNodes().map(p => [p.x, p.z]);
   let samples = 0;
   for (let x = R.x0; x <= R.x1; x += 2) for (let z = R.z0; z <= R.z1; z += 2) {
     // 8c 大廳地板與安全開口由 lobby.test 的正式射線及穿越測試覆蓋。
     if(isInsideLobby(x,z))continue;
     if (walls.some(w => project(x, z, [w.a, w.b]) < 1)) continue;
+    // 環山二道靠山側的擋土牆沿平順路線另外建模（wall-model.js），牆身 0.5 公尺內比照牆段略過。
+    if (project(x, z, bankLine) < 0.5) continue;
     ray.set(new THREE.Vector3(x, 40, z), new THREE.Vector3(0, -1, 0));
     const hits = ray.intersectObjects(surfaces, false);
     assert(hits.length, `地表缺口：${x},${z}`);

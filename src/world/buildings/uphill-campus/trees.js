@@ -291,7 +291,9 @@ function trunkGeometry() {
 export function createTrees({ reach = 5 } = {}) {
   const root = new THREE.Group(); root.name = '宿舍區樹木';
   const lumps = crownLumps(), chunks = new Map(), hi = crownGeometry(), shell = crownGeometry(false), lo = farCrownGeometry();
-  const leaf = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true }), ink = new THREE.MeshBasicMaterial({ color: '#2a2c4a', side: THREE.BackSide });
+  // 遠看的樹冠沒有底面：從坡下往上看會看進去，畫兩面就不會露空（近看的有底面，只畫外側）。
+  const leaf = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true }), far = leaf.clone(), ink = new THREE.MeshBasicMaterial({ color: '#2a2c4a', side: THREE.BackSide });
+  far.side = THREE.DoubleSide;
   lumps.forEach(l => { const key = chunkOf(l.tree < 0 ? l : planting().trees[l.tree]); (chunks.get(key) ?? chunks.set(key, []).get(key)).push(l); });
   const fades = new Map(), o = new THREE.Object3D(), c = new THREE.Color();
   for (const [key, list] of chunks) {
@@ -317,11 +319,11 @@ export function createTrees({ reach = 5 } = {}) {
     // 描邊只套每棵樹的主要葉叢，被大團蓋住的小團省掉。
     const drawn = list.filter(l => l.tree >= 0 && l.far);
     if (drawn.length) close.add(batch(shell, ink, drawn, 0.055, '樹冠描邊'));
-    lod.addLevel(close, 0); lod.addLevel(batch(lo, leaf, list.filter(l => l.far), 0.22, '樹冠（遠）'), 1); close.visible = false;
+    lod.addLevel(close, 0); lod.addLevel(batch(lo, far, list.filter(l => l.far), 0.22, '樹冠（遠）'), 1); close.visible = false;
     root.add(lod);
   }
   const trunk = new THREE.Mesh(trunkGeometry(), new THREE.MeshToonMaterial({ vertexColors: true })); trunk.name = '樹幹'; trunk.userData.noOcc = true; root.add(trunk);
-  root.userData = { noOcc: true, leaf, ink, trunk: trunk.material, fades };
+  root.userData = { noOcc: true, leaf, far, ink, trunk: trunk.material, fades };
   return root;
 }
 

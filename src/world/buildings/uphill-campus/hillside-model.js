@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { R, STAIRS } from './layout.js';
 import { FOOT, HILL_ROADS, PAD, HAIRPIN, HILL_GRID, ROAD_HALF, bankAt, hillNode, hillVertex, hillRoadAt, inHill, projectLine, HILL_SIDE, STONE, stairJoints } from './hillside.js';
 import { heightAt, landscapeAt, stairHeight } from './terrain.js';
-import { pointOn, roadById } from './roads.js';
+import { onHairpin, pointOn, roadById } from './roads.js';
 import { roadsideProps } from './road-model.js';
 import { GROVE_SHAPES, inGrove } from './groves.js';
 import { BANK, LAWN, NORTH_TOP, RING_S, SHOULDER, bankHeight, lawnField, northField } from './slopes.js';
@@ -67,7 +67,7 @@ function underStair(x, z) {
 }
 
 function underRoad(x, z) {
-  if (Math.hypot(x - HAIRPIN.x, z - HAIRPIN.z) < HAIRPIN.r - 1.8) return true;
+  if (onHairpin(x, z, -0.5)) return true;
   return HILL_ROADS.some(r => projectLine(x, z, r.pts).d < ROAD_HALF - 0.5);
 }
 
