@@ -8,7 +8,7 @@ import { ROADS, STATUE } from '../src/world/buildings/uphill-teaching/layout.js'
 import { heightAt as teachH, along, validateWalk } from '../src/world/buildings/uphill-teaching/terrain.js';
 import { ANCHORS } from '../src/world/buildings/uphill-campus/layout.js';
 import { heightAt as dormH } from '../src/world/buildings/uphill-campus/terrain.js';
-import { stale } from './far/stamp.mjs';
+import { contents, stale } from './far/stamp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), MAPS = ['downhill', 'teaching', 'dorm'], near = (a, b, d, why) => assert.ok(Math.hypot(...a.map((v, i) => v - b[i])) <= d, `${why}：${a.map(v => v.toFixed(1))} 對 ${b.map(v => v.toFixed(1))}`);
 
@@ -90,4 +90,5 @@ test('山下先不載；離開放掉、回來補上，檔案只下載一次', as
   assert.deepEqual(log, ['載 teaching', '載 dorm', '換 downhill teaching,dorm true', '放 downhill', '載 downhill', '換 teaching downhill,dorm true', '放 teaching', '補 teaching']);
 });
 test('還沒載完就走開：換好之後馬上放掉，不佔記憶體', async () => { const { log, view } = fake(); view.enter('teaching'); view.enter(null); await tick(); assert.deepEqual(log.slice(-2), ['換 teaching downhill,dorm false', '放 teaching']); });
+test('下載網址上的版本號跟檔案內容一致（.bin 和 stamp.json 要一起提交）', () => { assert.deepEqual(JSON.parse(fs.readFileSync(new URL('../src/world/far/stamp.json', import.meta.url), 'utf8')).file, contents(root)); });
 test('遠看版是照現在的模型做的（只提醒，不算失敗）', t => { const old = stale(root); if (old?.length) t.diagnostic(`遠看版該重跑了：${old.join('、')}（npm run far）`); assert.ok(old, 'src/world/far/stamp.json 不見了，請跑 npm run far'); });

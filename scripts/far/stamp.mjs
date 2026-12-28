@@ -11,6 +11,8 @@ export function sources(root) {
 }
 const digest = (root, files) => { const h = createHash('sha256'); for (const f of [...files].sort()) { h.update(f + '\0'); h.update(fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n')); } return h.digest('hex').slice(0, 16); };
 export const digests = root => Object.fromEntries(Object.entries(sources(root)).map(([k, f]) => [k, digest(root, f)]));
-export function stamp(root, size) { fs.writeFileSync(path.join(root, FILE), JSON.stringify({ note: '由 scripts/far-bake.mjs 產生，請勿手改', from: digests(root), size }, null, 2) + '\n'); }
+/** 檔案內容的雜湊，接在下載網址後面：內容一變網址就變，瀏覽器不會拿到舊的 */
+export const contents = root => Object.fromEntries(Object.keys(sources(root)).map(k => [k, createHash('sha256').update(fs.readFileSync(path.join(root, 'public/far', k + '.bin'))).digest('hex').slice(0, 12)]));
+export function stamp(root, size) { fs.writeFileSync(path.join(root, FILE), JSON.stringify({ note: '由 scripts/far-bake.mjs 產生，請勿手改', from: digests(root), file: contents(root), size }, null, 2) + '\n'); }
 /** 沒重跑的地圖名稱。檔案不在就回傳 null */
 export function stale(root) { try { const { from } = JSON.parse(fs.readFileSync(path.join(root, FILE), 'utf8')), now = digests(root); return Object.keys(now).filter(k => now[k] !== from[k]); } catch { return null; } }
