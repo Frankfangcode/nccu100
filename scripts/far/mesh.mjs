@@ -28,19 +28,19 @@ export function makePalette(col, weight, n) {
 const cross = (P, i) => { const [ax, ay, az, bx, by, bz, cx, cy, cz] = P.subarray(i * 9, i * 9 + 9), u = [bx - ax, by - ay, bz - az], v = [cx - ax, cy - ay, cz - az]; return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
 /**
  * 同色、同一塊的面焊在一起再減。每一塊容許的誤差照它離「最近的看的人」多遠決定，近的幾乎不動。
- * near(x, y, z) 回傳離看得到它的人最近幾公尺
+ * near(x, y, z) 回傳離看得到它的人最近幾公尺；loose 放寬幾倍（宿舍樓的窗框、欄杆特別細，隔著樹林看不出來）
  */
-export function shrink(S, P, ids, near) {
+export function shrink(S, P, ids, near, loose = 1) {
   const map = new Map(), pos = [], idx = []; let d = 1e9; for (const i of ids) { for (let k = 0; k < 3; k++) { const p = [0, 1, 2].map(q => Math.round(P[i * 9 + k * 3 + q] * 32) / 32), key = p.join(); if (!map.has(key)) { map.set(key, pos.length / 3); pos.push(...p); } idx.push(map.get(key)); } d = Math.min(d, near(P[i * 9], P[i * 9 + 1], P[i * 9 + 2])); }
   let out = []; for (let i = 0; i < idx.length; i += 3) if (idx[i] !== idx[i + 1] && idx[i + 1] !== idx[i + 2] && idx[i] !== idx[i + 2]) out.push(idx[i], idx[i + 1], idx[i + 2]);
-  if (out.length > 6 && d > 12) { const err = Math.min(0.5, 0.014 + d * 0.0018); [out] = S.simplify(new Uint32Array(out), new Float32Array(pos), 3, 0, err, ['ErrorAbsolute']); out = Array.from(out); }
+  if (out.length > 6 && d > 12) { const err = Math.min(0.5, (0.014 + d * 0.0018) * loose); [out] = S.simplify(new Uint32Array(out), new Float32Array(pos), 3, 0, err, ['ErrorAbsolute']); out = Array.from(out); }
   return { pos, idx: out };
 }
 /** 一張地圖的硬東西 → 依「給誰看」分組、每組一個網格 */
 export function solids(S, src, viewers, palette, near) {
   const P = raw(src.pos, Float32Array), col = raw(src.col, Uint8Array), flag = raw(src.flag, Uint8Array), bits = raw(src.bits, Uint8Array), CELL = 24, groups = new Map();
   for (let i = 0; i < src.n; i++) { const c = palette.of(col[i * 3], col[i * 3 + 1], col[i * 3 + 2]), key = [bits[i], Math.floor(P[i * 9] / CELL), Math.floor(P[i * 9 + 2] / CELL), c, flag[i]].join(); if (!groups.has(key)) groups.set(key, { bits: bits[i], c, ids: [] }); groups.get(key).ids.push(i); }
-  const out = new Map(); for (const g of groups.values()) { const m = shrink(S, P, g.ids, near(g.bits)); if (!m.idx.length) continue; if (!out.has(g.bits)) out.set(g.bits, { to: viewers.filter((_, k) => g.bits >> k & 1), pos: [], col: [], idx: [] }); const o = out.get(g.bits), b = o.pos.length / 3; for (const v of m.pos) o.pos.push(v); for (let k = 0; k < m.pos.length / 3; k++) o.col.push(g.c); for (const i of m.idx) o.idx.push(i + b); }
+  const out = new Map(); for (const g of groups.values()) { const m = shrink(S, P, g.ids, near(g.bits), src.names.some(n => n.startsWith('自強')) ? 2 : 1); if (!m.idx.length) continue; if (!out.has(g.bits)) out.set(g.bits, { to: viewers.filter((_, k) => g.bits >> k & 1), pos: [], col: [], idx: [] }); const o = out.get(g.bits), b = o.pos.length / 3; for (const v of m.pos) o.pos.push(v); for (let k = 0; k < m.pos.length / 3; k++) o.col.push(g.c); for (const i of m.idx) o.idx.push(i + b); }
   return [...out.values()].sort((a, b) => a.to.join().localeCompare(b.to.join()));
 }
 

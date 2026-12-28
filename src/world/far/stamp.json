@@ -2,12 +2,12 @@
   "note": "由 scripts/far-bake.mjs 產生，請勿手改",
   "from": {
     "downhill": "104e65cdeae03250",
-    "teaching": "851ad4e7e53f22cd",
+    "teaching": "df27fe6492e64586",
     "dorm": "8deee50a8011aecc"
   },
   "size": {
-    "downhill": 228608,
-    "teaching": 265401,
-    "dorm": 129291
+    "downhill": 201171,
+    "teaching": 240542,
+    "dorm": 128400
   }
 }

@@ -13,7 +13,7 @@ import { late } from '../../core/late.js';
 import { state } from '../../core/state.js';
 import { POST } from '../../render/post.js';
 import { PLACE, ROOMS as ROOM_OF, mapOf } from './placement.js';
-import { UNIT, decode } from './format.js';
+import { UNIT, decode, join } from './format.js';
 import { clearMesh, farGeometry, farMesh, night } from './mesh.js';
 import { SWAP } from './swap.js';
 import { createFarView } from './view.js';
@@ -28,7 +28,9 @@ async function fetchMap(map) {
   const raw = new Uint8Array(await res.arrayBuffer()); return raw[0] === 31 && raw[1] === 139 ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : raw;
 }
 const sceneOf = viewer => (ROOM_OF[viewer] ? ROOMS.rooms[ROOM_OF[viewer]].scene : campus);
-const fill = (viewer, s) => { for (const m of s.meshes) if (!m.geometry.index) m.geometry = farGeometry(decode(s.files[m.userData.far], viewer, { lite: MOBILE })); };
+/** 一個網格放一張地圖；宿舍區看出去兩張都在同一邊，併成一個、只畫一次 */
+const fill = (viewer, s) => { for (const m of s.meshes) if (!m.geometry.index) { const list = m.userData.far.map(k => ({ data: decode(s.files[k], viewer, { lite: MOBILE }), ...PLACE[viewer][k] })); m.geometry = farGeometry(list.length > 1 ? join(list) : list[0].data); } };
+const HERE = { at: [0, 0, 0], turn: 0 };
 
 /** 正在畫的時候換背景：把現在的畫面抄下來蓋在上面，再慢慢淡掉 */
 function dissolve() {
@@ -41,7 +43,7 @@ function dissolve() {
 const view = createFarView({
   needs: Object.fromEntries(Object.entries(PLACE).map(([k, v]) => [k, Object.keys(v)])), fetchMap,
   make(viewer, files, live) {
-    const scene = sceneOf(viewer), meshes = Object.keys(files).map(k => { const m = farMesh(k, viewer === 'dorm' ? 'dorm' : 'day', PLACE[viewer][k], UNIT); m.userData.far = k; return m; }), s = { files, meshes };
+    const scene = sceneOf(viewer), maps = Object.keys(files), meshes = (viewer === 'dorm' ? [maps] : maps.map(k => [k])).map(far => { const m = farMesh(far.join(' '), viewer === 'dorm' ? 'dorm' : 'day', far.length > 1 ? HERE : PLACE[viewer][far[0]], UNIT); m.userData.far = far; return m; }), s = { files, meshes };
     fill(viewer, s);   // 檔案壞掉會在這裡丟例外，場景還沒動
     let lift = () => {}; if (live) try { lift = dissolve(); } catch { /* 抄不到畫面就直接換 */ }
     scene.add(...meshes, ...(SWAP[viewer](scene, PLACE[viewer]) || []));

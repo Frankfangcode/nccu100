@@ -60,7 +60,7 @@ function markTrees() { for (const f of FOLIAGE) for (const m of f.parts) leaves.
 const SKIP = {
   downhill: /^(草地|遠山|遠山樹冠|木柵市街|貓空纜車)|過橋後的路|封路圍籬|culture|fongyu-far|過橋後的舊景|^(toy|npc|player)/i,
   teaching: /^(山坡|遠山|遠景建物|植栽|山下平地|渡賢橋|路面標字|風雩走廊掛牌|字：)|culture/,
-  dorm: /台北|遠山|圖外山坡|圍籬|山谷|跨年|煙火|culture/,
+  dorm: /台北|遠山|圖外|圍籬|山谷|跨年|煙火|宿舍區樹木|culture/,
 };
 const WATER = { 景美溪與指南溪: '#74bccd' };
 
@@ -140,7 +140,7 @@ const curve = (pts, step) => { const c = new THREE.CatmullRomCurve3(pts.map(([x,
 function bridgeJoin(k) {
   const road = along(ROADS.find(r => r.id === '渡賢橋'), 1.8), S = road[0], y0 = S.y + 0.16, [ex, ey, ez] = toViewer('teaching', 'downhill', [88, 2.4, -190.6]);
   // 從橋北端（方向是教學區的橋）平順轉成正北，接上沿溪道路
-  const P0 = [S.x + S.tx * 1.3, S.z + S.tz * 1.3], T0 = [-S.tx, -S.tz], P1 = [ex, ez], T1 = [0, 1], L = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, a = 2 * t ** 3 - 3 * t * t + 1, b = t ** 3 - 2 * t * t + t, c = -2 * t ** 3 + 3 * t * t, d = t ** 3 - t * t; pts.push([0, 1].map(q => a * P0[q] + b * L * T0[q] + c * P1[q] + d * L * T1[q])); }
+  const P0 = [S.x + S.tx * 0.7, S.z + S.tz * 0.7], T0 = [-S.tx, -S.tz], P1 = [ex, ez], T1 = [0, 1], L = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, a = 2 * t ** 3 - 3 * t * t + 1, b = t ** 3 - 2 * t * t + t, c = -2 * t ** 3 + 3 * t * t, d = t ** 3 - t * t; pts.push([0, 1].map(q => a * P0[q] + b * L * T0[q] + c * P1[q] + d * L * T1[q])); }
   const R = rib(pts), y = i => y0 + (ey - y0) * ease(0, 8, i), at = (i, o, h = 0) => [R[i][0] + R[i][2] * o, y(i) + h, R[i][1] + R[i][3] * o];
   for (let i = 0; i < 8; i++) {
     k.flat(at(i, -3.45), at(i, 3.45), at(i + 1, 3.45), at(i + 1, -3.45), i % 2 ? '#7d8088' : '#787b84');
@@ -162,7 +162,7 @@ function outerRivers(k, y0 = 0, keep = () => true) {
 
 /* ---------- 樹 ---------- */
 /** 一棵：[x, 樹冠底, z, 半徑, 樹冠高, 顏色編號, 樹幹長（0 是貼地的一團）]，座標是被看的地圖 */
-export const LEAF = ['#4c8748', '#5a9750', '#447a45', '#6aa556', '#3e7142', '#5d9450', '#7dad60', '#8fae52', '#e08a3c', '#d9673a', '#eda24a', '#c9533a', '#5f8c49', '#6d9d4c', '#dfe3cf'];
+export const LEAF = ['#4c8748', '#5a9750', '#447a45', '#6aa556', '#3e7142', '#5d9450', '#7dad60', '#8fae52', '#e08a3c', '#d9673a', '#eda24a', '#c9533a', '#5f8c49', '#6d9d4c'];
 const near = c => { let b = 0, d = 9; LEAF.forEach((h, i) => { const q = new THREE.Color(h), e = (q.r - c.r) ** 2 + (q.g - c.g) ** 2 + (q.b - c.b) ** 2; if (e < d) { d = e; b = i; } }); return b; };
 function crownsOf(id) {
   const out = [];
@@ -170,7 +170,10 @@ function crownsOf(id) {
     const M = new THREE.Matrix4(), P = new V3(), Q = new THREE.Quaternion(), S = new V3(), c = new THREE.Color();
     sceneOf(id).traverse(o => { if (!o.isInstancedMesh || o.material === OUT || !o.instanceColor || !/^植栽 (遠林|樹林|路樹)/.test(o.parent?.name || '')) return; const road = /路樹/.test(o.parent.name);
       for (let i = 0; i < o.count; i++) { if (road && i % 3) { /* 路樹一棵三團，只取主冠 */ continue; } o.getMatrixAt(i, M); M.decompose(P, Q, S); o.getColorAt(i, c); if (P.x < -131 || P.x > 217 || P.z < -145 || P.z > 147) continue; const r = S.x * (road ? 1.28 : 1.12), y = teachH(P.x, P.z), topY = P.y + S.y; const base = road ? P.y - S.y * 1.15 : Math.min(y, P.y - S.y) - 0.3; out.push([P.x, base, P.z, r, topY - base, near(c), road ? base - y + 0.3 : 0]); } });
-  } else for (const f of trees[id]) { const y = id === 'dorm' ? dormH(f.x, f.z) : 0, k = Math.abs(Math.round(f.x * 7 + f.z * 13)); out.push([f.x, y + f.y0 * 0.9, f.z, f.r * 0.94, (f.y1 - f.y0) * 0.92, id === 'dorm' ? (f.dormWhite ? 14 : [5, 6, 13][k % 3]) : [12, 13, 6, 5][k % 4], f.y0 * 0.9 + 0.3]); }
+  } else if (id === 'dorm') {   // 宿舍區的樹自己分團畫，取遠看用的那一層；一棵好幾團，之後抽稀時會合成一團
+    const M = new THREE.Matrix4(), P = new V3(), Q = new THREE.Quaternion(), S = new V3(), c = new THREE.Color();
+    sceneOf(id).getObjectByName('宿舍區樹木')?.traverse(o => { if (!o.isInstancedMesh || o.name !== '樹冠（遠）') return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); M.premultiply(o.matrixWorld).decompose(P, Q, S); o.getColorAt(i, c); const y = P.y - S.y * 0.85; out.push([P.x, y, P.z, S.x, S.y * 1.8, near(c), Math.max(0.3, y - dormH(P.x, P.z) + 0.3)]); } });
+  } else for (const f of trees[id]) { const k = Math.abs(Math.round(f.x * 7 + f.z * 13)); out.push([f.x, f.y0 * 0.9, f.z, f.r * 0.94, (f.y1 - f.y0) * 0.92, [12, 13, 6, 5][k % 4], f.y0 * 0.9 + 0.3]); }
   return out;
 }
 /** 中間補的地形上撒樹，山坡才不會光禿禿。固定種子，隔幾公尺一棵 */
@@ -204,7 +207,7 @@ class Lens {
 /* ---------- 眼睛：玩家會在哪裡、往哪裡看 ---------- */
 const SPAN = { downhill: { teaching: [[60, 10, -330], [200, 10, -300], [330, 15, -420]], dorm: [[230, 45, -470], [340, 40, -480]] }, teaching: { downhill: [[-200, 4, 250], [-60, 4, 300], [-330, 4, 260]], dorm: [[20, 55, -110], [90, 50, -130], [150, 40, -160]] }, dorm: { teaching: [[60, -10, -180], [180, -5, -170], [-60, -20, -200]], downhill: [[180, -18, -360], [340, -18, -330], [420, -18, -420]] } };
 function eyesOf(viewer, draft) {
-  const ground = [], air = [], k = draft ? 1.7 : 1;
+  const ground = [], air = [], k = draft ? 1.7 : 1.25;
   if (viewer === 'downhill') {
     for (let x = -186; x < 206; x += 21 * k) for (let z = -236; z < 28; z += 21 * k) { const y = heightAt(x, z); if (isPositionClear({ x, y, z }, 0.5, { colliders, validate: null }) && !allowed('downhill', x, z)) ground.push([x, y + 1.7 + (ground.length % 4) * 0.9, z]); }
     for (const z of [-184, -190, -196, -203, -209]) for (const x of [86, 90]) ground.push([x, 2.4 + (z % 2 ? 1.7 : 4.2), z]);

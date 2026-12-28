@@ -1,6 +1,6 @@
 /** 遠看版：檔案格式、三張地圖的對位、不伸進玩家走得到的地方、下載失敗保留原本的背景。 */
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
-import { UNIT, crownMesh, decode, encode, readHead } from '../src/world/far/format.js';
+import { UNIT, crownMesh, decode, encode, join, readHead } from '../src/world/far/format.js';
 import { CORRIDOR_SIGN, DORM_BLOCKS, FRAME, PLACE, ROOMS, allowed, dormBlock, downhillWalk, mapOf, toSource, toViewer } from '../src/world/far/placement.js';
 import { createFarView } from '../src/world/far/view.js';
 import { DUXIAN } from '../src/world/layout.js';
@@ -31,6 +31,11 @@ test('樹冠每一面都朝外，樹幹接到地面', () => {
   for (const trunk of [0, 2]) { const m = crownMesh([[3, 1, -4, 2, 4, 0, trunk]]), P = i => m.pos.slice(m.idx[i] * 3, m.idx[i] * 3 + 3); let low = 9;
     for (let i = 0; i < m.idx.length; i += 3) { const [a, b, c] = [P(i), P(i + 1), P(i + 2)], u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], mid = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3), core = i >= 60 ? [3, mid[1], -4] : [3, 2.9, -4]; assert.ok(n.reduce((s, v, k) => s + v * (mid[k] - core[k]), 0) > 0, `第 ${i / 3} 面`); low = Math.min(low, a[1], b[1], c[1]); }
     assert.ok(Math.abs(low - (1 - trunk)) < 1e-6); }
+});
+test('兩張地圖併成一個網格：位置搬到看的人的座標，法線跟著轉', () => {
+  const data = decode(encode(sample()), 'downhill'), r = join([{ data, at: [10, 1, -5], turn: 0 }, { data, at: [100, -2, 50], turn: Math.PI }]), n = data.position.length, at = (a, i) => [a[i] * UNIT, a[i + 1] * UNIT, a[i + 2] * UNIT];
+  for (const i of [0, 4, n - 4]) { const [x, y, z] = at(data.position, i); assert.deepEqual(at(r.position, i), [x + 10, y + 1, z - 5]); assert.deepEqual(at(r.position, n + i), [100 - x, y - 2, 50 - z]); assert.equal(r.normal[n + i] + data.normal[i], 0); }
+  assert.equal(r.index.length, data.index.length * 2); assert.equal(r.index[data.index.length], data.index[0] + n / 4);
 });
 test('檔案不完整或版本不對就丟例外，不會畫出亂七八糟的東西', () => {
   const bytes = encode(sample()); assert.throws(() => decode(bytes.slice(0, bytes.length - 9), 'downhill')); assert.throws(() => decode(bytes.slice(0, 20), 'downhill'));
@@ -66,7 +71,9 @@ test('不伸進走得到的範圍：框內只能有藏在地面底下的地形',
     const g = decode(files[m].bytes, v); let bad = 0, worst = '';
     for (let i = 0; i < g.position.length; i += 4) { const [x, y, z] = toViewer(v, m, [g.position[i] * UNIT, g.position[i + 1] * UNIT, g.position[i + 2] * UNIT]);
       if (allowed(v, x, z) || y < own[v](x, z) - 0.25) continue; const f = FRAME[v], edge = f ? Math.min(x - f.x0, f.x1 - x, z - f.z0, f.z1 - z) : 0; if (f && edge < 4) continue;   // 樹冠的寬度、接橋的疊接
-      if (v === 'downhill' && (z < -196 || !downhillWalk(x, z - 4.5))) continue; bad++; worst ||= `${m} (${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`; }
+      if (v === 'downhill' && !downhillWalk(x, z - 4.5)) continue;   // 樹冠伸到溪面上
+      if (v === 'teaching' && Math.hypot(x + 110, z - 148) < 5.6) continue;   // 渡賢橋北端的接縫，還沒走到就換地圖了
+      bad++; worst ||= `${m} (${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`; }
     assert.equal(bad, 0, `從${v}看：${worst} 等 ${bad} 點`);
   }
 });

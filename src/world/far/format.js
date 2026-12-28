@@ -78,6 +78,16 @@ export function decode(bytes, to, { lite = false } = {}) {
   const leaf = head.leaf.map(rgb), k = 1 / head.unit; for (let i = 0; i < grown.pos.length / 3; i++) { const q = (v0 + i) * 4, c = grown.col[i], b = c === -1 ? [122, 90, 68] : c < 0 ? [30, 32, 52] : leaf[c]; for (let e = 0; e < 3; e++) { position[q + e] = Math.round(grown.pos[i * 3 + e] * k); normal[q + e] = Math.round(grown.nor[i * 3 + e] * 127); color[q + e] = b[e]; } } for (let i = 0; i < grown.idx.length; i++) index[i0 + i] = v0 + grown.idx[i];
   return { position, normal, color, index, unit: head.unit, trees };
 }
+/** 把幾份 decode() 的結果搬到看的人的座標，併成一個網格（宿舍區用，少畫一次）。parts：[{ data, at, turn }] */
+export function join(parts) {
+  const V = parts.reduce((s, p) => s + p.data.position.length, 0), I = parts.reduce((s, p) => s + p.data.index.length, 0), r = { position: new Int16Array(V), normal: new Int8Array(V), color: new Uint8Array(V), index: V / 4 > 65535 ? new Uint32Array(I) : new Uint16Array(I) }; let v = 0, i = 0;
+  for (const { data, at, turn } of parts) {
+    const k = turn ? -1 : 1, move = at.map(x => Math.round(x / UNIT)); r.color.set(data.color, v);
+    for (let q = 0; q < data.position.length; q += 4) { r.position[v + q] = data.position[q] * k + move[0]; r.position[v + q + 1] = data.position[q + 1] + move[1]; r.position[v + q + 2] = data.position[q + 2] * k + move[2]; r.normal[v + q] = data.normal[q] * k; r.normal[v + q + 1] = data.normal[q + 1]; r.normal[v + q + 2] = data.normal[q + 2] * k; }
+    for (let q = 0; q < data.index.length; q++) r.index[i + q] = data.index[q] + v / 4; v += data.position.length; i += data.index.length;
+  }
+  return r;
+}
 function crownList(bytes, s, p) { const out = [], c = [0, 0, 0], n = s.n, e = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { const q = i * 3 + k, z = bytes[p + q] | bytes[p + n * 3 + q] << 8; c[k] = (c[k] + ((z >>> 1) ^ -(z & 1))) << 16 >> 16; } for (let k = 0; k < 4; k++) e[k] = e[k] + bytes[p + n * 6 + k * n + i] & 255; out.push([c[0] * TREE, c[1] * TREE, c[2] * TREE, e[0] * TREE, e[1] * TREE, e[2], e[3] * TREE]); } return out; }
 
 /**

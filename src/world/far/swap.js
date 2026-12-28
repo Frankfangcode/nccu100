@@ -51,10 +51,12 @@ export const SWAP = {
   },
   dorm(scene, place) {
     const lawn = (x, z, m = 0) => { const [gx, , gz] = toSource('dorm', 'downhill', [x, 0, z]); return gx > -300 - m && gx < 340 + m && gz > -330 - m && gz < 190 + m; };
-    const slope = scene.getObjectByName('圖外山坡'); if (slope) { slope.updateMatrixWorld(true); slope.geometry = cutGeometry(slope.geometry, slope.matrixWorld, (x, z) => z < -96 || (x > 121 && z < -24)); }
+    // 圖外的坡地、樹和山丘：北邊、東北邊換成教學區的地形，其他方向照舊
+    const north = (x, z) => z < -96 || (x > 121 && z < -24), slope = scene.getObjectByName('圖外山坡'); if (slope) { slope.updateMatrixWorld(true); slope.geometry = cutGeometry(slope.geometry, slope.matrixWorld, north); }
+    scene.traverse(o => { if (o.isInstancedMesh && /^圖外樹林/.test(o.name)) { o.updateMatrixWorld(true); cutInstances(o, (x, z) => north(x, z - 16)); } });
+    for (const o of scene.children.slice()) if (o.isMesh && !o.isInstancedMesh && /^遠山/.test(o.name)) { o.updateMatrixWorld(true); o.geometry = cutGeometry(o.geometry, o.matrixWorld, (x, z) => x > 118 && z < 8); } else if (o.isMesh && !o.name && o.geometry.type === 'SphereGeometry' && o.scale.x > 40 && o.position.x > 118 && o.position.z < 8) scene.remove(o);
     const view = scene.getObjectByName('台北市區遠景'), woods = view?.getObjectByName('山谷樹林'); woods?.removeFromParent(); woods?.geometry.dispose();
     const city = view?.getObjectByName('台北市區大樓'); if (city) cutInstances(city, (x, z) => lawn(x, z, 45));
-    for (const o of scene.children.slice()) if (o.isMesh && !o.name && o.geometry.type === 'SphereGeometry' && o.scale.x > 40 && (lawn(o.position.x, o.position.z, 40) || near('dorm', 'teaching', o.position.x, o.position.z) < 70)) scene.remove(o);
     return [borrowTown(place.downhill, (x, z) => x < 330 && (x > 250 || z > 40), dormFog(town.material))];
   },
 };

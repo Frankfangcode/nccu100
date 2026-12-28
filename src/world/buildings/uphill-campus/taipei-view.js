@@ -156,10 +156,11 @@ export function createTaipeiView() {
     woods.setMatrixAt(i, o.matrix); woods.setColorAt(i, c.set(color));
   });
   woods.name = '山谷樹林'; root.add(woods);
-  for (const ridge of RIDGES) {
-    const m = new THREE.Mesh(ridgeGeometry(ridge), new THREE.MeshToonMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }));
-    m.name = `遠山：${ridge.name}`; root.add(m);
-  }
+  // 兩道遠山合成一個網格，少畫一次。
+  const ranges = RIDGES.map(ridgeGeometry), hills = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'color']) hills.setAttribute(name, new THREE.Float32BufferAttribute(ranges.flatMap(g => [...g.attributes[name].array]), 3));
+  const far = new THREE.Mesh(hills, new THREE.MeshToonMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }));
+  far.name = `遠山：${RIDGES.map(v => v.name).join('、')}`; root.add(far);
   root.traverse(m => { m.userData.noOcc = true; });
   return root;
 }
