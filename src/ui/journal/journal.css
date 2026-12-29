@@ -32,7 +32,7 @@
 #mapHint{position:absolute;right:0;top:calc(100% + 10px);background:var(--j-blue);color:#fff;font:900 14px var(--sans);border:2px solid var(--j-ink);border-radius:12px;padding:10px 16px;min-height:46px;white-space:nowrap;pointer-events:auto;touch-action:manipulation;z-index:1}
 body.title #hudSide,body.title #hudSide *{pointer-events:none}
 /* --goal-bottom：帶路時目標卡的底（手帳的 measureGoal），沒接任務是 0，位置就跟原本一樣 */
-@media (max-width:520px){#goalBox{width:min(250px,calc(100vw - 32px - 96px - 12px))}#banner{top:max(19%,calc(var(--goal-bottom,0px) + 10px))}}
+@media (max-width:520px){#goalBox{width:min(250px,calc(100vw - 32px - 96px - 12px))}}
 @media (pointer:coarse){
   body.talk #hudSide{opacity:0;visibility:hidden}
   /* 直拿手機：目標卡放在小地圖右邊，不往下壓到路 */
@@ -51,8 +51,6 @@ body.title #hudSide,body.title #hudSide *{pointer-events:none}
   #goalWait small{font-size:15px}#goalWait span{font-size:16px}#goalWait button{min-height:58px;font-size:18px}
   #quest .q{font-size:17px}#quest .h{font-size:15px}#quest .d{font-size:17px}#quest .tag{font-size:14px}
   #mapHint{top:68px;font-size:17px;min-height:58px}
-  /* 地區名稱橫幅讓到目標卡下面 */
-  #banner{top:max(22%,calc(var(--goal-bottom,0px) + 10px))}
 }
 
 /* ---------- 手帳 ---------- */
