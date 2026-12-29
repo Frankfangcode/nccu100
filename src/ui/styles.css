@@ -48,6 +48,8 @@ button.chip:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(35,42,77,.2
 /* ---------- region title ---------- */
 #banner{position:fixed;left:50%;top:19%;transform:translate(-50%,6px) scale(.96);text-align:center;pointer-events:none;opacity:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,1.4,.4,1);width:min(92vw,560px)}
 #banner.on{opacity:1;transform:translate(-50%,0) scale(1)}
+/* 地名大字置中，放在安全區域內中央偏上的位置，避開上方資訊列、角色與下方操作鍵。達賢樓室內沿用原本的小標籤。 */
+:where(body:not(.dah-interior-mode)) #banner{left:calc(50% + (env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) * .5);top:max(calc(env(safe-area-inset-top,0px) + (100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .34),calc(var(--goal-bottom,0px) + 42px));translate:0 -50%;max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 16px)}
 #banner .b-sub{font:800 12px var(--round);letter-spacing:.42em;color:#fff;text-shadow:0 2px 0 rgba(35,42,77,.5)}
 #banner .b-main{font-weight:900;font-size:clamp(32px,7.5vw,52px);letter-spacing:.14em;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 5px 0 rgba(35,42,77,.35));display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2px;line-height:1.25}
 #banner .b-main::before,#banner .b-main::after{content:"";width:46px;height:10px;flex:none;background:radial-gradient(circle at 50% 50%,var(--gold) 0 4px,transparent 5px),linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent) center/100% 2px no-repeat;-webkit-text-stroke:0}
@@ -151,7 +153,7 @@ body.title #stick,body.title #jump{opacity:0;pointer-events:none}
   #stick{width:108px;height:108px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
   #knob{width:48px;height:48px;margin:-24px 0 0 -24px}
   #jump{width:66px;height:66px;font-size:19px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
-  #banner{top:12%}
+  :where(body:not(.dah-interior-mode)) #banner{top:max(calc(env(safe-area-inset-top,0px) + (100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .46),calc(var(--goal-bottom,0px) + 42px))}
   #banner .b-main{font-size:min(9vh,44px);-webkit-text-stroke:5px var(--ink)}
   #toast{top:calc(env(safe-area-inset-top,0px) + 12px);font-size:13px;max-width:70vw;white-space:normal}
   #dlg{width:min(calc(100vw - 260px),640px);padding:20px 26px 18px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
